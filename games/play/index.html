@@ -149,7 +149,7 @@
             document.getElementById('gameTitle').textContent = g.name;
             document.getElementById('gameMeta').innerHTML = `
                 <span class="category">${P.esc(g.categoryName)}</span>
-                ${g.free ? '<span class="price-free">FREE</span>' : `<div class="coin d-flex align-items-center"><img src="/metaplay/img/icon-coin.svg" alt=""><span>${g.coins}</span></div>`}`;
+                ${g.free ? '<span class="price-free">Free</span>' : '<span class="price-sub"><i class="fi fi-rr-badge-check"></i> Included in subscription</span>'}`;
             if (g.description) { document.getElementById('gameDesc').textContent = g.description; document.getElementById('descBlock').hidden = false; }
             if (g.howTo && g.howTo.length) { document.getElementById('howTo').innerHTML = g.howTo.map(h => `<li>${P.esc(h)}</li>`).join(''); document.getElementById('howBlock').hidden = false; }
             const best = Number(localStorage.getItem('mp_best_' + g.slug) || 0);

@@ -25,6 +25,15 @@
     <div class="loader"><img src="/metaplay/img/logo-2.webp" alt="Loader"></div>
 
     <div class="container-fluid box-wrapper bg-mobile acc-page">
+        <div class="content">
+            <header class="app-head">
+                <a href="/home" class="app-logo"><img src="/metaplay/img/logo-2.webp" class="logo" alt="MetaPlay home"></a>
+                <div class="head-actions">
+                    <button type="button" class="home-search-btn mode-btn" data-mode-toggle aria-label="Switch to day mode"><span class="fi fi-rr-sun"></span><span class="fi fi-rr-moon"></span></button>
+                    <a href="/games?search=1" class="home-search-btn" aria-label="Search games"><span class="fi fi-rr-search"></span></a>
+                </div>
+            </header>
+        </div>
         <div class="content pf-page">
             <h1 class="visually-hidden">Profile</h1>
             <section class="id-card" id="pfCard" aria-label="Your profile"></section>
@@ -78,14 +87,14 @@
         </div>
     </div>
 
-    <div class="bottom-nav menu-nav">
+    <nav class="bottom-nav menu-nav" aria-label="Main">
         <div class="row gx-0 box-wrapper mx-auto container-fluid">
             <div class="col"><a href="/home" class="nav-box"><div class="nav-box-ico"><span class="icon-icon-home"></span></div><p class="nav-box-title m-0">Home</p></a></div>
             <div class="col"><a href="/games" class="nav-box"><div class="nav-box-ico"><span class="icon-icon-game"></span></div><p class="nav-box-title m-0">Games</p></a></div>
             <div class="col"><a href="/reward?show=reward" class="nav-box"><div class="nav-box-ico"><span class="icon-icon-reward"></span></div><p class="nav-box-title m-0">Reward</p></a></div>
-            <div class="col active"><a href="/profile" class="nav-box"><div class="nav-box-ico"><span class="icon-icon-profile"></span></div><p class="nav-box-title m-0">Profile</p></a></div>
+            <div class="col active"><a href="/profile" class="nav-box" aria-current="page"><div class="nav-box-ico"><span class="icon-icon-profile"></span></div><p class="nav-box-title m-0">Profile</p></a></div>
         </div>
-    </div>
+    </nav>
 
     <script src="/vendor/jquery-3.7.0.min.js"></script>
     <script src="/metaplay/js/swiper-bundle.min.js"></script>
@@ -116,7 +125,7 @@
                     </div>
                     <ul class="benefits">
                         <li><img src="${ill('cat-all')}" alt="">Unlock all ${H5.games.length} HTML5 games</li>
-                        <li><img src="${ill('cat-free')}" alt="">15,000 ticket welcome bonus</li>
+                        <li><img src="${ill('cat-free')}" alt="">1,000 ticket welcome bonus</li>
                         <li><img src="${ill('nav-reward')}" alt="">Daily check-ins, missions and prizes</li>
                     </ul>
                     <div class="id-foot guest">

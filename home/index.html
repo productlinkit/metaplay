@@ -75,17 +75,24 @@
     <!-- Content -->
         <div class="container-fluid box-wrapper bg-mobile">
         <div class="content">
-            <div class="header-logo">
-                <img src="/metaplay/img/logo-2.webp" class="logo" alt="MetaPlay">
+            <header class="app-head">
+                <a href="/home" class="app-logo"><img src="/metaplay/img/logo-2.webp" class="logo" alt="MetaPlay home"></a>
                 <div class="head-actions">
                     <button type="button" class="home-search-btn mode-btn" data-mode-toggle aria-label="Switch to day mode"><span class="fi fi-rr-sun"></span><span class="fi fi-rr-moon"></span></button>
                     <a href="/games?search=1" class="home-search-btn" aria-label="Search games"><span class="fi fi-rr-search"></span></a>
                 </div>
-            </div>
+            </header>
         </div>
 
         <div class="content">
-            
+            <div class="h5-section continue-sec" id="continueSec" hidden>
+                <div class="section-head">
+                    <div class="title-section"><span class="fs-16">Continue playing</span></div>
+                    <a href="/profile" class="see-all">History <i class="fi fi-rr-angle-small-right"></i></a>
+                </div>
+                <div class="swiper swiper-h5"><div class="swiper-wrapper" id="continueRow"></div></div>
+            </div>
+
             <div class="section section--no-space-bottom">
                 <div class="bg-transparent">
                     <div class="swiper swiper-banner">
@@ -134,10 +141,10 @@
 
     <!-- Modal -->
     
-            <div class="bottom-nav menu-nav">
+            <nav class="bottom-nav menu-nav" aria-label="Main">
     <div class="row gx-0 gx-0 box-wrapper mx-auto container-fluid box-wrapper">
         <div class="col active">
-            <a href="/home" class="nav-box">
+            <a href="/home" class="nav-box" aria-current="page">
                 <div class="nav-box-ico">
                     <span class="icon-icon-home"></span>
                 </div>
@@ -169,7 +176,7 @@
             </a>
         </div>
     </div>
-</div>
+</nav>
     
     <!-- Scripts -->
     <script src="/vendor/jquery-3.7.0.min.js" defer></script>
@@ -183,6 +190,7 @@
         <!-- lottie animation js -->
     <script src="/vendor/lottie.min.js"></script>
     <script src="/metaplay/h5/catalog.js"></script>
+    <script src="/metaplay/h5/account.js"></script>
     <script src="/metaplay/h5/portal.js"></script>
     <script>
         // HTML5 games: free spotlight + one row per category
@@ -192,8 +200,6 @@
             // Bento sections: one large card + two small cards only; "See all" covers the rest
             document.getElementById('freeBento').innerHTML = P.bento(H5.free.slice(0, 3).map(P.gameItem));
             document.getElementById('freeSeeAll').outerHTML = P.seeAll('/games?cat=free', H5.free.length);
-            // Alternate so the page doesn't get busy: bento on every other category, a plain swipe row on the rest
-            const bentoAt = i => i % 2 === 0;
             const row = games => games.length ? `<div class="swiper swiper-h5"><div class="swiper-wrapper">${games.map(slide).join('')}</div></div>` : '';
             // Grand prizes: the same banners as the Reward page, biggest prize first, placed mid-page
             const PRIZES = [[78, 'Macbook Pro 2023'], [77, 'iPhone 14 Pro Max'], [76, 'ASUS TUF Gaming Laptop'], [80, 'Samsung Galaxy S23 Ultra'], [79, 'PlayStation 5']];
@@ -208,21 +214,35 @@
                         ${PRIZES.map(([id, name]) => `<div class="swiper-slide"><a href="/reward?show=reward" class="prize-ban home-prize" aria-label="${name}"><img src="/metaplay/h5/rewards/${id}.webp" alt="${name}" loading="lazy"></a></div>`).join('')}
                     </div></div>
                 </div>`;
-            document.getElementById('h5Sections').innerHTML = H5.categories.map((c, i) => {
-                const list = H5.games.filter(g => g.category === c.key);
-                if (!list.length) return '';
-                return (i === 4 ? prizeSection : '') + `
+            // Home stays short: two full categories, prizes, then one tile grid for the rest
+            const section = (c, body) => `
                 <div class="h5-section">
                     <div class="section-head">
                         <div class="title-section"><span class="fs-16">${c.name} games</span></div>
-                        ${P.seeAll('/games?cat=' + c.key, list.length)}
-                    </div>
-                    ${bentoAt(i) ? P.bento(list.slice(0, 3).map(P.gameItem), [{ flip: true }, { top: true }, {}, { top: true }][(i / 2) % 4]) : ''}
-                    ${bentoAt(i) ? '' : row(list.slice(0, 12))}
+                        ${P.seeAll('/games?cat=' + c.key, H5.games.filter(g => g.category === c.key).length)}
+                    </div>${body}</div>`;
+            const list = key => H5.games.filter(g => g.category === key);
+            const [first, second, ...rest] = H5.categories.filter(c => list(c.key).length);
+            const tiles = `
+                <div class="h5-section">
+                    <div class="section-head"><div class="title-section"><span class="fs-16">More categories</span></div>
+                        ${P.seeAll('/games', H5.games.length)}</div>
+                    <div class="cat-tiles">${rest.map(c => `<a class="cat-tile" href="/games?cat=${c.key}"><img src="/metaplay/h5/ill/cat-${c.key}.svg" alt=""><b>${c.name}</b><span>${list(c.key).length} games</span></a>`).join('')}</div>
                 </div>`;
-            }).join('');
+            document.getElementById('h5Sections').innerHTML =
+                section(first, P.bento(list(first.key).slice(0, 3).map(P.gameItem), { flip: true })) +
+                section(second, row(list(second.key).slice(0, 12))) +
+                prizeSection + tiles;
+
+            // Continue playing: the player's last games, only when there are some
+            const recent = (window.MP_ACC ? MP_ACC.recentSlugs(10) : []).map(s => H5.bySlug[s]).filter(Boolean);
+            if (recent.length) {
+                document.getElementById('continueRow').innerHTML = recent.map(slide).join('');
+                document.getElementById('continueSec').hidden = false;
+            }
             document.addEventListener('DOMContentLoaded', () => {
                 P.initSwipers();
+                setTimeout(() => window.MP_UI && MP_UI.currencyIntro(), 1200);
                 new Swiper('.swiper-prizes', { slidesPerView: 1.12, spaceBetween: 10, speed: 500,
                     breakpoints: { 700: { slidesPerView: 1.8 }, 1000: { slidesPerView: 2.3, spaceBetween: 12 } } });
             });
@@ -249,39 +269,26 @@
             }
         }
 
+        function hideClones() {
+            document.querySelectorAll('.swiper-banner .swiper-slide').forEach(sl => {
+                const dup = sl.classList.contains('swiper-slide-duplicate');
+                sl.toggleAttribute('aria-hidden', dup);
+                sl.querySelectorAll('a').forEach(a => dup ? a.setAttribute('tabindex', '-1') : a.removeAttribute('tabindex'));
+            });
+        }
+
         async function fetchBanner() {
             const response = await fetchData(`${baseUrl}/bannerNewImg`, 'bannerData');
             if (response && response.data && response.data.data) {
                 document.getElementById('bannerSection').innerHTML = response.data.data.map(item => `
                     <div class="swiper-slide">
-                        <div class="animation">
-                            <a href="/games/movie-based/detail/${item.game_id}" class="game-box">
-                                <img src="${baseUrl}/banner_images/${item.banner_image}" alt="${item.name}">
-                                <div class="overlay">
-                                    <div class="d-flex align-items-center detail">
-                                        <div class="text">
-                                            <div class="title">
-                                                <h3>${item.name}</h3>
-                                            </div>
-                                            <div class="d-flex align-items-center">
-                                                <span class="category">${item.categories}</span>
-                                                <div class="coin d-flex align-items-center">
-                                                    <img src="/metaplay/img/icon-coin.svg" alt="">
-                                                    <span>${item.coins}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <a href="/games/movie-based/detail/${item.game_id}" class="btn button-primary ms-auto">
-                                            PLAY
-                                        </a>
-                                    </div>
-                                </div>
-                            </a>
-                            <span class="run"></span>
-                            <span class="run"></span>
-                            <span class="run"></span>
-                            <span class="run"></span>
-                        </div>
+                        <a href="/games/movie-based/detail/${item.game_id}" class="hero-card">
+                            <img src="${baseUrl}/banner_images/${item.banner_image}" alt="">
+                            <div class="hero-info">
+                                <div><h3>${item.name}</h3><p>${item.categories} · <img src="/metaplay/img/icon-coin.svg" alt="">${item.coins}<span class="visually-hidden"> coins</span></p></div>
+                                <span class="hero-play" aria-hidden="true">Play</span>
+                            </div>
+                        </a>
                     </div>
                 `).join('');
 
@@ -295,6 +302,8 @@
                     speed: 700,
                     // Slide by itself every 3.5s; stop while the user touches it, and skip if reduced motion is on
                     autoplay: matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { delay: 3500, disableOnInteraction: false, pauseOnMouseEnter: true },
+                    // Loop mode clones slides: keep the clones out of the tab order and away from screen readers
+                    on: { init: hideClones, loopFix: hideClones, slideChange: hideClones },
                     pagination: {
                         el: '.swiper-pagination',
                         type: 'bullets',

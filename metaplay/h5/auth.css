@@ -94,3 +94,5 @@ body.theme-v2.ob-page .swiper-pagination-bullet-active { background: var(--orang
   -webkit-box-shadow: 0 0 0 100px transparent inset; box-shadow: 0 0 0 100px transparent inset;
   transition: background-color 9999s ease-out 0s; }
 .auth-field input:autofill { background: transparent; }
+.auth-renew { margin: 10px 4px 0; font-size: 13px; line-height: 1.5; color: var(--muted); text-align: center; }
+.auth-renew b { color: var(--text); font-weight: 600; }

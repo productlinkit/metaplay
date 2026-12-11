@@ -439,3 +439,93 @@ html:has(body.theme-v2) { background: #12052b; }
 html:has(body.theme-v2.light) { background: #f6f3ee; }
 body.theme-v2 input:-webkit-autofill, body.theme-v2 input:-webkit-autofill:hover, body.theme-v2 input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--text); caret-color: var(--text); transition: background-color 9999s ease-out 0s; }
+
+/* ===== Accessibility: contrast ===== */
+/* White text/icons on the bright orange (#ff7a1a) only reach ~2.6:1. Every orange fill that carries white
+   content uses a deeper orange (#c2500a, 4.7:1 with white). Bright orange stays for text on the dark base. */
+body.theme-v2 { --orange-btn: #c2500a; --orange-btn-hover: #ad4608; }
+.gc-go, body.theme-v2 .button-primary, body.theme-v2 .swiper.swiper-banner .overlay .button-primary,
+.btn-mp, .seg .n, .avatar .edit, .streak-badge, .movie-detail .items-leaderboard:nth-child(1) .number,
+body.theme-v2 .how-to li::before { background: var(--orange-btn, #c2500a); }
+.btn-mp:hover, body.theme-v2 .button-primary:hover, body.theme-v2 .button-primary:active { background: var(--orange-btn-hover, #ad4608) !important; color: #fff !important; }
+.btn-mp.ghost { background: var(--white); }
+.btn-mp:disabled, .btn-mp.off { background: var(--glass-2); }
+/* Day mode: orange used as text (links, counts, active tab) also needs the deeper shade on white */
+body.theme-v2.light { --orange: #c2500a; }
+
+/* ===== Touch targets: PLAY on the banner ===== */
+body.theme-v2 .swiper.swiper-banner .overlay .button-primary { min-height: 36px; min-width: 56px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; }
+
+/* ===== Room under the floating bottom nav ===== */
+body.theme-v2 .container-fluid.box-wrapper.bg-mobile:not(.auth-wrap) { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+body.theme-v2 .swiper.swiper-banner .overlay .button-primary { min-height: 30px; min-width: 0; padding: 0 12px; font-size: 12px; }
+
+/* ===== Shared header (Home, Games, Reward, Profile) ===== */
+.app-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 6px; }
+.app-logo { display: block; line-height: 0; }
+.app-head .logo { width: 150px; max-width: 46vw; height: auto; }
+.app-logo:focus-visible { outline: 2px solid var(--orange); outline-offset: 4px; border-radius: 8px; }
+@media (min-width: 768px) { .app-head .logo { width: 170px; } }
+.pf-page { padding-top: 10px !important; }
+body.theme-v2 .acc-page .acc-title { margin-top: 8px; }
+
+/* ===== Hero carousel v2: poster on top, solid info strip below (no text over the poster art) ===== */
+.hero-card { display: block; overflow: hidden; border-radius: 22px; text-decoration: none; color: var(--text);
+  background: var(--surface); border: 1px solid var(--glass-line); }
+.hero-card img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.hero-info { display: flex; align-items: center; gap: 8px; padding: 9px 8px 9px 12px; }
+.hero-info > div { flex: 1; min-width: 0; }
+.hero-info h3 { margin: 0; font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-info p { margin: 1px 0 0; display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
+.hero-info p img { width: 13px; height: 13px; }
+.hero-play { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 0 12px; border-radius: 99px;
+  font-size: 12px; font-weight: 600; color: #fff; background: var(--orange-btn, #c2500a); }
+.hero-card:hover { color: var(--text); }
+.hero-card:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+body.theme-v2 .swiper.swiper-banner { padding-bottom: 26px; }
+body.theme-v2 .swiper.swiper-banner .swiper-pagination { bottom: 0; }
+body.light .hero-card { background: #fff; box-shadow: 0 8px 22px rgba(60, 40, 20, .08); }
+@media (min-width: 768px) { .hero-info h3 { font-size: 15px; } }
+
+/* ===== Home: category tiles (replaces the last small category rows) ===== */
+.cat-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cat-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; border-radius: 20px; text-decoration: none; color: var(--text);
+  background: var(--glass); border: 1px solid var(--glass-line); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.cat-tile img { width: 34px; height: 34px; }
+.cat-tile b { font-size: 14px; font-weight: 700; }
+.cat-tile span { font-size: 12px; color: var(--muted); }
+.cat-tile:hover { color: var(--text); background: var(--glass-2); }
+.cat-tile:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+body.light .cat-tile { background: #fff; box-shadow: 0 6px 18px rgba(60, 40, 20, .06); }
+@media (min-width: 768px) { .cat-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.hero-card img { object-position: center top; }
+
+/* Locked popup: "Why is this locked?" */
+.sub-modal .why-locked { margin: 12px 0 0; text-align: left; }
+.sub-modal .why-locked summary { list-style: none; cursor: pointer; text-align: center; font-size: 14px; font-weight: 600; color: var(--orange); }
+.sub-modal .why-locked summary::-webkit-details-marker { display: none; }
+.sub-modal .why-locked summary:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; border-radius: 6px; }
+.sub-modal .why-locked p { margin: 8px 0 0; padding: 10px 12px; border-radius: 14px; font-size: 13px; line-height: 1.5; background: var(--glass-2); color: var(--text); }
+body.light .sub-modal .why-locked p { background: #f6f3ee; color: var(--ink); }
+/* HTML5 detail: subscription label instead of a coin price */
+body.theme-v2 .price-sub { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; color: var(--text); background: var(--glass-2); }
+body.theme-v2 .price-sub .fi { display: flex; color: var(--ok); }
+body.light .price-sub { background: #efe9df; }
+body.theme-v2 .price-free { text-transform: none; }
+
+/* First-time coins & tickets explainer */
+.cur-intro { position: fixed; inset: 0; z-index: 2200; display: flex; align-items: flex-end; justify-content: center; padding: 16px; background: rgba(8, 2, 20, .55); }
+.cur-card { width: 100%; max-width: 420px; margin-bottom: calc(90px + env(safe-area-inset-bottom)); padding: 18px; border-radius: 26px; color: var(--text);
+  background: var(--surface); border: 1px solid var(--glass-line); box-shadow: 0 20px 50px rgba(0, 0, 0, .45); animation: cur-in .3s ease both; }
+.cur-card h4 { margin: 0 0 10px; font-size: 18px; font-weight: 700; color: var(--white); }
+.cur-row { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; }
+.cur-row img { flex: 0 0 auto; width: 32px; height: 32px; }
+.cur-row p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.cur-row b { color: var(--text); }
+.cur-ok { width: 100%; margin-top: 10px; padding: 12px; border: 0; border-radius: 99px; font-size: 15px; font-weight: 600; color: #fff; background: var(--orange-btn, #c2500a); cursor: pointer; }
+.cur-ok:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+@keyframes cur-in { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) { .cur-card { animation: none; } }
+body.light .cur-intro { background: rgba(27, 11, 51, .3); }
+body.light .cur-card { background: #fff; box-shadow: 0 20px 50px rgba(60, 40, 20, .2); }
+body.light .cur-card h4 { color: var(--ink); }

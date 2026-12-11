@@ -20,7 +20,7 @@ window.MP_PORTAL = (function () {
       <a href="${href}" class="gcard" data-slug="${g.slug}">
         <div class="gc-media">
           <img class="cover" src="${g.cover}" alt="${esc(g.name)}" loading="lazy">
-          <span class="gc-pill">${g.free ? fi('gift') + 'Free' : COIN + g.coins}</span>
+          ${g.free ? `<span class="gc-pill">${fi('gift')}Free</span>` : ''}
           ${locked ? `<span class="gc-lock" title="Subscribers only">${LOCK}</span>` : ''}
         </div>
         <div class="gc-body">
@@ -62,7 +62,7 @@ window.MP_PORTAL = (function () {
 
   // Bento items: one shape for HTML5 games and CMS movie games.
   const gameItem = g => ({ href: g.free ? g.url : g.detailUrl, img: g.cover, name: g.name, sub: g.categoryName,
-    pill: g.free ? fi('gift') + 'Free' : COIN + g.coins, locked: !H5.canPlay(g) });
+    pill: g.free ? fi('gift') + 'Free' : '', locked: !H5.canPlay(g) });
   const movieItem = m => ({ href: '/games/movie-based/detail/' + m.id, img: CMS + '/images/' + m.image, name: m.name,
     sub: m.categories, pill: COIN + esc(m.coins), locked: false });
 
@@ -74,7 +74,7 @@ window.MP_PORTAL = (function () {
     const tile = (it, cls) => `
       <a href="${it.href}" class="bento-card ${cls}">
         <img src="${it.img}" alt="${esc(it.name)}" loading="lazy">
-        <span class="gc-pill">${it.pill}</span>
+        ${it.pill ? `<span class="gc-pill">${it.pill}</span>` : ''}
         ${it.locked ? `<span class="gc-lock" title="Subscribers only">${LOCK}</span>` : ''}
         <div class="bento-cap"><div><h5>${esc(it.name)}</h5><p>${esc(it.sub)}</p></div>${GO}</div>
       </a>`;
@@ -99,24 +99,33 @@ window.MP_PORTAL = (function () {
 
   function subscribeModal(g) {
     let m = document.getElementById('subModal');
+    const close = () => { m.classList.remove('show'); if (m && m._opener && m._opener.focus) m._opener.focus(); };
     if (!m) {
       m = document.createElement('div');
       m.id = 'subModal'; m.className = 'sub-modal';
+      m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'subModalTitle');
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.classList.contains('show')) close(); });
       document.body.appendChild(m);
-      m.addEventListener('click', e => { if (e.target === m || e.target.dataset.close) m.classList.remove('show'); });
+      m.addEventListener('click', e => { if (e.target === m || e.target.dataset.close) close(); });
     }
     const next = encodeURIComponent(g ? g.detailUrl : location.pathname + location.search);
     m.innerHTML = `
       <div class="card-in">
-        <div class="lock-ico">${LOCK}</div>
-        <h4>Subscribers only</h4>
+        <div class="lock-ico" aria-hidden="true">${LOCK}</div>
+        <h4 id="subModalTitle">Subscribers only</h4>
         <p>${g ? esc(g.name) + ' is part of the MetaPlay subscription.' : 'This game is part of the MetaPlay subscription.'}</p>
         <p>Subscribe to unlock all ${H5.games.length} HTML5 games. The ${H5.free.length} free games stay free for everyone.</p>
         <a href="/register?next=${next}" class="btn button-primary w-100 radius-100 sub-cta">Subscribe now</a>
+        <details class="why-locked">
+          <summary>Why is this locked?</summary>
+          <p>Locked games are part of the MetaPlay subscription. One daily or weekly package opens all ${H5.games.length} games, so you never pay per game. The ${H5.free.length} free games stay open to everyone.</p>
+        </details>
         <a href="/login?next=${next}" class="btn-ghost">I already have an account</a>
         <button class="btn-ghost" data-close="1">Not now</button>
       </div>`;
+    m._opener = document.activeElement;
     m.classList.add('show');
+    setTimeout(() => m.querySelector('.sub-cta').focus(), 30);
   }
 
   const seeAll = (href, n) => `<a href="${href}" class="see-all">See all${n ? `<span class="n">${n}</span>` : ''} ${fi('angle-small-right')}</a>`;

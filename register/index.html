@@ -29,7 +29,7 @@
         <img src="/metaplay/img/logo-2.webp" class="logo auth-logo" alt="MetaPlay">
 
         <h1 class="auth-title">Subscribe</h1>
-        <p class="auth-sub">Unlock all 96 games and get 15,000 tickets to start.</p>
+        <p class="auth-sub">Unlock all 96 games and get 1,000 tickets to start.</p>
 
         <form action="/register" class="form auth-form" method="post" novalidate>
             <label class="auth-label" for="phone">Phone number</label>
@@ -71,7 +71,8 @@
                 <span>I agree to the <button type="button" class="auth-inline-link" id="termsBtn">terms and conditions</button></span>
             </label>
 
-            <button id="registerBtn" type="submit" class="btn-mp block auth-submit">Subscribe</button>
+            <button id="registerBtn" type="submit" class="btn-mp block auth-submit" aria-describedby="renewNote">Subscribe</button>
+            <p class="auth-renew" id="renewNote" aria-live="polite"></p>
         </form>
 
         <p class="auth-switch">Already subscribed? <a href="/login">Log in</a></p>
@@ -119,6 +120,18 @@
         document.getElementById('termsOk').addEventListener('click', () => { checkbox.checked = true; sync(); close(); });
         sheet.addEventListener('click', e => { if (e.target === sheet) close(); });
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) close(); });
+
+        // What the user will be charged, shown under the button for the selected package
+        const RENEW = {
+            '10': 'Free for 1 day. After the free day, IDR 1,000/day is charged until you cancel.',
+            '50': 'IDR 1,000 is charged every day until you cancel.',
+            '500': 'IDR 7,000 is charged every 7 days until you cancel.',
+        };
+        const renew = () => {
+            const k = (document.querySelector('[name=package]:checked') || {}).value || '50';
+            document.getElementById('renewNote').innerHTML = RENEW[k] + ' Cancel anytime in <b>Profile › Package</b>.';
+        };
+        document.querySelectorAll('[name=package]').forEach(i => i.addEventListener('change', renew)); renew();
 
         const nx = new URLSearchParams(location.search).get('next');
         if (nx) document.querySelector('.auth-switch a').href = '/login?next=' + encodeURIComponent(nx);

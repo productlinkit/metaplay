@@ -14,7 +14,7 @@ window.MP_ACC = (() => {
     '50': { key: '50', name: 'Daily', price: 'IDR 1,000 / day', coins: 50, days: 1 },
     '500': { key: '500', name: 'Weekly', price: 'IDR 7,000 / week', coins: 500, days: 7 },
   };
-  const WELCOME_TICKETS = 15000;
+  const WELCOME_TICKETS = 1000; // below the cheapest prize (10,000), so prizes are earned through check-ins and missions
   const CHECKIN = [100, 150, 200, 300, 400, 500, 1000];
   const MISSIONS = [
     { id: 'play1', title: 'Play 1 game', reward: 100, goal: 1, progress: t => t.plays },
@@ -165,5 +165,27 @@ window.MP_UI = (() => {
     const t = document.createElement('div'); t.className = 'toast-mp'; t.setAttribute('role', 'status'); t.textContent = msg;
     document.body.appendChild(t); setTimeout(() => t.remove(), 2400);
   }
-  return { esc, open, close, confirm, toast };
+  // One-time explainer: what coins and tickets are. Shown the first time either appears, then never again.
+  function currencyIntro() {
+    if (localStorage.getItem('mp_seen_currency')) return;
+    localStorage.setItem('mp_seen_currency', '1');
+    const w = document.createElement('div');
+    w.className = 'cur-intro';
+    w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'curTitle');
+    w.innerHTML = `
+      <div class="cur-card">
+        <h4 id="curTitle">Coins and tickets</h4>
+        <div class="cur-row"><img src="/metaplay/img/icon-coin.svg" alt=""><p><b>Coins</b> come with your package and are used for movie games. HTML5 games are included in the subscription.</p></div>
+        <div class="cur-row"><img src="/metaplay/h5/ill/cat-free.svg" alt=""><p><b>Tickets</b> are earned from daily check-ins and missions, and exchanged for prizes on Reward.</p></div>
+        <button type="button" class="cur-ok">Got it</button>
+      </div>`;
+    const opener = document.activeElement;
+    const close = () => { w.remove(); if (opener && opener.focus) opener.focus(); };
+    w.addEventListener('click', e => { if (e.target === w || e.target.closest('.cur-ok')) close(); });
+    w.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    document.body.appendChild(w);
+    w.querySelector('.cur-ok').focus();
+  }
+
+  return { esc, open, close, confirm, toast, currencyIntro };
 })();

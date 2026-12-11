@@ -247,3 +247,10 @@ body.light .id-tabs button[aria-selected="true"] { background: #f1ebdf; color: v
 body.light .id-ava { background: #efe6ff; }
 body.light .tile { border-color: #f3efe8; }
 @media (min-width: 768px) { .tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+/* Reward: progress to the next prize */
+.wallet .w-goal { position: relative; margin: 14px 0 0; font-size: 14px; color: rgba(255, 255, 255, .9); }
+.wallet .w-goal p { margin: 0 0 8px; }
+.wallet .w-goal b { color: #fff; }
+.wallet .w-bar { height: 8px; border-radius: 8px; background: rgba(255, 255, 255, .2); overflow: hidden; }
+.wallet .w-bar i { display: block; height: 100%; border-radius: 8px; background: #fff; }
