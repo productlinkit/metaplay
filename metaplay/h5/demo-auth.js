@@ -12,7 +12,7 @@
   form.parentNode.insertBefore(box, form);
   function status() {
     if (localStorage.getItem('mp_subscribed') === '1') {
-      box.innerHTML = `<div class="demo-status">Subscribed as <b>${(localStorage.getItem('mp_phone') || 'demo user').replace(/</g, '')}</b>. All games are unlocked.
+      box.innerHTML = `<div class="demo-status"><span>Logged in as <b>${(localStorage.getItem('mp_phone') || 'demo user').replace(/</g, '')}</b>. All games are unlocked.</span>
         <button type="button" id="demoLogout">Log out</button></div>`;
       box.querySelector('#demoLogout').onclick = () => {
         window.MP_ACC ? MP_ACC.logout() : localStorage.removeItem('mp_subscribed'); status();

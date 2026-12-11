@@ -21,32 +21,28 @@
 </head>
 
 <body class="theme-v2">
+    <script src="/metaplay/h5/mode.js"></script>
     <div class="loader"><img src="/metaplay/img/logo-2.webp" alt="Loader"></div>
 
     <div class="container-fluid box-wrapper bg-mobile acc-page">
-        <div class="content">
-            <div class="header-logo"><img src="/metaplay/img/logo-2.webp" class="logo" alt="Metaplay"></div>
-        </div>
-
-        <div class="content">
-            <h1 class="acc-title"><img src="/metaplay/h5/ill/nav-profile.svg" alt="">Profile</h1>
-
-            <div class="panel pf-card" id="pfCard"></div>
-            <div id="subSec"></div>
-
-            <div class="acc-sec">
-                <div class="section-head">
-                    <div class="title-section"><img class="sec-ill" src="/metaplay/h5/ill/cat-arcade.svg" alt=""><span class="fs-16">Recently played</span></div>
+        <div class="content pf-page">
+            <h1 class="visually-hidden">Profile</h1>
+            <section class="id-card" id="pfCard" aria-label="Your profile"></section>
+            <div id="streakSec"></div>
+            <section class="binder" aria-labelledby="recentTitle">
+                <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="binder-head">
+                    <h2 id="recentTitle">Recently played</h2>
                     <a href="/games" class="see-all">All games <i class="fi fi-rr-angle-small-right"></i></a>
                 </div>
                 <div id="recent"></div>
-            </div>
+            </section>
 
             <div id="accountSec"></div>
 
             <div class="acc-sec">
                 <div class="section-head">
-                    <div class="title-section"><img class="sec-ill" src="/metaplay/h5/ill/cat-puzzle.svg" alt=""><span class="fs-16">Help &amp; FAQ</span></div>
+                    <div class="title-section"><span class="fs-16">Help &amp; FAQ</span></div>
                 </div>
                 <div class="panel plain faq">
                     <details>
@@ -106,64 +102,71 @@
         const row = (href, icon, title, sub, extra = '') => `<a class="list-row" href="${href}" ${extra}><span class="mi-ico"><i class="fi fi-rr-${icon}"></i></span>
             <span class="l-body"><p class="l-t">${title}</p>${sub ? `<p class="l-s">${sub}</p>` : ''}</span>${chev}</a>`;
 
+        let tab = 'account';
+        const kv = (k, v) => `<div class="kv-row"><span class="k">${k}</span><span class="v">${v}</span></div>`;
+
         function card() {
             const el = document.getElementById('pfCard');
             if (!A.loggedIn()) {
                 el.innerHTML = `
-                    <div class="avatar"><div class="in"><img class="photo" src="/metaplay/img/ava-placeholder.webp" alt=""></div></div>
-                    <p class="pf-name">Guest player</p>
-                    <p class="pf-phone">Not logged in</p>
+                    <span class="clip" aria-hidden="true"></span>
+                    <div class="id-top">
+                        <div class="id-ava"><img class="photo" src="/metaplay/img/ava-placeholder.webp" alt=""></div>
+                        <div class="id-name"><h2>Guest player</h2><p>Not logged in</p></div>
+                    </div>
                     <ul class="benefits">
                         <li><img src="${ill('cat-all')}" alt="">Unlock all ${H5.games.length} HTML5 games</li>
                         <li><img src="${ill('cat-free')}" alt="">15,000 ticket welcome bonus</li>
                         <li><img src="${ill('nav-reward')}" alt="">Daily check-ins, missions and prizes</li>
                     </ul>
-                    <a class="btn-mp block" href="/register?next=/profile">Subscribe now</a>
-                    <a class="btn-link" href="/login?next=/profile">I already have an account</a>`;
+                    <div class="id-foot guest">
+                        <a class="btn-mp block" href="/register?next=/profile">Subscribe now</a>
+                        <a class="btn-link" href="/login?next=/profile">I already have an account</a>
+                    </div>`;
                 return;
             }
-            const a = A.account() || {}, pk = A.pack();
+            const a = A.account() || {}, pk = A.pack(), played = A.history().length;
+            const body = tab === 'account'
+                ? kv('Phone', esc(A.maskPhone(A.phone()))) + kv('Member since', A.fmtDate(a.joined || A.day())) + kv('Status', '<b class="ok">Active</b>')
+                : kv('Package', esc(pk.name)) + kv('Price', esc(pk.price)) + kv('Next renewal', A.fmtDate(A.nextRenewal())) + kv('Coins per renewal', fmt(pk.coins))
+                  + `<div class="pk-actions"><a class="btn-mp sm" href="/register?next=/profile">Change package</a><button class="btn-link" id="unsubBtn">Unsubscribe</button></div>`;
             el.innerHTML = `
-                <div class="avatar"><div class="in"><img src="${ill(a.avatar || 'cat-arcade')}" alt=""></div>
-                    <button class="edit" id="editBtn" aria-label="Edit profile"><i class="fi fi-rr-pencil"></i></button></div>
-                <p class="pf-name">${esc(a.name || 'Player')}</p>
-                <p class="pf-phone">${esc(A.maskPhone(A.phone()))}</p>
-                <span class="badge-sub"><i class="fi fi-rr-badge-check"></i>${esc(pk.name)} · Active</span>
-                <div class="stats">
-                    <div class="stat"><div class="v"><img class="coin-ico" src="/metaplay/img/icon-coin.svg" alt=""> ${fmt(a.coins)}</div><div class="k">Coins</div></div>
-                    <a class="stat text-decoration-none" href="/reward?show=reward"><div class="v">${fmt(A.tickets())}</div><div class="k">Tickets</div></a>
-                    <div class="stat"><div class="v">${fmt(A.history().length)}</div><div class="k">Games played</div></div>
-                    <div class="stat"><div class="v">${A.playStreak()}</div><div class="k">Day streak</div></div>
+                <span class="clip" aria-hidden="true"></span>
+                <div class="id-top">
+                    <div class="id-ava"><img src="${ill(a.avatar || 'cat-arcade')}" alt=""></div>
+                    <div class="id-name">
+                        <h2>${esc(a.name || 'Player')}</h2>
+                        <p>${esc(pk.name)} package · ${played} game${played === 1 ? '' : 's'} played</p>
+                    </div>
+                    <button class="id-btn" id="editBtn" aria-label="Edit profile"><i class="fi fi-rr-pencil"></i></button>
+                </div>
+                <div class="id-body" id="idBody">${body}</div>
+                <div class="id-stats">
+                    <span><img src="/metaplay/img/icon-coin.svg" alt="">${fmt(a.coins)} coins</span>
+                    <a href="/reward?show=reward"><img src="${ill('cat-free')}" alt="">${fmt(A.tickets())} tickets</a>
+                </div>
+                <div class="id-tabs" role="tablist">
+                    <button role="tab" data-tab="account" aria-selected="${tab === 'account'}">Account</button>
+                    <button role="tab" data-tab="package" aria-selected="${tab === 'package'}">Package</button>
                 </div>`;
         }
 
-        function subscription() {
-            const el = document.getElementById('subSec');
+        function streak() {
+            const el = document.getElementById('streakSec');
             if (!A.loggedIn()) { el.innerHTML = ''; return; }
-            const a = A.account() || {}, pk = A.pack();
-            el.innerHTML = `<div class="acc-sec">
-                <div class="section-head"><div class="title-section"><img class="sec-ill" src="${ill('cat-strategy')}" alt=""><span class="fs-16">My subscription</span></div></div>
-                <div class="panel plain">
-                    <div class="sub-grid">
-                        <div><div class="k">Package</div><div class="v">${esc(pk.name)}</div></div>
-                        <div><div class="k">Price</div><div class="v">${esc(pk.price)}</div></div>
-                        <div><div class="k">Status</div><div class="v ok">Active</div></div>
-                        <div><div class="k">Next renewal</div><div class="v">${A.fmtDate(A.nextRenewal())}</div></div>
-                        <div><div class="k">Member since</div><div class="v">${A.fmtDate(a.joined || A.day())}</div></div>
-                        <div><div class="k">Coins per renewal</div><div class="v">${fmt(pk.coins)}</div></div>
-                    </div>
-                    <a class="btn-mp ghost block" href="/register?next=/profile">Change package</a>
-                    <button class="btn-link" id="unsubBtn">Unsubscribe</button>
-                </div></div>`;
+            const n = A.playStreak();
+            el.innerHTML = `<a class="streak-card" href="/games">
+                <span class="streak-badge" aria-hidden="true"><i class="fi fi-rr-flame"></i></span>
+                <span class="streak-txt"><b>${n}</b> day streak<small>${n ? 'Play today to keep it going' : 'Play a game today to start one'}</small></span>
+                <i class="fi fi-rr-angle-small-right chev"></i></a>`;
         }
 
         function recent() {
-            const games = A.recentSlugs(10).map(s => H5.bySlug[s]).filter(Boolean);
+            const games = A.recentSlugs(9).map(s => H5.bySlug[s]).filter(Boolean);
             const el = document.getElementById('recent');
             el.innerHTML = games.length
-                ? `<div class="swiper swiper-h5"><div class="swiper-wrapper">${games.map(g => `<div class="swiper-slide">${P.card(g)}</div>`).join('')}</div></div>`
-                : `<div class="panel plain empty-box"><img src="/metaplay/img/empty/empty-game.svg" alt=""><p>Games you play will show up here.</p><a class="btn-mp sm" href="/games">Find a game</a></div>`;
-            if (games.length) P.initSwipers();
+                ? `<div class="tiles">${games.map((g, i) => `<a class="tile" href="${g.detailUrl}"><img src="${g.cover}" alt="" loading="lazy"><span class="tile-n">#${i + 1}</span><span class="tile-name">${esc(g.name)}</span></a>`).join('')}</div>`
+                : `<div class="empty-box"><img src="/metaplay/img/empty/empty-game.svg" alt=""><p>Games you play will show up here.</p><a class="btn-mp sm" href="/games">Find a game</a></div>`;
         }
 
         function accountMenu() {
@@ -171,9 +174,8 @@
             if (!A.loggedIn()) { el.innerHTML = ''; return; }
             const n = A.redeemed().length, ci = A.checkinState();
             el.innerHTML = `<div class="acc-sec">
-                <div class="section-head"><div class="title-section"><img class="sec-ill" src="${ill('nav-reward')}" alt=""><span class="fs-16">Account</span></div></div>
+                <div class="section-head"><div class="title-section"><span class="fs-16">Account</span></div></div>
                 <div class="panel plain">
-                    ${row('#', 'user-pen', 'Edit profile', 'Name and avatar', 'id="editRow"')}
                     ${row('/reward?show=reward', 'calendar-check', 'Daily check-in', ci.claimedToday ? 'Done for today' : 'Ready to claim today')}
                     ${row('/reward?show=reward#my', 'gift', 'My rewards', n ? `${n} prize${n > 1 ? 's' : ''} redeemed` : 'No prizes yet')}
                     ${row('/reward?show=reward#history', 'time-past', 'Ticket history', 'Every ticket you earned or spent')}
@@ -210,9 +212,11 @@
             };
         }
 
-        function render() { card(); subscription(); recent(); accountMenu(); logoutSec(); }
+        function render() { card(); streak(); recent(); accountMenu(); logoutSec(); }
 
         document.addEventListener('click', async e => {
+            const tb = e.target.closest('[data-tab]');
+            if (tb) { tab = tb.dataset.tab; card(); document.querySelector(`[data-tab="${tab}"]`).focus(); return; }
             const t = e.target.closest('#editBtn,#editRow,#unsubBtn,#logoutBtn');
             if (!t) return;
             e.preventDefault();

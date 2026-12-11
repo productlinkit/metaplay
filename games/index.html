@@ -67,6 +67,7 @@
     </head>
 
 <body class="theme-v2">
+    <script src="/metaplay/h5/mode.js"></script>
     <div class="loader">
         <img src="/metaplay/img/logo-2.webp" alt="Loader" loading="lazy">
     </div>
@@ -150,6 +151,7 @@
             const tabsEl = document.getElementById('catTabs');
             const grid = document.getElementById('gamesSection');
             const search = document.getElementById('searchInput');
+            if (params.get('search')) setTimeout(() => search.focus(), 50); // from the Home search button
 
             tabsEl.innerHTML = tabs.map(t => `
                 <li class="nav-item p-1">
@@ -175,7 +177,7 @@
                 let html = '';
                 if (current === 'movie') {
                     const movies = (await P.movies()).filter(m => match(m.name + ' ' + m.categories, q));
-                    html = movies.map(m => `<div class="col-6">${P.movieCard(m)}</div>`).join('');
+                    html = movies.map(m => `<div class="col-4 col-md-3 col-xl-2">${P.movieCard(m)}</div>`).join('');
                 } else {
                     let list = H5.games;
                     if (current === 'free') list = H5.free;
@@ -187,7 +189,7 @@
                         const showFolder = !q || movies.some(m => match(m.name + ' ' + m.categories, q)) || match('movie based games', q);
                         if (showFolder) html += `<div class="col-12">${P.folderCard(movies)}</div>`;
                     }
-                    html += list.map(g => `<div class="col-6">${P.card(g)}</div>`).join('');
+                    html += list.map(g => `<div class="col-4 col-md-3 col-xl-2">${P.card(g)}</div>`).join('');
                 }
                 grid.innerHTML = html || empty;
             }

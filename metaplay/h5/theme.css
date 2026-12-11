@@ -67,7 +67,8 @@ body.theme-v2 .free-zone .title-section .sub { color: var(--muted); }
 body.theme-v2 .free-pill { background: var(--white); color: var(--ink); font-weight: 600; font-size: 11px; }
 .bento { display: grid; grid-template-columns: 1.2fr 1fr; grid-template-rows: auto auto; gap: 10px; margin-bottom: 12px; }
 .bento-card { position: relative; display: block; overflow: hidden; border-radius: var(--r-lg); text-decoration: none; color: var(--white); border: 1px solid var(--glass-line); }
-.bento-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bento-card > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bento-card .gc-pill img { width: 13px; height: 13px; }
 .bento-card.hero { grid-row: 1 / span 2; min-height: 300px; }
 .bento-card.mini { aspect-ratio: 1 / 1; }
 .bento-cap { position: absolute; left: 7px; right: 7px; bottom: 7px; display: flex; align-items: center; gap: 8px; padding: 8px 6px 8px 12px; border-radius: 20px;
@@ -165,3 +166,270 @@ body.theme-v2 .bottom-nav.menu-nav .active .nav-box-ico, body.theme-v2 .bottom-n
 @media (prefers-reduced-motion: reduce) { .gcard, .gc-go { transition: none; } }
 .swiper-hotgame .swiper-slide { height: auto; }
 body.theme-v2 .game-facts i, body.theme-v2 .game-facts .fi { background: var(--glass-2); color: var(--white); border: 0; border-radius: 10px; }
+
+/* Smaller banner cards (about 60% of the screen width) */
+body.theme-v2 .swiper.swiper-banner .animation { margin-bottom: 20px; }
+body.theme-v2 .swiper.swiper-banner .overlay .detail { left: 6px; right: 6px; bottom: 6px; padding: 7px 6px 7px 10px; border-radius: 16px; }
+body.theme-v2 .swiper.swiper-banner .overlay .text { min-width: 0; }
+body.theme-v2 .swiper.swiper-banner .overlay .text .title h3 { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.theme-v2 .swiper.swiper-banner .overlay .text .category, body.theme-v2 .swiper.swiper-banner .overlay .text .coin span { font-size: 12px; }
+body.theme-v2 .swiper.swiper-banner .overlay .text .category { margin-right: 8px; }
+body.theme-v2 .swiper.swiper-banner .overlay .button-primary { min-width: 0; padding: 6px 12px; font-size: 12px; }
+
+/* Bento variants used by every home section */
+.bento.flip { grid-template-columns: 1fr 1.2fr; }
+.bento.flip .bento-card.hero { grid-column: 2; grid-row: 1 / span 2; }
+.bento.flip .bento-stat { grid-column: 1; grid-row: 1; }
+.bento.flip .bento-card.mini { grid-column: 1; grid-row: 2; }
+.bento-stat { text-decoration: none; }
+a.bento-stat:hover { color: inherit; filter: brightness(1.06); }
+a.bento-stat:hover .gc-go { transform: rotate(45deg); }
+.bento-stat .gc-pill.static { align-self: flex-start; background: rgba(255, 255, 255, .92); color: var(--ink); border-color: transparent; }
+.bento-stat-foot { display: flex; align-items: flex-end; gap: 8px; }
+.bento-stat-foot p { flex: 1; }
+.bento-stat .gc-go { width: 32px; height: 32px; font-size: 12px; }
+.bento-stat.orange { background: var(--orange); color: var(--white); }
+.bento-stat.orange .gc-go { background: var(--white); color: var(--orange); }
+.bento-stat.purple { background: var(--purple); color: var(--white); }
+.bento-stat.purple .gc-go { background: var(--white); color: var(--purple); }
+.bento-stat.white { background: var(--white); color: var(--ink); }
+.bento-stat.white p { color: rgba(27, 11, 51, .7); }
+.bento-stat.white .gc-pill.static { background: var(--ink); color: var(--white); }
+.bento-stat b { font-size: 36px; }
+.bento-card .gc-lock { top: 8px; right: 8px; }
+.bento-card.mini .gc-pill { font-size: 11px; padding: 3px 8px; }
+
+/* ===== Compact sizing for phones: smaller cards, no icons beside titles ===== */
+body.theme-v2 .title-section, body.theme-v2 .title-section .fs-16 { font-size: 16px; }
+body.theme-v2 .section-head { margin-bottom: 10px; }
+body.theme-v2 .h5-section, body.theme-v2 .free-zone { margin-top: 24px; }
+.acc-title { font-size: 22px !important; margin: 14px 0 12px !important; }
+
+.gcard { padding: 4px; border-radius: 18px; }
+.gc-media { border-radius: 14px; }
+.gc-body { gap: 4px; padding: 6px 2px 2px 4px; }
+.gc-text h5 { font-size: 12px; }
+.gc-text p { font-size: 10.5px; }
+.gc-go { width: 24px; height: 24px; font-size: 10px; }
+.gc-pill { left: 5px; top: 5px; padding: 2px 6px; font-size: 10px; gap: 3px; }
+.gc-pill img { width: 11px; height: 11px; }
+.gc-pill .fi { font-size: 9px; }
+.gc-lock { right: 5px; top: 5px; width: 20px; height: 20px; font-size: 9px; }
+body.theme-v2 #gamesSection.row { --bs-gutter-x: 8px; --bs-gutter-y: 8px; }
+
+.bento { grid-template-columns: 1.15fr 1fr; gap: 8px; margin-bottom: 8px; }
+.bento.flip { grid-template-columns: 1fr 1.15fr; }
+.bento-card { border-radius: 20px; }
+.bento-card.hero { min-height: 0; }
+.bento-card.mini { aspect-ratio: auto; height: 96px; }
+.bento-cap { left: 5px; right: 5px; bottom: 5px; padding: 5px 4px 5px 9px; border-radius: 14px; }
+.bento-cap h5 { font-size: 12px; }
+.bento-cap p { font-size: 10.5px; }
+.bento-card .gc-go { width: 26px; height: 26px; font-size: 10px; }
+.bento-card.mini .gc-go { width: 22px; height: 22px; font-size: 9px; }
+.bento-card.mini .bento-cap h5 { font-size: 11px; }
+.bento-stat { padding: 10px; gap: 4px; border-radius: 20px; }
+.bento-stat b { font-size: 26px; }
+.bento-stat span { font-size: 12px; }
+.bento-stat p { font-size: 10.5px; }
+.bento-stat .gc-pill.static { font-size: 10px; padding: 2px 7px; }
+.bento-stat .gc-go { width: 24px; height: 24px; font-size: 10px; }
+
+.folder-glass { gap: 10px; padding: 5px 10px 5px 5px; border-radius: 20px; }
+.fg-collage { flex-basis: 72px; height: 72px; border-radius: 15px; }
+.fg-info h4 { margin: 4px 0 1px; font-size: 14px; }
+.fg-info p { font-size: 11px; }
+.folder-glass .gc-go { width: 28px; height: 28px; }
+
+/* Reward + Profile */
+.prize-ban { padding: 4px; border-radius: 20px; }
+.prize-ban img { border-radius: 16px; }
+.prize-ban .p-foot { padding: 7px 2px 2px 6px; gap: 8px; }
+.prize-ban .p-left { font-size: 11.5px; }
+.panel { padding: 12px; border-radius: 20px; }
+body.theme-v2 .swiper.swiper-banner .animation { border-radius: 20px; margin-bottom: 16px; }
+body.theme-v2 .swiper.swiper-banner .overlay { border-radius: 20px; }
+body.theme-v2 .swiper.swiper-banner .overlay .detail { left: 4px; right: 4px; bottom: 4px; padding: 5px 4px 5px 8px; border-radius: 14px; }
+body.theme-v2 .swiper.swiper-banner .overlay .text .title h3 { font-size: 12px; }
+body.theme-v2 .swiper.swiper-banner .overlay .text .category, body.theme-v2 .swiper.swiper-banner .overlay .text .coin span { font-size: 10.5px; }
+body.theme-v2 .swiper.swiper-banner .overlay .button-primary { padding: 4px 9px; font-size: 10.5px; }
+.wallet { padding: 14px !important; }
+.wallet .w-ico { width: 44px !important; height: 44px !important; padding: 8px !important; border-radius: 13px !important; }
+.wallet .w-num { font-size: 26px !important; }
+.wallet .w-lbl { font-size: 12px !important; }
+.wallet .w-actions { margin-top: 12px !important; }
+.mission { padding: 9px 0; }
+.mission .m-ico { width: 36px; height: 36px; border-radius: 12px; }
+.mission .m-t { font-size: 14px; }
+
+/* ===== Bento = 1 large + 2 small game cards (no text-only tile) ===== */
+.bento, .bento.flip { grid-template-columns: 1.25fr 1fr; grid-template-rows: auto auto; }
+.bento.flip { grid-template-columns: 1fr 1.25fr; }
+.bento .bento-card.mini { height: auto; aspect-ratio: 4 / 3; }
+.bento .bento-card.hero { grid-row: 1 / span 2; }
+.bento.flip .bento-card.hero { grid-column: 2; }
+.bento.flip .bento-card.mini { grid-column: 1; }
+.bento.flip .bento-card.mini:nth-child(2) { grid-row: 1; }
+.bento.flip .bento-card.mini:nth-child(3) { grid-row: 2; }
+.bento-card.mini .bento-cap p { display: none; }
+
+/* ===== Responsive ===== */
+/* Small phones (≤359px) */
+@media (max-width: 359px) {
+  body.theme-v2 .header-logo .logo { width: 220px; }
+  .bento-cap { padding: 4px 3px 4px 7px; }
+  .bento-cap h5, .bento-card.mini .bento-cap h5 { font-size: 10.5px; }
+  .bento-card .gc-go, .bento-card.mini .gc-go { width: 20px; height: 20px; font-size: 8px; }
+  .stats { gap: 5px; }
+  .stat .v { font-size: 14px; }
+  .checkin { gap: 4px; }
+  .ci-day .d { font-size: 9px; }
+  .seg button { font-size: 12px; }
+}
+/* Tablets and desktop: a wider column with more cards per row */
+@media (min-width: 768px) {
+  body.theme-v2 .box-wrapper:not(.row) { max-width: 760px; }
+  body.theme-v2 .container-fluid.box-wrapper { padding-left: 20px; padding-right: 20px; }
+  .gc-text h5, .bento-cap h5 { font-size: 13px; }
+  .prizes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sub-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 1100px) {
+  body.theme-v2 .box-wrapper:not(.row) { max-width: 960px; }
+  .prizes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ===== Home: Grand prizes slider (banners from the Reward page) ===== */
+.home-prize { display: block; padding: 5px; border-radius: 22px; background: var(--glass); border: 1px solid var(--glass-line);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); transition: transform .15s; }
+.home-prize:active { transform: scale(.985); }
+.home-prize img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 17px; }
+
+/* ===== Bento v3: the card ratio sets the size (the image no longer stretches the card), 3 variations ===== */
+.bento-card > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bento { align-items: stretch; }
+.bento .bento-card.mini { aspect-ratio: 4 / 3; height: auto; min-height: 0; }
+.bento .bento-card.hero { aspect-ratio: auto; min-height: 0; }
+/* Variant "top": a wide banner on top, 2 cards side by side below it */
+.bento.top { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; }
+.bento.top .bento-card.hero { grid-column: 1 / -1; grid-row: 1; aspect-ratio: 16 / 9; }
+.bento.top .bento-card.mini { grid-row: 2 !important; grid-column: auto !important; aspect-ratio: 16 / 10; }
+
+@media (min-width: 768px) {
+  .bento, .bento.flip { grid-template-columns: 1.7fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .bento.flip { grid-template-columns: 1fr 1.7fr; }
+  .bento .bento-card.mini { aspect-ratio: 16 / 9; }
+  .bento-card.mini .bento-cap p { display: block; }
+  .bento-cap h5 { font-size: 15px; }
+  .bento-card.mini .bento-cap h5 { font-size: 13px; }
+  .bento-card .gc-go { width: 30px; height: 30px; font-size: 12px; }
+  .bento-card.mini .gc-go { width: 26px; height: 26px; font-size: 10px; }
+  /* Top variant on wide screens: small card | large card in the middle | small card */
+  .bento.top { grid-template-columns: 1fr 1.8fr 1fr; grid-template-rows: auto; }
+  .bento.top .bento-card.hero { grid-column: 2; grid-row: 1; aspect-ratio: 16 / 10; }
+  .bento.top .bento-card.mini { grid-row: 1 !important; aspect-ratio: auto; }
+  .bento.top .bento-card.mini:nth-child(2) { grid-column: 1 !important; }
+  .bento.top .bento-card.mini:nth-child(3) { grid-column: 3 !important; }
+}
+
+/* ===== Home: search button in the header (logo left, search right) ===== */
+body.theme-v2 .header-logo:has(.home-search-btn) { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-left: 16px; padding-right: 16px; text-align: left; }
+body.theme-v2 .header-logo:has(.home-search-btn) .logo { width: 170px; max-width: calc(100% - 60px); margin: 0; }
+.home-search-btn { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%;
+  display: grid; place-items: center; color: var(--white); text-decoration: none; font-size: 17px;
+  background: var(--glass); border: 1px solid var(--glass-line); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); transition: background .15s, transform .15s; }
+.home-search-btn:hover { color: var(--white); background: var(--glass-2); }
+.home-search-btn:active { transform: scale(.94); }
+.home-search-btn:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+.home-search-btn .fi { line-height: 1; display: flex; }
+@media (max-width: 359px) { .home-search-btn { width: 38px; height: 38px; font-size: 15px; } body.theme-v2 .header-logo:has(.home-search-btn) .logo { width: 150px; } }
+@media (min-width: 768px) { body.theme-v2 .header-logo:has(.home-search-btn) .logo { width: 200px; } }
+
+/* ===== Mode toggle buttons ===== */
+.head-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.mode-btn { cursor: pointer; padding: 0; }
+.mode-btn .fi-rr-moon { display: none; }
+body.light .mode-btn .fi-rr-sun { display: none; }
+body.light .mode-btn .fi-rr-moon { display: flex; }
+.mode-seg { max-width: 320px; }
+.mode-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+.mode-seg button .fi { display: flex; font-size: 14px; }
+.mode-seg button.active { background: var(--white); color: var(--ink); }
+body.light .mode-seg button.active { background: var(--ink); color: #fff; }
+
+/* ===== DAY MODE (body.light): same palette, light base ===== */
+body.theme-v2.light {
+  --bg: #f5f1fc; --surface: #ffffff; --surface-2: #efe8fb; --line: rgba(27, 11, 51, .08);
+  --glass: rgba(255, 255, 255, .72); --glass-2: rgba(255, 255, 255, .95); --glass-line: rgba(27, 11, 51, .08);
+  --text: #1b0b33; --muted: #6c5b8c;
+  color-scheme: light;
+}
+body.theme-v2.light::before { opacity: .16; }
+body.theme-v2.light::after { opacity: .12; }
+body.theme-v2.light .logo, body.theme-v2.light .loader img { content: url(/metaplay/img/logo-2-dark.webp); }
+
+/* Text that sits on the page background: white → ink */
+body.light .title-section, body.light .free-zone .title-section span, body.light .gc-text h5, body.light .fg-info h4,
+body.light .folder-header h3, body.light .game-info__title, body.light .games-detail .title-rules,
+body.light .acc-title, body.light .tk, body.light .ci-day .v, body.light .stat .v, body.light a.list-row:hover,
+body.light .btn-link:hover, body.light .home-search-btn, body.light .home-search-btn:hover, body.light .gcard:hover { color: var(--ink); }
+body.light .section-head .see-all .n { background: rgba(27, 11, 51, .08); color: var(--ink); }
+body.light .game-facts i, body.light .game-facts .fi { background: rgba(27, 11, 51, .06); color: var(--ink); }
+body.light .sheet .grab { background: rgba(27, 11, 51, .18); }
+
+/* Cards get a soft shadow instead of glow so they lift off the light base */
+body.light .gcard, body.light .folder-glass, body.light .panel, body.light .prize-ban, body.light .home-prize,
+body.light .seg, body.light .home-search-btn { box-shadow: 0 6px 20px rgba(60, 20, 120, .08); }
+body.light .bento-card { box-shadow: 0 8px 24px rgba(60, 20, 120, .14); border-color: transparent; }
+
+/* Banner slider + pagination */
+body.light .swiper-pagination-bullet { background: rgba(27, 11, 51, .22); }
+body.light .swiper-pagination-bullet-active { background: var(--ink); }
+
+/* Search + tabs */
+body.light .header-search__field input { color: var(--ink); background: #fff; border-color: rgba(27, 11, 51, .1); }
+body.light .header-search__field input:focus { border-color: var(--purple); background: #fff; }
+body.light .header-search__field .field-icon { color: var(--ink); }
+body.light .button-genre { color: var(--ink) !important; background: #fff !important; border-color: rgba(27, 11, 51, .08) !important; }
+body.light .button-genre.active { background: var(--ink) !important; color: #fff !important; border-color: var(--ink) !important; }
+body.light .button-genre .media-box__end { color: inherit; }
+
+/* Bottom nav + modals + sheets */
+body.light .bottom-nav.menu-nav .box-wrapper { background: rgba(255, 255, 255, .8); border-color: rgba(27, 11, 51, .08); box-shadow: 0 10px 30px rgba(60, 20, 120, .16); }
+body.light .bottom-nav.menu-nav .active .nav-box { background: rgba(255, 122, 26, .12); }
+body.light .bottom-nav:not(.menu-nav) .box-wrapper { background: rgba(255, 255, 255, .85) !important; }
+body.light .sub-modal { background: rgba(27, 11, 51, .35); }
+body.light .sub-modal .card-in { background: rgba(255, 255, 255, .96); color: var(--ink); box-shadow: 0 20px 60px rgba(60, 20, 120, .25); }
+body.light .sub-modal h4 { color: var(--ink); }
+body.light .sheet { background: rgba(255, 255, 255, .97) !important; color: var(--ink); }
+body.light .sheet h3, body.light .sheet h4, body.light .sheet h5 { color: var(--ink); }
+body.light .loader { background: var(--bg); }
+body.light .seg button.on { background: var(--ink); color: #fff; }
+/* Game detail in day mode: a bright, soft backdrop that fades into the page */
+body.light .h5-hero-bg { filter: blur(32px) saturate(1.3) brightness(1.05); opacity: .55; }
+body.light .h5-hero::after { height: 160px; background: linear-gradient(180deg, rgba(245, 241, 252, 0), var(--bg)); }
+body.light .h5-poster { box-shadow: 0 20px 50px rgba(60, 20, 120, .3); }
+body.light .header-title__back { color: var(--ink) !important; background: rgba(255, 255, 255, .7); border-color: rgba(27, 11, 51, .08); }
+
+/* Day mode v2: flat off-white ("putih tulang") base, no gradient glow */
+body.theme-v2.light { --bg: #f6f3ee; --surface-2: #efebe4; --glass: #ffffff; --glass-2: #ffffff; --glass-line: rgba(27, 11, 51, .07); background: #f6f3ee; }
+body.theme-v2.light::before, body.theme-v2.light::after { display: none; }
+body.light .h5-hero::after { background: linear-gradient(180deg, rgba(246, 243, 238, 0), #f6f3ee); }
+body.light .header-search__field input, body.light .button-genre, body.light .home-search-btn, body.light .auth-back { background: #fff !important; }
+body.light .bottom-nav.menu-nav .box-wrapper { background: rgba(255, 255, 255, .92); }
+
+/* ===== Day/Dark consistency fixes for forms and popups ===== */
+body.theme-v2 .sub-modal .sub-cta { margin-top: 14px; padding: 12px; font-size: 15px; text-transform: none; letter-spacing: 0; }
+body.theme-v2 .sub-modal .btn-ghost { color: var(--muted); font-size: 14px; }
+body.light .sub-modal p { color: var(--muted); }
+body.light .sub-modal .lock-ico { background: #fff4ec; }
+/* A white "ghost" button would vanish on white sheets/cards in day mode: give it a tinted fill */
+body.light .btn-mp.ghost { background: #efe9df; color: var(--ink); }
+body.light .btn-mp.ghost:hover { background: #e6dfd2; color: var(--ink); }
+body.light .wallet .btn-mp.ghost { background: rgba(255, 255, 255, .18); color: #fff; }
+body.light .sheet [data-ok].ghost { background: rgba(255, 92, 122, .12); color: #d93a5a; }
+body.theme-v2 .sheet [data-ok].ghost { background: rgba(255, 92, 122, .16); color: var(--bad); }
+body.light .av-opt { background: #f3efe8; }
+body.light .sheet input.inp { background: #f6f3ee; color: var(--ink); }
+body.light .sheet .note b, body.light .sheet .kv b { color: var(--ink); }
+body.light .btn-mp:disabled, body.light .btn-mp.off { background: #ebe6dd; color: #9a8fae; }

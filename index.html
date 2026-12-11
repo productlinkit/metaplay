@@ -16,7 +16,7 @@
 
     <!-- PWA Metadata -->
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#12052b">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -45,6 +45,11 @@
     <link rel="preload" href="/metaplay/css/swiper-bundle.min.css" as="style"
         onload="this.onload=null;this.rel='stylesheet'">
     <link rel="stylesheet" href="/metaplay/css/style.min.css">
+    <link rel="stylesheet" href="/metaplay/h5/onboard.css">
+    <link rel="stylesheet" href="/metaplay/h5/h5.css">
+    <link rel="stylesheet" href="/metaplay/h5/theme.css">
+    <link rel="stylesheet" href="/metaplay/h5/account.css">
+    <link rel="stylesheet" href="/metaplay/h5/auth.css">
     <link rel="stylesheet" href="/metaplay/icons/css/fontello.css">
 
     
@@ -64,7 +69,8 @@
 
     </head>
 
-<body>
+<body class="theme-v2 ob-page">
+    <script src="/metaplay/h5/mode.js"></script>
     <div class="loader">
         <img src="/metaplay/img/logo-2.webp" alt="Loader" loading="lazy">
     </div>
@@ -82,7 +88,16 @@
                 <div class="swiper swiper-onboard mb-5">
                     <div class="swiper-wrapper">
                         <div class="swiper-slide">
-                            <img src="/metaplay/img/onboard01.webp" class="img-onboard" alt="onboard" />
+                            <div class="ob-stage" role="img" aria-label="A kid playing with a VR headset and controllers, surrounded by a UFO, a planet and game cards">
+                                <img class="ob-base" src="/metaplay/img/onboard/base.webp" alt="">
+                                <span class="ob-l ufo"><img src="/metaplay/img/onboard/ufo.webp" alt=""></span>
+                                <span class="ob-l planet"><img src="/metaplay/img/onboard/planet.webp" alt=""></span>
+                                <span class="ob-l bubble"><img src="/metaplay/img/onboard/bubble.webp" alt=""></span>
+                                <span class="ob-l starL"><img src="/metaplay/img/onboard/starL.webp" alt=""></span>
+                                <span class="ob-l starR"><img src="/metaplay/img/onboard/starR.webp" alt=""></span>
+                                <span class="ob-l cardL"><img src="/metaplay/img/onboard/cardL.webp" alt=""></span>
+                                <span class="ob-l cardR"><img src="/metaplay/img/onboard/cardR.webp" alt=""></span>
+                            </div>
                             <h5>Welcome to MetaPlay</h5>
                             <p>
                                 Enjoy a world full of fun with exciting games, easy top-ups,
@@ -111,13 +126,8 @@
                     </div>
                     <div class="swiper-pagination"></div>
                 </div>
-                <a href="/home" class="btn button-primary button-animation play w-100">
-                    GET STARTED
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </a>
+                <a href="/home" class="btn-mp block ob-cta">Get started</a>
+                <a href="/login?next=/home" class="btn-link ob-skip">I already have an account</a>
             </div>
         </div>
     </div>

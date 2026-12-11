@@ -1,0 +1,55 @@
+/* Movie-based game detail pages (games/movie-based/detail/<id>) in the portal theme. Loaded after theme.css. */
+.movie-detail .game-pict { position: relative; }
+.movie-detail .game-pict img { display: block; width: 100%; max-height: 62vh; object-fit: cover;
+  -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent); mask-image: linear-gradient(180deg, #000 60%, transparent); }
+.movie-detail .content.game-detail { margin-top: -70px; position: relative; z-index: 1; background: transparent !important; padding-bottom: 110px; }
+.movie-detail .game-info__title { font-size: 28px; letter-spacing: -.3px; }
+
+/* Category + coin as pills */
+.movie-detail .games-detail .category, .movie-detail .games-detail .coin { display: inline-flex; align-items: center; gap: 5px; margin: 0 6px 0 0; padding: 4px 12px;
+  border-radius: 99px; font-size: 13px; font-weight: 600; color: var(--text); background: var(--glass-2); border: 0; }
+.movie-detail .games-detail .category::after { display: none; }
+.movie-detail .games-detail .coin img { width: 15px; height: 15px; margin: 0; }
+.movie-detail .games-detail .title-rules { margin: 22px 0 6px; }
+.movie-detail .list-rules { padding: 0; }
+.movie-detail .list-rules p { margin: 0; padding: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
+
+/* Winner list: one glass panel, rank number instead of star images */
+.movie-detail .items-winner .row { margin-bottom: 0 !important; }
+.movie-detail .list-leaderboard { counter-reset: rank; margin: 0 !important; padding: 6px 14px; border-radius: var(--r-lg); list-style: none;
+  background: var(--glass); border: 1px solid var(--glass-line); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.movie-detail .items-leaderboard { counter-increment: rank; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 10px 0;
+  background: none !important; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+.movie-detail .items-leaderboard:first-child { border-top: 0; }
+.movie-detail .items-leaderboard .number { flex: 0 0 auto; width: 28px; height: 28px; margin-right: 10px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 13px; font-weight: 700; color: var(--text); background: var(--glass-2); }
+.movie-detail .items-leaderboard .number img { display: none; }
+.movie-detail .items-leaderboard .number::before { content: counter(rank); }
+.movie-detail .items-leaderboard:nth-child(1) .number { background: var(--orange); color: #fff; }
+.movie-detail .items-leaderboard:nth-child(2) .number { background: var(--purple); color: #fff; }
+.movie-detail .items-leaderboard:nth-child(3) .number { background: var(--white); color: var(--ink); }
+.movie-detail .items-leaderboard .img-ava { width: 36px; height: 36px; margin-right: 10px; border-radius: 50%; object-fit: cover; }
+.movie-detail .items-leaderboard .name h6 { font-size: 14px; font-weight: 600; color: var(--text); letter-spacing: .3px; }
+.movie-detail .items-leaderboard .points { font-size: 13px; font-weight: 700; color: var(--orange); white-space: nowrap; }
+.movie-detail .content-empty { padding: 18px 0; color: var(--muted); }
+.movie-detail .content-empty h5 { color: var(--text); font-weight: 700; }
+.movie-detail .content-empty .number::before { content: none; }
+
+/* Play bar */
+.movie-detail .bottom-nav .button-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; font-size: 16px; }
+.movie-detail .bottom-nav .button-primary .fi { display: flex; pointer-events: none; }
+
+/* Bootstrap modal (not enough coins / demo notice) */
+.movie-detail .modal-content { border-radius: var(--r-lg); background: var(--surface); color: var(--text); border: 1px solid var(--glass-line); }
+.movie-detail .modal-content .close { position: absolute; right: 14px; top: 10px; border: 0; background: none; color: var(--muted); font-size: 26px; }
+.movie-detail .modal-backdrop.show { opacity: .7; }
+
+/* Day mode */
+body.light.movie-detail .items-leaderboard:nth-child(3) .number { background: var(--ink); color: #fff; }
+body.light.movie-detail .modal-content { background: #fff; }
+.movie-detail .items-leaderboard .number { width: 28px !important; height: 28px !important; min-width: 28px; color: var(--text) !important; }
+.movie-detail .items-leaderboard:nth-child(1) .number, .movie-detail .items-leaderboard:nth-child(2) .number { color: #fff !important; }
+.movie-detail .items-leaderboard:nth-child(3) .number { color: var(--ink) !important; }
+body.light.movie-detail .items-leaderboard:nth-child(3) .number { color: #fff !important; }
+.movie-detail .items-leaderboard .name h6 { color: var(--text) !important; }
+.movie-detail .games-detail .coin span, .movie-detail .games-detail .category { color: var(--text) !important; }

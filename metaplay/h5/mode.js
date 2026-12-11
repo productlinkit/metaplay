@@ -1,0 +1,26 @@
+/* Dark / Day mode. Loaded right after <body> so the page never flashes the wrong colours.
+   The choice is kept in localStorage ('mp_mode' = 'light' | 'dark'); default is dark. */
+(function () {
+  const KEY = 'mp_mode';
+  const get = () => (localStorage.getItem(KEY) === 'light' ? 'light' : 'dark');
+  const apply = m => {
+    document.body.classList.toggle('light', m === 'light');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', m === 'light' ? '#f6f3ee' : '#12052b');
+    document.querySelectorAll('[data-mode-toggle]').forEach(b => {
+      b.setAttribute('aria-label', m === 'light' ? 'Switch to dark mode' : 'Switch to day mode');
+      b.setAttribute('aria-pressed', m === 'light');
+    });
+    document.querySelectorAll('[data-mode-set]').forEach(b => b.classList.toggle('active', b.dataset.modeSet === m));
+  };
+  const set = m => { localStorage.setItem(KEY, m); apply(m); };
+  apply(get());
+  document.addEventListener('DOMContentLoaded', () => apply(get()));
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-mode-toggle],[data-mode-set]');
+    if (!t) return;
+    e.preventDefault();
+    set(t.dataset.modeSet || (get() === 'light' ? 'dark' : 'light'));
+  });
+  window.MP_MODE = { get, set, apply };
+})();

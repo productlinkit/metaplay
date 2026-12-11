@@ -1,0 +1,41 @@
+{
+ "w": 1122,
+ "h": 1402,
+ "layers": {
+  "ufo": {
+   "left": 9.8,
+   "top": 4.28,
+   "width": 29.41
+  },
+  "planet": {
+   "left": 59.54,
+   "top": 5.14,
+   "width": 36.01
+  },
+  "bubble": {
+   "left": 40.29,
+   "top": 14.84,
+   "width": 21.93
+  },
+  "starL": {
+   "left": 4.28,
+   "top": 22.68,
+   "width": 11.59
+  },
+  "starR": {
+   "left": 83.96,
+   "top": 22.97,
+   "width": 11.59
+  },
+  "cardL": {
+   "left": 10.78,
+   "top": 26.03,
+   "width": 21.39
+  },
+  "cardR": {
+   "left": 67.83,
+   "top": 26.25,
+   "width": 20.94
+  }
+ }
+}

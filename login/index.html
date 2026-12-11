@@ -4,119 +4,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Metaplay</title>
-    <meta name="description" content="Metaplay is a platform for seamless gaming experiences.">
-    <meta name="keywords" content="Metaplay, gaming, PWA, seamless gaming">
-    <meta name="author" content="Metaplay Team">
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" sizes="32x32"
-        href="/metaplay/img/favicon-package/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16"
-        href="/metaplay/img/favicon-package/favicon-16x16.png">
-
-    <!-- PWA Metadata -->
+    <title>Log in | Metaplay</title>
+    <meta name="description" content="Log in to MetaPlay with your registered phone number.">
+    <link rel="icon" type="image/png" sizes="32x32" href="/metaplay/img/favicon-package/favicon-32x32.png">
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#ffffff">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <meta name="apple-mobile-web-app-title" content="Metaplay">
-    <link rel="apple-touch-icon" sizes="180x180"
-        href="/metaplay/img/favicon-package/apple-touch-icon.png">
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:title" content="Metaplay">
-    <meta property="og:description" content="Metaplay is a platform for seamless gaming experiences.">
-    <meta property="og:image" content="/metaplay/img/og-image.png">
-    <meta property="og:url" content="/login">
-    <meta property="og:type" content="website">
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Metaplay">
-    <meta name="twitter:description" content="Metaplay is a platform for seamless gaming experiences.">
-    <meta name="twitter:image" content="/metaplay/img/og-image.png">
-
-    <!-- Stylesheets -->
-    <link rel="preload" href="/metaplay/css/bootstrap.min.css" as="style"
-        onload="this.onload=null;this.rel='stylesheet'">
-    <link rel="preload" href="/metaplay/uicons/css/uicons-regular-rounded.min.css" as="style"
-        onload="this.onload=null;this.rel='stylesheet'">
-    <link rel="preload" href="/metaplay/css/swiper-bundle.min.css" as="style"
-        onload="this.onload=null;this.rel='stylesheet'">
+    <meta name="theme-color" content="#12052b">
+    <link rel="stylesheet" href="/metaplay/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/metaplay/uicons/css/uicons-regular-rounded.min.css">
     <link rel="stylesheet" href="/metaplay/css/style.min.css">
-    <link rel="stylesheet" href="/metaplay/icons/css/fontello.css">
     <link rel="stylesheet" href="/metaplay/h5/h5.css">
+    <link rel="stylesheet" href="/metaplay/h5/theme.css">
+    <link rel="stylesheet" href="/metaplay/h5/account.css">
+    <link rel="stylesheet" href="/metaplay/h5/auth.css">
+</head>
 
-    
-
-    
-
-    <!-- Critical CSS -->
-    <style>
-        /* Inline critical CSS to reduce render-blocking */
-        .loader {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-        }
-    </style>
-
-    </head>
-
-<body>
-    <div class="loader">
-        <img src="/metaplay/img/logo-2.webp" alt="Loader" loading="lazy">
-    </div>
-
-    <!-- Content -->
-        <div class="container-fluid box-wrapper bg-mobile">
-        <div class="login-form">
-            <div class="container">
-                <div class="title-login">
-                    <h4>Log in to your account</h4>
-                    <p>Welcome back! please enter your details.</p>
-                </div>
-            </div>
-
-            <div class="container">
-                <form action="/login" class="form" method="post">
-                    <input type="hidden" name="_method" value="post">                    
-                    
-                    
-                    <div class="form__field form__field--with-icon">
-                        <div class="field-icon">
-                            <span class="fi fi-rr-phone-call"></span>
-                        </div>
-                        <input class="form-control form-control-lg "
-                            type="text" name="phone_no" value="" placeholder="Phone Number">
-                    </div>
-                    
-                    
-
-                    
-                    <button type="submit" class="btn btn-lg button-primary w-100 radius-100">Login</button>
-                </form>
-                <p class="text-white text-center mt-4">Don't have an account? <a href="/register"
-                        class="text-primary">Register
-                        Now</a></p>
-            </div>
+<body class="theme-v2 auth-page">
+    <script src="/metaplay/h5/mode.js"></script>
+    <main class="container-fluid box-wrapper bg-mobile auth-wrap">
+        <div class="auth-top">
+            <a href="/home" class="auth-back" aria-label="Back to home"><span class="fi fi-rr-angle-small-left"></span></a>
+            <button type="button" class="auth-back mode-btn" data-mode-toggle aria-label="Switch to day mode"><span class="fi fi-rr-sun"></span><span class="fi fi-rr-moon"></span></button>
         </div>
-    </div>
 
-    
-    <!-- Scripts -->
-    <script src="/vendor/jquery-3.7.0.min.js" defer></script>
-    <script src="/metaplay/js/swiper-bundle.min.js?v=1796951922" defer></script>
-    <script src="/metaplay/js/bootstrap.min.js?v=1796951922" defer></script>
-    <script src="/metaplay/js/main.js?v=1796951922" defer></script>
-    <script src="/vendor/lottie.min.js" defer></script>
+        <img src="/metaplay/img/logo-2.webp" class="logo auth-logo" alt="MetaPlay">
 
-    
+        <h1 class="auth-title">Log in</h1>
+        <p class="auth-sub">Use the phone number you subscribed with.</p>
 
-        <script src="/metaplay/h5/account.js"></script>
+        <form action="/login" class="form auth-form" method="post" novalidate>
+            <label class="auth-label" for="phone">Phone number</label>
+            <div class="auth-field">
+                <span class="fi fi-rr-phone-call"></span>
+                <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" name="phone_no" placeholder="0812 3456 7890" required>
+            </div>
+            <button type="submit" class="btn-mp block auth-submit">Log in</button>
+        </form>
+
+        <p class="auth-switch">New to MetaPlay? <a href="/register">Subscribe</a></p>
+    </main>
+
+    <script src="/metaplay/h5/account.js"></script>
     <script src="/metaplay/h5/demo-auth.js"></script>
+    <script>
+        // Keep ?next= when switching between log in and subscribe
+        const nx = new URLSearchParams(location.search).get('next');
+        if (nx) document.querySelector('.auth-switch a').href = '/register?next=' + encodeURIComponent(nx);
+    </script>
 </body>
 
 </html>

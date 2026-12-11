@@ -16,7 +16,7 @@
 
     <!-- PWA Metadata -->
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#12052b">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -46,6 +46,9 @@
         onload="this.onload=null;this.rel='stylesheet'">
     <link rel="stylesheet" href="/metaplay/css/style.min.css">
     <link rel="stylesheet" href="/metaplay/icons/css/fontello.css">
+    <link rel="stylesheet" href="/metaplay/h5/h5.css">
+    <link rel="stylesheet" href="/metaplay/h5/theme.css">
+    <link rel="stylesheet" href="/metaplay/h5/movie.css">
 
     
 
@@ -64,7 +67,8 @@
 
     </head>
 
-<body>
+<body class="theme-v2 movie-detail">
+    <script src="/metaplay/h5/mode.js"></script>
     <div class="loader">
         <img src="/metaplay/img/logo-2.webp" alt="Loader" loading="lazy">
     </div>
@@ -74,7 +78,7 @@
         <div class="container-fluid box-wrapper bg-transparent">
             <a href="/games/movie-based" class="btn header-title__back">
                 <span class="fi fi-rr-angle-left"></span>
-                BACK
+                Back
             </a>
         </div>
     </div>
@@ -108,7 +112,7 @@
                         <div class="col-12">
                             <div class="d-flex align-items-center">
                                 <div class="title-section">
-                                    <span class="fs-16"> Winner List </span>
+                                    <span class="fs-16">Winner list</span>
                                 </div>
                             </div>
                         </div>
@@ -121,7 +125,7 @@
                     <div class="col-12">
                         <div class="d-flex align-items-center">
                             <div class="title-section">
-                                <span class="fs-16"> Other Game </span>
+                                <span class="fs-16">More movie games</span>
                             </div>
                         </div>
                     </div>
@@ -129,7 +133,7 @@
 
                 
 
-                <div class="swiper swiper-hotgame">
+                <div class="swiper swiper-h5">
                     <div class="swiper-wrapper" id="similiarGamesSection">
                         <!-- Similiar Games content will be dynamically loaded here -->
                     </div>
@@ -141,13 +145,7 @@
     <div class="bottom-nav">
         <div class="container-fluid box-wrapper p-4" style="border-radius: 10px 10px 0px 0px;">
             
-            <button class="btn button-primary button-animation play w-100 playGame">
-                PLAY GAME
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
+            <button class="btn button-primary w-100 playGame"><span class="fi fi-rr-play"></span> Play game</button>
         </div>
     </div>
 
@@ -175,6 +173,7 @@
     <script src="/metaplay/js/bootstrap.min.js?v=1796951923" defer></script>
     <script src="/metaplay/js/main.js?v=1796951923" defer></script>
     <script src="/vendor/lottie.min.js" defer></script>
+    <script src="/metaplay/h5/portal.js"></script>
 
     
 
@@ -238,7 +237,7 @@
                             let numberImage = '';
                             if (index < 3) {
                                 numberImage =
-                                    `<img src="/metaplay/img/star-${index + 1}.svg" class="w-100" alt="">`;
+                                    "";
                             }
                             const profileImage = item.userImage ?
                                 `<img src="${baseUrl}/img/users/profilePic/${item.userId}/${item.userImage}"
@@ -265,7 +264,7 @@
                         const noDataMessage = `
                             <li class="items-leaderboard">
                                 <div class="w-100 align-items-center justify-content-center">
-                                    <div class="content-empty text-center text-white">
+                                    <div class="content-empty text-center">
                                         <img src="/metaplay/img/empty/empty-leaderboard.svg" alt=""
                                             class="img-empty w-25 mb-3">
                                         <h5>No winner yet</h5>
@@ -279,7 +278,7 @@
                     const errorMessage = `
                         <li class="items-leaderboard">
                             <div class="w-100 align-items-center justify-content-center">
-                                <div class="content-empty text-center text-white">
+                                <div class="content-empty text-center">
                                     <img src="/metaplay/img/empty/empty-leaderboard.svg" alt=""
                                         class="img-empty w-25 mb-3">
                                     <h5>No winner yet</h5>
@@ -299,49 +298,8 @@
                     let data = await response.json();
 
                     if (data && data.data) {
-                        document.getElementById('similiarGamesSection').innerHTML = data.data.map(
-                            item => `
-
-                            <!-- <div class="col-6">
-                                <a href="/games/movie-based/detail/${item.id}" class="game-box more games">
-                                    <img src="${baseUrl}/images/${item.image}" alt="${item.name}"
-                                        class="img-fluid">
-                                    <div class="game-box__info">
-                                        <div class="game-box__meta">
-                                            <h5 class="game-box__title">${item.name}</h5>
-                                            <div class="d-flex align-items-center mb-1">
-                                                <span class="category">${item.categories}</span>
-                                                <div class="coin d-flex align-items-center">
-                                                    <img src="/metaplay/img/icon-coin.svg"
-                                                        alt="">
-                                                    <span>${item.coins}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div> -->
-
-                            <div class="swiper-slide">
-                                <a href="/games/movie-based/detail/${item.id}" class="game-box more">
-                                    <img src="${baseUrl}/images/${item.image}" alt="${item.name}">
-                                    <h5 class="game-box__title">${item.name}</h5>
-                                    <div class="d-flex align-items-center">
-                                        <span class="category">${item.categories}</span>
-                                        <div class="coin d-flex align-items-center">
-                                            <img src="/metaplay/img/icon-coin.svg" alt="">
-                                            <span>${item.coins}</span>
-                                        </div>
-                                    </div>
-                                    <!--
-                                        <div class="d-flex align-items-center ticket">
-                                            <i class="icon-ticket-percent-outline"></i>
-                                            <span>Win Up to ${item.max_price}</span>
-                                        </div>
-                                    -->
-                                </a>
-                            </div>
-                        `).join('');
+                        document.getElementById('similiarGamesSection').innerHTML = data.data.map(item => `<div class="swiper-slide">${MP_PORTAL.movieCard(item)}</div>`).join('');
+                        MP_PORTAL.initSwipers();
                     }
                 } catch (error) {
                     console.error('Error fetching similar games:', error);

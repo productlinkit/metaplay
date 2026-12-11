@@ -60,26 +60,25 @@ window.MP_PORTAL = (function () {
       </a>`;
   }
 
-  // Bento block for the free games: one large card, a solid orange info tile and a small card.
-  function bento(list) {
-    const [hero, mini] = list;
+  // Bento items: one shape for HTML5 games and CMS movie games.
+  const gameItem = g => ({ href: g.free ? g.url : g.detailUrl, img: g.cover, name: g.name, sub: g.categoryName,
+    pill: g.free ? fi('gift') + 'Free' : COIN + g.coins, locked: !H5.canPlay(g) });
+  const movieItem = m => ({ href: '/games/movie-based/detail/' + m.id, img: CMS + '/images/' + m.image, name: m.name,
+    sub: m.categories, pill: COIN + esc(m.coins), locked: false });
+
+  // Bento block: one large game card and two small game cards beside it.
+  // opts: { flip } puts the large card on the right.
+  function bento(items, opts = {}) {
+    const [hero, ...minis] = items;
     if (!hero) return '';
-    const tile = (g, cls) => `
-      <a href="${g.url}" class="bento-card ${cls}">
-        <img src="${g.cover}" alt="${esc(g.name)}" loading="lazy">
-        <span class="gc-pill">${fi('gift')}Free</span>
-        <div class="bento-cap"><div><h5>${esc(g.name)}</h5><p>${esc(g.categoryName)}</p></div>${GO}</div>
+    const tile = (it, cls) => `
+      <a href="${it.href}" class="bento-card ${cls}">
+        <img src="${it.img}" alt="${esc(it.name)}" loading="lazy">
+        <span class="gc-pill">${it.pill}</span>
+        ${it.locked ? `<span class="gc-lock" title="Subscribers only">${LOCK}</span>` : ''}
+        <div class="bento-cap"><div><h5>${esc(it.name)}</h5><p>${esc(it.sub)}</p></div>${GO}</div>
       </a>`;
-    return `
-      <div class="bento">
-        ${tile(hero, 'hero')}
-        <div class="bento-stat">
-          <span class="gc-pill static light">${fi('gift')}No login</span>
-          <div><b>${list.length}</b><span>free games</span></div>
-          <p>Play right now, no subscription needed.</p>
-        </div>
-        ${mini ? tile(mini, 'mini') : ''}
-      </div>`;
+    return `<div class="bento${opts.flip ? ' flip' : ''}${opts.top ? ' top' : ''}">${tile(hero, 'hero')}${minis.slice(0, 2).map(m => tile(m, 'mini')).join('')}</div>`;
   }
 
   let moviesPromise = null;
@@ -93,7 +92,8 @@ window.MP_PORTAL = (function () {
 
   function initSwipers(root = document) {
     root.querySelectorAll('.swiper-h5:not(.swiper-initialized)').forEach(el => {
-      new Swiper(el, { slidesPerView: 2.2, spaceBetween: 10, speed: 500, freeMode: true });
+      new Swiper(el, { slidesPerView: 2.5, spaceBetween: 8, speed: 500, freeMode: true,
+        breakpoints: { 360: { slidesPerView: 3.2 }, 700: { slidesPerView: 4.3, spaceBetween: 10 }, 1000: { slidesPerView: 5.3, spaceBetween: 12 } } });
     });
   }
 
@@ -112,7 +112,7 @@ window.MP_PORTAL = (function () {
         <h4>Subscribers only</h4>
         <p>${g ? esc(g.name) + ' is part of the MetaPlay subscription.' : 'This game is part of the MetaPlay subscription.'}</p>
         <p>Subscribe to unlock all ${H5.games.length} HTML5 games. The ${H5.free.length} free games stay free for everyone.</p>
-        <a href="/register?next=${next}" class="btn button-primary w-100 radius-100">SUBSCRIBE NOW</a>
+        <a href="/register?next=${next}" class="btn button-primary w-100 radius-100 sub-cta">Subscribe now</a>
         <a href="/login?next=${next}" class="btn-ghost">I already have an account</a>
         <button class="btn-ghost" data-close="1">Not now</button>
       </div>`;
@@ -122,5 +122,5 @@ window.MP_PORTAL = (function () {
   const seeAll = (href, n) => `<a href="${href}" class="see-all">See all${n ? `<span class="n">${n}</span>` : ''} ${fi('angle-small-right')}</a>`;
 
   const ill = (src, cls = 'ill') => `<img class="${cls}" src="${src}" alt="" aria-hidden="true">`;
-  return { ill, card, movieCard, folderCard, bento, movies, initSwipers, subscribeModal, esc, fi, seeAll, CMS };
+  return { ill, card, movieCard, folderCard, bento, gameItem, movieItem, movies, initSwipers, subscribeModal, esc, fi, seeAll, CMS };
 })();

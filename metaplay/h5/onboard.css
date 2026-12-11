@@ -1,0 +1,29 @@
+/* Animated first onboarding illustration. Layers cut from one picture by tools (see metaplay/img/onboard/layers.json).
+   Each floating element: the wrapper pops in once, the image inside loops gently. */
+.ob-stage { position: relative; width: 74%; max-width: 330px; margin: 0 auto; aspect-ratio: 1122 / 1402; }
+.ob-stage img { display: block; width: 100%; height: auto; }
+.ob-stage .ob-base { position: absolute; inset: 0; animation: ob-rise .7s cubic-bezier(.2, .8, .2, 1) both; }
+.ob-l { position: absolute; display: block; animation: ob-pop .55s cubic-bezier(.3, 1.6, .5, 1) both; }
+.ob-l img { transform-origin: 50% 60%; }
+.ob-l.ufo { left: 9.8%; top: 4.28%; width: 29.41%; animation-delay: .35s; }
+.ob-l.planet { left: 59.54%; top: 5.14%; width: 36.01%; animation-delay: .45s; }
+.ob-l.bubble { left: 40.29%; top: 14.84%; width: 21.93%; animation-delay: .6s; }
+.ob-l.starL { left: 4.28%; top: 22.68%; width: 11.59%; animation-delay: .7s; }
+.ob-l.starR { left: 83.96%; top: 22.97%; width: 11.59%; animation-delay: .75s; }
+.ob-l.cardL { left: 10.78%; top: 26.03%; width: 21.39%; animation-delay: .5s; }
+.ob-l.cardR { left: 67.83%; top: 26.25%; width: 20.94%; animation-delay: .55s; }
+.ob-l.ufo img { animation: ob-ufo 3.2s ease-in-out 1s infinite; }
+.ob-l.planet img { animation: ob-planet 6s ease-in-out 1s infinite; }
+.ob-l.bubble img { animation: ob-pulse 2.4s ease-in-out 1.2s infinite; transform-origin: 30% 100%; }
+.ob-l.starL img { animation: ob-twinkle 2.2s ease-in-out 1.2s infinite; transform-origin: 50% 50%; }
+.ob-l.starR img { animation: ob-twinkle 2.2s ease-in-out 2.3s infinite; transform-origin: 50% 50%; }
+.ob-l.cardL img { animation: ob-float 3.6s ease-in-out 1s infinite; }
+.ob-l.cardR img { animation: ob-float 3.6s ease-in-out 2.8s infinite; }
+@keyframes ob-rise { from { opacity: 0; transform: translateY(6%); } }
+@keyframes ob-pop { from { opacity: 0; transform: scale(.4); } }
+@keyframes ob-ufo { 0%, 100% { transform: translate(0, 0) rotate(-4deg); } 50% { transform: translate(4%, -9%) rotate(4deg); } }
+@keyframes ob-planet { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6%) rotate(8deg); } }
+@keyframes ob-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+@keyframes ob-twinkle { 0%, 100% { transform: scale(1) rotate(0); opacity: 1; } 50% { transform: scale(.72) rotate(18deg); opacity: .75; } }
+@keyframes ob-float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-8%) rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .ob-stage *, .ob-stage .ob-base { animation: none !important; } }

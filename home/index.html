@@ -67,6 +67,7 @@
     </head>
 
 <body class="theme-v2">
+    <script src="/metaplay/h5/mode.js"></script>
     <div class="loader">
         <img src="/metaplay/img/logo-2.webp" alt="Loader" loading="lazy">
     </div>
@@ -75,8 +76,11 @@
         <div class="container-fluid box-wrapper bg-mobile">
         <div class="content">
             <div class="header-logo">
-                <img src="/metaplay/img/logo-2.webp" class="logo" alt="">
-                
+                <img src="/metaplay/img/logo-2.webp" class="logo" alt="MetaPlay">
+                <div class="head-actions">
+                    <button type="button" class="home-search-btn mode-btn" data-mode-toggle aria-label="Switch to day mode"><span class="fi fi-rr-sun"></span><span class="fi fi-rr-moon"></span></button>
+                    <a href="/games?search=1" class="home-search-btn" aria-label="Search games"><span class="fi fi-rr-search"></span></a>
+                </div>
             </div>
         </div>
 
@@ -97,27 +101,24 @@
             <div class="free-zone" id="freeZone">
                 <div class="section-head">
                     <div class="title-section">
-                        <img class="sec-ill" src="/metaplay/h5/ill/cat-free.svg" alt="">
+                        
                         <span class="fs-16">Free to play
                             <span class="sub">Play these 5 games free, no subscription needed</span></span>
                     </div>
+                    <span id="freeSeeAll"></span>
                 </div>
                 <div id="freeBento"></div>
-                <div class="swiper swiper-h5">
-                    <div class="swiper-wrapper" id="freeGamesSection"></div>
-                </div>
             </div>
 
             <!-- Movie Based Games folder (all original MetaPlay portal games) -->
             <div class="section section--no-space-bottom">
                 <div class="bg-transparent">
-                    <div id="movieFolder"></div>
-                    <div class="section-head mt-4">
-                        <div class="title-section"><img class="sec-ill" src="/metaplay/h5/ill/cat-movie.svg" alt=""><span class="fs-16">Movie based games</span></div>
+                    <div class="section-head">
+                        <div class="title-section"><span class="fs-16">Movie based games</span></div>
                         <a href="/games/movie-based" class="see-all">See all <i class="fi fi-rr-angle-small-right"></i></a>
                     </div>
-                    <div class="swiper swiper-hotgame">
-                        <div class="swiper-wrapper section-hotgames" id="hotGamesSection">
+                    <div class="swiper swiper-h5">
+                        <div class="swiper-wrapper" id="hotGamesSection">
                             <!-- Hot games content will be dynamically loaded here -->
                         </div>
                     </div>
@@ -127,13 +128,6 @@
             <!-- HTML5 games by category -->
             <div id="h5Sections"></div>
 
-            <div class="">
-                <div class="banner-reward">
-                    <a href="/reward?show=reward">
-                        <img src="/metaplay/img/banner-prizes.jpg" class="w-100" alt="" />
-                    </a>
-                </div>
-            </div>
 
         </div>
     </div>
@@ -195,22 +189,43 @@
         (function renderH5() {
             const H5 = window.MP_H5, P = window.MP_PORTAL;
             const slide = g => `<div class="swiper-slide">${P.card(g)}</div>`;
-            document.getElementById('freeBento').innerHTML = P.bento(H5.free);
-            document.getElementById('freeGamesSection').innerHTML = H5.free.slice(2).map(slide).join('');
-            document.getElementById('h5Sections').innerHTML = H5.categories.map(c => {
+            // Bento sections: one large card + two small cards only; "See all" covers the rest
+            document.getElementById('freeBento').innerHTML = P.bento(H5.free.slice(0, 3).map(P.gameItem));
+            document.getElementById('freeSeeAll').outerHTML = P.seeAll('/games?cat=free', H5.free.length);
+            // Alternate so the page doesn't get busy: bento on every other category, a plain swipe row on the rest
+            const bentoAt = i => i % 2 === 0;
+            const row = games => games.length ? `<div class="swiper swiper-h5"><div class="swiper-wrapper">${games.map(slide).join('')}</div></div>` : '';
+            // Grand prizes: the same banners as the Reward page, biggest prize first, placed mid-page
+            const PRIZES = [[78, 'Macbook Pro 2023'], [77, 'iPhone 14 Pro Max'], [76, 'ASUS TUF Gaming Laptop'], [80, 'Samsung Galaxy S23 Ultra'], [79, 'PlayStation 5']];
+            const prizeSection = `
+                <div class="h5-section home-prizes">
+                    <div class="section-head">
+                        <div class="title-section"><span class="fs-16">Grand prizes
+                            <span class="sub">Redeem your game tickets for prizes</span></span></div>
+                        ${P.seeAll('/reward?show=reward')}
+                    </div>
+                    <div class="swiper swiper-prizes"><div class="swiper-wrapper">
+                        ${PRIZES.map(([id, name]) => `<div class="swiper-slide"><a href="/reward?show=reward" class="prize-ban home-prize" aria-label="${name}"><img src="/metaplay/h5/rewards/${id}.webp" alt="${name}" loading="lazy"></a></div>`).join('')}
+                    </div></div>
+                </div>`;
+            document.getElementById('h5Sections').innerHTML = H5.categories.map((c, i) => {
                 const list = H5.games.filter(g => g.category === c.key);
                 if (!list.length) return '';
-                return `
+                return (i === 4 ? prizeSection : '') + `
                 <div class="h5-section">
                     <div class="section-head">
-                        <div class="title-section"><img class="sec-ill" src="${c.ill}" alt=""><span class="fs-16">${c.name} games</span></div>
+                        <div class="title-section"><span class="fs-16">${c.name} games</span></div>
                         ${P.seeAll('/games?cat=' + c.key, list.length)}
                     </div>
-                    <div class="swiper swiper-h5"><div class="swiper-wrapper">${list.slice(0, 12).map(slide).join('')}</div></div>
+                    ${bentoAt(i) ? P.bento(list.slice(0, 3).map(P.gameItem), [{ flip: true }, { top: true }, {}, { top: true }][(i / 2) % 4]) : ''}
+                    ${bentoAt(i) ? '' : row(list.slice(0, 12))}
                 </div>`;
             }).join('');
-            P.movies().then(m => { document.getElementById('movieFolder').innerHTML = P.folderCard(m); });
-            document.addEventListener('DOMContentLoaded', () => P.initSwipers());
+            document.addEventListener('DOMContentLoaded', () => {
+                P.initSwipers();
+                new Swiper('.swiper-prizes', { slidesPerView: 1.12, spaceBetween: 10, speed: 500,
+                    breakpoints: { 700: { slidesPerView: 1.8 }, 1000: { slidesPerView: 2.3, spaceBetween: 12 } } });
+            });
         })();
     </script>
     <script>
@@ -273,10 +288,13 @@
                 // Initialize Swiper after content is loaded
                 new Swiper('.swiper-banner', {
                     loop: true,
-                    slidesPerView: 1.2,
+                    slidesPerView: 2.15,
+                    breakpoints: { 700: { slidesPerView: 3.2 }, 1000: { slidesPerView: 4.2 } },
                     centeredSlides: true,
-                    spaceBetween: 6,
+                    spaceBetween: 10,
                     speed: 700,
+                    // Slide by itself every 3.5s; stop while the user touches it, and skip if reduced motion is on
+                    autoplay: matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { delay: 3500, disableOnInteraction: false, pauseOnMouseEnter: true },
                     pagination: {
                         el: '.swiper-pagination',
                         type: 'bullets',
@@ -289,7 +307,9 @@
         async function fetchHotGames() {
             const response = await fetchData(`${baseUrl}/api/latestGame`, 'hotGamesData');
             if (response && response.data && response.data.latestGame) {
-                document.getElementById('hotGamesSection').innerHTML = response.data.latestGame.map(item => `<div class="swiper-slide">${MP_PORTAL.movieCard(item)}</div>`).join('');
+                const P = MP_PORTAL;
+                document.getElementById('hotGamesSection').innerHTML = response.data.latestGame.map(item => `<div class="swiper-slide">${P.movieCard(item)}</div>`).join('');
+                P.initSwipers();
             }
         }
 
