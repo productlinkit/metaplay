@@ -433,3 +433,9 @@ body.light .av-opt { background: #f3efe8; }
 body.light .sheet input.inp { background: #f6f3ee; color: var(--ink); }
 body.light .sheet .note b, body.light .sheet .kv b { color: var(--ink); }
 body.light .btn-mp:disabled, body.light .btn-mp.off { background: #ebe6dd; color: #9a8fae; }
+
+/* Page background outside the app column (wide screens) follows the mode too */
+html:has(body.theme-v2) { background: #12052b; }
+html:has(body.theme-v2.light) { background: #f6f3ee; }
+body.theme-v2 input:-webkit-autofill, body.theme-v2 input:-webkit-autofill:hover, body.theme-v2 input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text); caret-color: var(--text); transition: background-color 9999s ease-out 0s; }
