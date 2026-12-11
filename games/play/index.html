@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metaplay</title>
+    <meta name="description" content="Metaplay is a platform for seamless gaming experiences.">
+    <meta name="keywords" content="Metaplay, gaming, PWA, seamless gaming">
+    <meta name="author" content="Metaplay Team">
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32"
+        href="/metaplay/img/favicon-package/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16"
+        href="/metaplay/img/favicon-package/favicon-16x16.png">
+
+    <!-- PWA Metadata -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Metaplay">
+    <link rel="apple-touch-icon" sizes="180x180"
+        href="/metaplay/img/favicon-package/apple-touch-icon.png">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:title" content="Metaplay">
+    <meta property="og:description" content="Metaplay is a platform for seamless gaming experiences.">
+    <meta property="og:image" content="/metaplay/img/og-image.png">
+    <meta property="og:url" content="/games">
+    <meta property="og:type" content="website">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Metaplay">
+    <meta name="twitter:description" content="Metaplay is a platform for seamless gaming experiences.">
+    <meta name="twitter:image" content="/metaplay/img/og-image.png">
+
+    <!-- Stylesheets -->
+    <link rel="preload" href="/metaplay/css/bootstrap.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="/metaplay/uicons/css/uicons-regular-rounded.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="/metaplay/css/swiper-bundle.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="stylesheet" href="/metaplay/css/style.min.css">
+    <link rel="stylesheet" href="/metaplay/icons/css/fontello.css">
+    <link rel="stylesheet" href="/metaplay/h5/h5.css">
+    <link rel="stylesheet" href="/metaplay/h5/theme.css">
+
+    
+
+    
+
+    <!-- Critical CSS -->
+    <style>
+        /* Inline critical CSS to reduce render-blocking */
+        .loader {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+    </style>
+
+    </head>
+
+<body class="h5-detail theme-v2">
+    <div class="loader">
+        <img src="/metaplay/img/logo-2.webp" alt="Loader" loading="lazy">
+    </div>
+
+    <div class="header-title header-title--white header-detail">
+        <div class="container-fluid box-wrapper bg-transparent">
+            <a href="/games" class="btn header-title__back" id="backBtn">
+                <span class="fi fi-rr-angle-left"></span>
+                Back
+            </a>
+        </div>
+    </div>
+    <div class="h5-hero">
+        <div class="h5-hero-bg" id="heroBg"></div>
+        <img id="gameImage" class="h5-poster" alt="Game">
+    </div>
+    <div class="content bg-mobile game-detail">
+        <div class="game-info">
+            <div class="box-wrapper bg-transparent mx-auto">
+                <div class="row mt-3">
+                    <div class="col-12 games-detail">
+                        <h3 id="gameTitle" class="game-info__title"></h3>
+                        <div class="d-flex align-items-center mb-1" id="gameMeta"></div>
+                        <div class="best-score" id="bestScore"></div>
+                        <div id="accessNote"></div>
+                        <div id="descBlock" hidden>
+                            <h5 class="title-rules mt-3">Description</h5>
+                            <div class="list-rules"><p id="gameDesc" class="text-white"></p></div>
+                        </div>
+                        <div id="howBlock" hidden>
+                            <h5 class="title-rules">How to play</h5>
+                            <ul class="how-to" id="howTo"></ul>
+                        </div>
+                        <ul class="game-facts">
+                            <li><i class="fi fi-rr-globe"></i>Plays in your browser, no download</li>
+                            <li><i class="fi fi-rr-mobile-notch"></i>Works on phone and desktop</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="section-head mt-4">
+                    <div class="title-section"><span class="fs-16" id="moreTitle">More games</span></div>
+                    <a href="/games" class="see-all" id="moreLink">See all <i class="fi fi-rr-angle-small-right"></i></a>
+                </div>
+                <div class="swiper swiper-h5">
+                    <div class="swiper-wrapper" id="moreGames"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="bottom-nav">
+        <div class="container-fluid box-wrapper p-4" style="border-radius: 10px 10px 0px 0px;">
+            <button class="btn button-primary button-animation play w-100" id="playBtn"><i class="play-ico fi fi-rr-play"></i>
+                Play game
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </div>
+
+    <script src="/vendor/jquery-3.7.0.min.js" defer></script>
+    <script src="/metaplay/js/swiper-bundle.min.js" defer></script>
+    <script src="/metaplay/js/bootstrap.min.js" defer></script>
+    <script src="/metaplay/js/main.js" defer></script>
+    <script src="/metaplay/h5/catalog.js"></script>
+    <script src="/metaplay/h5/portal.js"></script>
+    <script>
+        (function () {
+            const H5 = window.MP_H5, P = window.MP_PORTAL;
+            const params = new URLSearchParams(location.search);
+            const g = H5.bySlug[params.get('g')];
+            if (!g) { location.replace('/games'); return; }
+
+            document.title = g.name + ' | MetaPlay';
+            document.getElementById('gameImage').src = g.cover;
+            document.getElementById('gameImage').alt = g.name;
+            document.getElementById('heroBg').style.backgroundImage = 'url(' + g.cover + ')';
+            document.getElementById('gameTitle').textContent = g.name;
+            document.getElementById('gameMeta').innerHTML = `
+                <span class="category">${P.esc(g.categoryName)}</span>
+                ${g.free ? '<span class="price-free">FREE</span>' : `<div class="coin d-flex align-items-center"><img src="/metaplay/img/icon-coin.svg" alt=""><span>${g.coins}</span></div>`}`;
+            if (g.description) { document.getElementById('gameDesc').textContent = g.description; document.getElementById('descBlock').hidden = false; }
+            if (g.howTo && g.howTo.length) { document.getElementById('howTo').innerHTML = g.howTo.map(h => `<li>${P.esc(h)}</li>`).join(''); document.getElementById('howBlock').hidden = false; }
+            const best = Number(localStorage.getItem('mp_best_' + g.slug) || 0);
+            if (best) document.getElementById('bestScore').innerHTML = `Your best score: <b>${best}</b>`;
+
+            const note = document.getElementById('accessNote');
+            const playBtn = document.getElementById('playBtn');
+            if (g.free) {
+                note.innerHTML = '<div class="access-note free"><i class="fi fi-rr-gift"></i><span><b>Free for everyone.</b> No login or subscription needed, just press Play.</span></div>';
+            } else if (H5.isSubscribed()) {
+                note.innerHTML = '<div class="access-note free"><i class="fi fi-rr-unlock"></i><span><b>Unlocked.</b> Included in your MetaPlay subscription.</span></div>';
+            } else {
+                note.innerHTML = '<div class="access-note locked"><i class="fi fi-rr-lock"></i><span><b>Subscribers only.</b> Subscribe to play this and every other MetaPlay HTML5 game.</span></div>';
+                playBtn.childNodes[1].textContent = ' Subscribe to play ';
+                playBtn.querySelector('.play-ico').className = 'play-ico fi fi-rr-lock';
+            }
+            playBtn.addEventListener('click', () => {
+                if (H5.canPlay(g)) location.href = g.url;
+                else P.subscribeModal(g);
+            });
+            if (params.get('locked') && !H5.canPlay(g)) P.subscribeModal(g);
+
+            const more = H5.games.filter(x => x.category === g.category && x.slug !== g.slug);
+            document.getElementById('moreTitle').textContent = 'More ' + g.categoryName.toLowerCase() + ' games';
+            document.getElementById('moreLink').href = '/games?cat=' + g.category;
+            document.getElementById('moreGames').innerHTML = more.slice(0, 12).map(x => `<div class="swiper-slide">${P.card(x)}</div>`).join('');
+            document.addEventListener('DOMContentLoaded', () => P.initSwipers());
+        })();
+    </script>
+</body>
+
+</html>

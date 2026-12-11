@@ -1,0 +1,169 @@
+/* Portal additions for HTML5 games, the free section and the Movie Based Games folder */
+.game-box.h5 { position: relative; }
+.game-box.h5 .game-box__cover { position: relative; }
+.game-box.h5 img.cover { width: 100%; aspect-ratio: 216 / 268; object-fit: cover; border-radius: 10px; display: block; }
+.game-box__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.badge-free, .badge-lock, .badge-new {
+  position: absolute; top: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 99px; font: 11px "Anta", sans-serif; letter-spacing: .8px; line-height: 1.4;
+}
+.badge-free { left: 8px; color: #0b0015; background: linear-gradient(90deg, #5ce4ff, #7dffb0); box-shadow: 0 0 12px rgba(92, 228, 255, .6); }
+.badge-lock { right: 8px; color: #eadaff; background: rgba(11, 0, 21, .78); border: 1px solid rgba(251, 145, 16, .7); }
+.badge-lock svg { width: 11px; height: 11px; fill: #fb9110; }
+.price-free { font-size: 12px; color: #5ce4ff; font-family: "Anta", sans-serif; }
+
+/* Section header with "See all" */
+.section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.section-head .see-all { font: 12px "Anta", sans-serif; color: #fb9110; text-decoration: none; letter-spacing: .5px; }
+.section-head .sub { display: block; font: 12px "Inter", sans-serif; color: #a99bc0; margin-top: 2px; letter-spacing: 0; text-transform: none; }
+
+/* Free to play spotlight */
+.free-zone {
+  margin-top: 26px; padding: 14px 0 4px 12px; border-radius: 16px;
+  background: linear-gradient(160deg, rgba(92, 228, 255, .14), rgba(181, 27, 249, .08) 55%, rgba(11, 0, 21, 0));
+  border: 1px solid rgba(92, 228, 255, .45); box-shadow: 0 0 22px rgba(92, 228, 255, .18);
+}
+.free-zone .section-head { padding-right: 12px; }
+.free-zone .title-section span { color: #5ce4ff; }
+.free-zone .title-section .free-pill { color: #0b0015; font-family: "Anta", sans-serif; letter-spacing: .5px; }
+.free-zone .title-section .sub { color: #a99bc0; }
+.free-pill { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 99px; font-size: 10px; background: #5ce4ff; color: #0b0015; vertical-align: middle; }
+
+.h5-section { margin-top: 26px; }
+.swiper-h5 { overflow: hidden; }
+.swiper-h5 .swiper-slide { width: 42%; }
+.swiper-h5 .swiper-slide .game-box { margin-bottom: 4px; }
+
+/* Movie Based Games folder tile */
+.folder-card {
+  display: flex; align-items: center; gap: 14px; padding: 12px; margin-top: 26px; border-radius: 14px; text-decoration: none; color: #eadaff;
+  background: linear-gradient(151deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, 0) 100%), #200e32;
+  border: 1px solid #fb9110; box-shadow: -3px -5px 14px 0 rgba(255, 46, 217, .35);
+}
+.folder-card:hover { color: #eadaff; }
+.folder-collage { position: relative; flex: 0 0 104px; height: 92px; }
+.folder-collage .tab { position: absolute; left: 6px; top: 0; width: 42px; height: 12px; border-radius: 6px 6px 0 0; background: #fb9110; }
+.folder-collage .body {
+  position: absolute; inset: 8px 0 0 0; border-radius: 10px; background: #fb9110; padding: 4px;
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; overflow: hidden;
+}
+.folder-collage .body img, .folder-collage .body span { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; background: #12062a; display: block; }
+.folder-info { flex: 1; min-width: 0; }
+.folder-info h4 { margin: 0 0 4px; font: 17px "Anta", sans-serif; color: #eadaff; }
+.folder-info p { margin: 0; font-size: 12px; color: #a99bc0; line-height: 1.4; }
+.folder-info .count { display: inline-block; margin-top: 8px; padding: 2px 10px; border-radius: 99px; font: 11px "Anta", sans-serif; background: #021838; color: #fb9110; border: 1px solid rgba(251, 145, 16, .5); }
+.folder-card .chev { font-size: 22px; color: #fb9110; padding-right: 4px; }
+.col-12 .folder-card { margin-top: 0; }
+
+/* Folder page header */
+.folder-header { display: flex; align-items: center; gap: 12px; padding: 4px 0 14px; }
+.folder-header h3 { margin: 0; font: 20px "Anta", sans-serif; color: #eadaff; }
+.folder-header p { margin: 2px 0 0; font-size: 12px; color: #a99bc0; }
+.folder-header .btn { flex: 0 0 auto; }
+.folder-header .header-title__back { position: relative; top: auto; left: auto; transform: none; padding: 6px 12px; font-size: 14px; }
+
+/* HTML5 game detail page */
+.h5-detail .game-pict img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; max-height: 62vh; }
+.how-to { margin: 6px 0 0; padding: 0; list-style: none; }
+.how-to li { position: relative; padding-left: 18px; margin-bottom: 6px; color: #eadaff; font-size: 14px; }
+.how-to li::before { content: ""; position: absolute; left: 3px; top: 8px; width: 7px; height: 7px; border-radius: 2px; background: #fb9110; }
+.access-note { margin-top: 14px; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.45; }
+.access-note.free { background: rgba(92, 228, 255, .1); border: 1px solid rgba(92, 228, 255, .45); color: #bff3ff; }
+.access-note.locked { background: rgba(251, 145, 16, .1); border: 1px solid rgba(251, 145, 16, .5); color: #ffd9a8; }
+.best-score { font-size: 13px; color: #a99bc0; margin-top: 6px; }
+.best-score b { color: #fb9110; font-family: "Anta", sans-serif; }
+
+/* Subscribe modal */
+.sub-modal { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(11, 0, 21, .8); backdrop-filter: blur(3px); }
+.sub-modal.show { display: flex; }
+.sub-modal .card-in { width: 100%; max-width: 360px; padding: 24px 20px; border-radius: 16px; text-align: center; color: #eadaff; background: #200e32; border: 1px solid #fb9110; box-shadow: -3px -5px 18px rgba(255, 46, 217, .35); }
+.sub-modal h4 { font: 20px "Anta", sans-serif; margin: 10px 0 6px; }
+.sub-modal p { font-size: 13px; color: #cbbbe3; margin: 0 0 4px; }
+.sub-modal .lock-ico { width: 56px; height: 56px; margin: 0 auto; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #021838; border: 1px solid #fb9110; }
+.sub-modal .lock-ico svg { width: 24px; height: 24px; fill: #fb9110; }
+.sub-modal .btn-ghost { display: block; margin-top: 10px; color: #a99bc0; font-size: 13px; background: none; border: 0; width: 100%; }
+
+/* Demo subscription status (register/login) */
+.demo-status { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; font-size: 13px; background: rgba(92, 228, 255, .1); border: 1px solid rgba(92, 228, 255, .45); color: #bff3ff; }
+.demo-status button { margin-left: 6px; background: none; border: 0; color: #fb9110; text-decoration: underline; padding: 0; }
+.demo-note { margin-top: 10px; font-size: 11px; color: #8d7fa6; text-align: center; }
+
+/* ===== Icon + layout polish (Uicons set, same as the portal) ===== */
+.fi { display: inline-flex; line-height: 1; }
+
+/* Genre tabs: Uicons glyphs sized like the fontello ones */
+.button-genre i.fi { font-size: 17px; }
+
+/* Section title icons */
+.title-section .sec-ico { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 10px; border-radius: 9px; font-size: 16px; background: #021838; border: 1px solid rgba(251, 145, 16, .45); line-height: 1; flex: 0 0 auto; }
+.title-section .sec-ico::before { line-height: 1; }
+.title-section .sec-ico.free { color: #5ce4ff; border-color: rgba(92, 228, 255, .55); }
+.title-section .sec-ico.blue { background: #021838; }
+.section-head .title-section { align-items: center; }
+.section-head .see-all { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.section-head .see-all .fi { font-size: 14px; }
+
+/* Badges */
+.badge-free .fi { font-size: 10px; }
+.badge-lock { width: 26px; height: 26px; padding: 0; justify-content: center; }
+.badge-lock .fi { font-size: 12px; color: #fb9110; }
+
+/* Folder card */
+.folder-info .count { display: inline-flex; align-items: center; gap: 5px; }
+.folder-info .count .fi { font-size: 11px; }
+.folder-card .chev { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 50%; background: rgba(251, 145, 16, .14); font-size: 18px; flex: 0 0 auto; }
+
+/* Subscribe modal lock */
+.sub-modal .lock-ico .fi { font-size: 22px; color: #fb9110; }
+
+/* Tighter card grid on the Games pages */
+#gamesSection.row { --bs-gutter-y: 14px; }
+#gamesSection .game-box { margin-bottom: 0; height: 100%; }
+
+/* HTML5 game detail: full poster on a blurred backdrop (no cropping) */
+.h5-hero { position: relative; overflow: hidden; margin-top: -78px; padding: 96px 0 30px; display: flex; justify-content: center; }
+.h5-hero-bg { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(28px) saturate(1.2) brightness(.5); transform: scale(1.1); }
+.h5-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(180deg, rgba(11, 0, 21, 0), #0b0015); }
+.h5-poster { position: relative; z-index: 1; width: 58%; max-width: 270px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 16px; border: 1px solid #fb9110; box-shadow: 0 0 0 4px rgba(11, 0, 21, .35), -3px -5px 24px rgba(255, 46, 217, .4), 0 14px 40px rgba(0, 0, 0, .55); }
+.h5-detail .header-detail { z-index: 5; }
+.h5-detail .list-rules { padding-left: 0; }
+.h5-detail .list-rules p { margin: 0; line-height: 1.6; }
+.access-note { display: flex; gap: 10px; align-items: flex-start; }
+.access-note .fi { font-size: 16px; margin-top: 2px; }
+.access-note.free .fi { color: #5ce4ff; }
+.access-note.locked .fi { color: #fb9110; }
+#playBtn .play-ico { font-size: 16px; margin-right: 8px; vertical-align: -2px; display: inline-block; }
+
+/* ===== MPT Mega Combo games (square 1:1 game icons) ===== */
+.game-box.h5 img.cover { aspect-ratio: 1 / 1; }
+.h5-poster { width: 52%; max-width: 240px; aspect-ratio: 1 / 1; border-radius: 22%; }
+.h5-hero { padding: 92px 0 34px; }
+.game-facts { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+.game-facts li { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #cbbbe3; }
+.game-facts .fi { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #021838; color: #5ce4ff; font-size: 14px; flex: 0 0 auto; }
+.see-all .n { color: #a99bc0; margin-left: 4px; }
+
+/* ===== Illustrated icons ===== */
+.title-section .sec-ill { width: 34px; height: 34px; margin-right: 10px; flex: 0 0 auto; }
+.button-genre .tab-ill { width: 26px; height: 26px; flex: 0 0 auto; transition: transform .2s; }
+.button-genre.active .tab-ill { transform: scale(1.12) rotate(-6deg); }
+
+/* ===== Floating rounded bottom menu ===== */
+.bottom-nav.menu-nav { left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 0 14px; pointer-events: none; }
+.bottom-nav.menu-nav .box-wrapper {
+  pointer-events: auto; max-width: 480px; border-radius: 26px; padding: 6px 6px;
+  background: linear-gradient(180deg, rgba(48, 20, 86, .92), rgba(22, 8, 44, .95));
+  border: 1px solid rgba(181, 27, 249, .35);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .55), 0 0 24px rgba(255, 46, 217, .18), inset 0 1px 0 rgba(255, 255, 255, .08);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+}
+.bottom-nav.menu-nav .col { min-width: 0; }
+.bottom-nav.menu-nav .col.active::before { display: none; }
+.bottom-nav.menu-nav .nav-box { padding: 6px 0 5px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: background .2s; }
+.bottom-nav.menu-nav .nav-box-ico { font-size: 26px; height: 34px; display: grid; place-items: center; color: #eadaff; transition: transform .25s, color .25s; }
+.bottom-nav.menu-nav .nav-box-title { font-size: 11px; color: #eadaff; font-family: "Anta", sans-serif; }
+.bottom-nav.menu-nav .active .nav-box { background: radial-gradient(120% 90% at 50% 100%, rgba(251, 145, 16, .28), rgba(181, 27, 249, .12) 60%, transparent); }
+.bottom-nav.menu-nav .active .nav-box-ico { color: #fb9110; transform: translateY(-2px); }
+.bottom-nav.menu-nav .active .nav-box-title { color: #fb9110; }
+@media (prefers-reduced-motion: reduce) { .bottom-nav.menu-nav .nav-box-ico, .button-genre .tab-ill { transition: none; } }

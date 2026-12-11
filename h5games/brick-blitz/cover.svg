@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#3a0a3f"/>
+      <stop offset="1" stop-color="#0b0015"/>
+    </linearGradient>
+    <linearGradient id="pad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b51bf9"/>
+      <stop offset="0.5" stop-color="#ff2ed9"/>
+      <stop offset="1" stop-color="#fb9110"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <g filter="url(#glow)">
+    <g transform="rotate(-8 300 250)">
+      <g fill="#ff2ed9">
+        <rect x="70" y="110" width="100" height="40" rx="10"/><rect x="185" y="110" width="100" height="40" rx="10"/><rect x="300" y="110" width="100" height="40" rx="10"/><rect x="415" y="110" width="100" height="40" rx="10"/>
+      </g>
+      <g fill="#b51bf9">
+        <rect x="70" y="165" width="100" height="40" rx="10"/><rect x="185" y="165" width="100" height="40" rx="10"/><rect x="415" y="165" width="100" height="40" rx="10"/>
+      </g>
+      <g fill="#5ce4ff">
+        <rect x="70" y="220" width="100" height="40" rx="10"/><rect x="415" y="220" width="100" height="40" rx="10"/>
+      </g>
+      <g fill="#fb9110">
+        <rect x="70" y="275" width="100" height="40" rx="10"/><rect x="185" y="275" width="100" height="40" rx="10"/><rect x="415" y="275" width="100" height="40" rx="10"/>
+      </g>
+    </g>
+    <g fill="#ff2ed9">
+      <rect x="296" y="190" width="18" height="12" rx="3" transform="rotate(25 305 196)"/>
+      <rect x="262" y="236" width="14" height="10" rx="3" transform="rotate(-30 269 241)"/>
+      <rect x="340" y="230" width="12" height="9" rx="3"/>
+    </g>
+    <path d="M240 566 L292 334" stroke="#5ce4ff" stroke-opacity="0.5" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 18"/>
+    <circle cx="300" cy="305" r="26" fill="#e9fbff"/>
+    <rect x="130" y="570" width="200" height="30" rx="15" fill="url(#pad)"/>
+  </g>
+  <text x="300" y="702" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="74" font-weight="700" fill="#eadaff" letter-spacing="4">BRICK</text>
+  <text x="300" y="762" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="50" font-weight="700" fill="#ff2ed9" letter-spacing="10">BLITZ</text>
+</svg>

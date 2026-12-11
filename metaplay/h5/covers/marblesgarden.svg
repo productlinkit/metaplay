@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4d2a"/><stop offset="1" stop-color="#0b2414"/></linearGradient>
+    <radialGradient id="r" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb3c7"/><stop offset=".5" stop-color="#ff3d77"/><stop offset="1" stop-color="#8a0f35"/></radialGradient>
+    <radialGradient id="b" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#bff3ff"/><stop offset=".5" stop-color="#2bb7f0"/><stop offset="1" stop-color="#0b4f7a"/></radialGradient>
+    <radialGradient id="y" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#9a6400"/></radialGradient>
+    <radialGradient id="g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d6ffc2"/><stop offset=".5" stop-color="#5fd13a"/><stop offset="1" stop-color="#1f6b12"/></radialGradient>
+  </defs>
+  <rect width="320" height="320" fill="url(#bg)"/>
+  <path d="M-10 250 C 60 200 120 270 180 225 S 290 200 340 240 V340 H-10Z" fill="#2f7a3b"/>
+  <path d="M-10 280 C 70 245 140 300 210 265 S 300 260 340 280 V340 H-10Z" fill="#3f9a4a"/>
+  <g>
+    <circle cx="92" cy="118" r="34" fill="url(#r)"/>
+    <circle cx="160" cy="96" r="38" fill="url(#b)"/>
+    <circle cx="228" cy="122" r="34" fill="url(#y)"/>
+    <circle cx="126" cy="176" r="32" fill="url(#g)"/>
+    <circle cx="196" cy="178" r="32" fill="url(#r)"/>
+  </g>
+  <text x="160" y="276" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="34" font-weight="700" fill="#ffffff" letter-spacing="1">MARBLES</text>
+  <text x="160" y="304" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="20" font-weight="700" fill="#ffd34d" letter-spacing="6">GARDEN</text>
+</svg>

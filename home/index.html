@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metaplay</title>
+    <meta name="description" content="Metaplay is a platform for seamless gaming experiences.">
+    <meta name="keywords" content="Metaplay, gaming, PWA, seamless gaming">
+    <meta name="author" content="Metaplay Team">
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32"
+        href="/metaplay/img/favicon-package/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16"
+        href="/metaplay/img/favicon-package/favicon-16x16.png">
+
+    <!-- PWA Metadata -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Metaplay">
+    <link rel="apple-touch-icon" sizes="180x180"
+        href="/metaplay/img/favicon-package/apple-touch-icon.png">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:title" content="Metaplay">
+    <meta property="og:description" content="Metaplay is a platform for seamless gaming experiences.">
+    <meta property="og:image" content="/metaplay/img/og-image.png">
+    <meta property="og:url" content="/home">
+    <meta property="og:type" content="website">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Metaplay">
+    <meta name="twitter:description" content="Metaplay is a platform for seamless gaming experiences.">
+    <meta name="twitter:image" content="/metaplay/img/og-image.png">
+
+    <!-- Stylesheets -->
+    <link rel="preload" href="/metaplay/css/bootstrap.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="/metaplay/uicons/css/uicons-regular-rounded.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="/metaplay/css/swiper-bundle.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="stylesheet" href="/metaplay/css/style.min.css">
+    <link rel="stylesheet" href="/metaplay/icons/css/fontello.css">
+    <link rel="stylesheet" href="/metaplay/h5/h5.css">
+    <link rel="stylesheet" href="/metaplay/h5/theme.css">
+
+    
+
+    
+
+    <!-- Critical CSS -->
+    <style>
+        /* Inline critical CSS to reduce render-blocking */
+        .loader {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+    </style>
+
+    </head>
+
+<body class="theme-v2">
+    <div class="loader">
+        <img src="/metaplay/img/logo-2.webp" alt="Loader" loading="lazy">
+    </div>
+
+    <!-- Content -->
+        <div class="container-fluid box-wrapper bg-mobile">
+        <div class="content">
+            <div class="header-logo">
+                <img src="/metaplay/img/logo-2.webp" class="logo" alt="">
+                
+            </div>
+        </div>
+
+        <div class="content">
+            
+            <div class="section section--no-space-bottom">
+                <div class="bg-transparent">
+                    <div class="swiper swiper-banner">
+                        <div class="swiper-wrapper section-banner" id="bannerSection">
+                            <!-- Banner content will be dynamically loaded here -->
+                        </div>
+                        <div class="swiper-pagination"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Free to play: open to everyone, no login or subscription -->
+            <div class="free-zone" id="freeZone">
+                <div class="section-head">
+                    <div class="title-section">
+                        <img class="sec-ill" src="/metaplay/h5/ill/cat-free.svg" alt="">
+                        <span class="fs-16">Free to play
+                            <span class="sub">Play these 5 games free, no subscription needed</span></span>
+                    </div>
+                </div>
+                <div id="freeBento"></div>
+                <div class="swiper swiper-h5">
+                    <div class="swiper-wrapper" id="freeGamesSection"></div>
+                </div>
+            </div>
+
+            <!-- Movie Based Games folder (all original MetaPlay portal games) -->
+            <div class="section section--no-space-bottom">
+                <div class="bg-transparent">
+                    <div id="movieFolder"></div>
+                    <div class="section-head mt-4">
+                        <div class="title-section"><img class="sec-ill" src="/metaplay/h5/ill/cat-movie.svg" alt=""><span class="fs-16">Movie based games</span></div>
+                        <a href="/games/movie-based" class="see-all">See all <i class="fi fi-rr-angle-small-right"></i></a>
+                    </div>
+                    <div class="swiper swiper-hotgame">
+                        <div class="swiper-wrapper section-hotgames" id="hotGamesSection">
+                            <!-- Hot games content will be dynamically loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HTML5 games by category -->
+            <div id="h5Sections"></div>
+
+            <div class="">
+                <div class="banner-reward">
+                    <a href="/reward?show=reward">
+                        <img src="/metaplay/img/banner-prizes.jpg" class="w-100" alt="" />
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal -->
+    
+            <div class="bottom-nav menu-nav">
+    <div class="row gx-0 gx-0 box-wrapper mx-auto container-fluid box-wrapper">
+        <div class="col active">
+            <a href="/home" class="nav-box">
+                <div class="nav-box-ico">
+                    <span class="icon-icon-home"></span>
+                </div>
+                <p class="nav-box-title m-0">Home</p>
+            </a>
+        </div>
+        <div class="col">
+            <a href="/games" class="nav-box">
+                <div class="nav-box-ico">
+                    <span class="icon-icon-game"></span>
+                </div>
+                <p class="nav-box-title m-0">Games</p>
+            </a>
+        </div>
+        <div class="col">
+            <a href="/reward?show=reward" class="nav-box">
+                <div class="nav-box-ico">
+                    <span class="icon-icon-reward"></span>
+                </div>
+                <p class="nav-box-title m-0">Reward</p>
+            </a>
+        </div>
+        <div class="col">
+            <a href="/profile" class="nav-box">
+                <div class="nav-box-ico">
+                    <span class="icon-icon-profile"></span>
+                </div>
+                <p class="nav-box-title m-0">Profile</p>
+            </a>
+        </div>
+    </div>
+</div>
+    
+    <!-- Scripts -->
+    <script src="/vendor/jquery-3.7.0.min.js" defer></script>
+    <script src="/metaplay/js/swiper-bundle.min.js?v=1796951922" defer></script>
+    <script src="/metaplay/js/bootstrap.min.js?v=1796951922" defer></script>
+    <script src="/metaplay/js/main.js?v=1796951922" defer></script>
+    <script src="/vendor/lottie.min.js" defer></script>
+
+    
+
+        <!-- lottie animation js -->
+    <script src="/vendor/lottie.min.js"></script>
+    <script src="/metaplay/h5/catalog.js"></script>
+    <script src="/metaplay/h5/portal.js"></script>
+    <script>
+        // HTML5 games: free spotlight + one row per category
+        (function renderH5() {
+            const H5 = window.MP_H5, P = window.MP_PORTAL;
+            const slide = g => `<div class="swiper-slide">${P.card(g)}</div>`;
+            document.getElementById('freeBento').innerHTML = P.bento(H5.free);
+            document.getElementById('freeGamesSection').innerHTML = H5.free.slice(2).map(slide).join('');
+            document.getElementById('h5Sections').innerHTML = H5.categories.map(c => {
+                const list = H5.games.filter(g => g.category === c.key);
+                if (!list.length) return '';
+                return `
+                <div class="h5-section">
+                    <div class="section-head">
+                        <div class="title-section"><img class="sec-ill" src="${c.ill}" alt=""><span class="fs-16">${c.name} games</span></div>
+                        ${P.seeAll('/games?cat=' + c.key, list.length)}
+                    </div>
+                    <div class="swiper swiper-h5"><div class="swiper-wrapper">${list.slice(0, 12).map(slide).join('')}</div></div>
+                </div>`;
+            }).join('');
+            P.movies().then(m => { document.getElementById('movieFolder').innerHTML = P.folderCard(m); });
+            document.addEventListener('DOMContentLoaded', () => P.initSwipers());
+        })();
+    </script>
+    <script>
+        const appUrl = "";
+        const baseUrl = "https://demo-cms.metaplay.id";
+        const cache = {};
+        const cacheExpirationTime = 5 * 60 * 1000;
+
+        async function fetchData(url, cacheKey) {
+            const currentTime = new Date().getTime();
+            if (cache[cacheKey] && currentTime - cache[cacheKey].timestamp < cacheExpirationTime) {
+                return cache[cacheKey].data;
+            } else {
+                const response = await fetch(url);
+                const data = await response.json();
+                cache[cacheKey] = {
+                    data: data,
+                    timestamp: currentTime
+                };
+                return data;
+            }
+        }
+
+        async function fetchBanner() {
+            const response = await fetchData(`${baseUrl}/bannerNewImg`, 'bannerData');
+            if (response && response.data && response.data.data) {
+                document.getElementById('bannerSection').innerHTML = response.data.data.map(item => `
+                    <div class="swiper-slide">
+                        <div class="animation">
+                            <a href="/games/movie-based/detail/${item.game_id}" class="game-box">
+                                <img src="${baseUrl}/banner_images/${item.banner_image}" alt="${item.name}">
+                                <div class="overlay">
+                                    <div class="d-flex align-items-center detail">
+                                        <div class="text">
+                                            <div class="title">
+                                                <h3>${item.name}</h3>
+                                            </div>
+                                            <div class="d-flex align-items-center">
+                                                <span class="category">${item.categories}</span>
+                                                <div class="coin d-flex align-items-center">
+                                                    <img src="/metaplay/img/icon-coin.svg" alt="">
+                                                    <span>${item.coins}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <a href="/games/movie-based/detail/${item.game_id}" class="btn button-primary ms-auto">
+                                            PLAY
+                                        </a>
+                                    </div>
+                                </div>
+                            </a>
+                            <span class="run"></span>
+                            <span class="run"></span>
+                            <span class="run"></span>
+                            <span class="run"></span>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Initialize Swiper after content is loaded
+                new Swiper('.swiper-banner', {
+                    loop: true,
+                    slidesPerView: 1.2,
+                    centeredSlides: true,
+                    spaceBetween: 6,
+                    speed: 700,
+                    pagination: {
+                        el: '.swiper-pagination',
+                        type: 'bullets',
+                        clickable: true, // 'true' should be without quotes
+                    },
+                });
+            }
+        }
+
+        async function fetchHotGames() {
+            const response = await fetchData(`${baseUrl}/api/latestGame`, 'hotGamesData');
+            if (response && response.data && response.data.latestGame) {
+                document.getElementById('hotGamesSection').innerHTML = response.data.latestGame.map(item => `<div class="swiper-slide">${MP_PORTAL.movieCard(item)}</div>`).join('');
+            }
+        }
+
+        // Initialize data fetching in parallel
+        document.addEventListener('DOMContentLoaded', async function() {
+            await Promise.all([fetchHotGames(), fetchBanner()]);
+
+            if ("") {
+                const myModal = new bootstrap.Modal(document.getElementById('coinModal'), {
+                    keyboard: false
+                });
+                myModal.show();
+
+                // Lazy load animation
+                const animation = bodymovin.loadAnimation({
+                    container: document.getElementById('gift'),
+                    path: '/metaplay/img/gift.json',
+                    renderer: 'svg',
+                    loop: true,
+                    autoplay: true,
+                    name: "gift Animation",
+                    rendererSettings: {
+                        preserveAspectRatio: 'none'
+                    },
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#06203f"/>
+      <stop offset="0.6" stop-color="#0b0a2a"/>
+      <stop offset="1" stop-color="#0b0015"/>
+    </linearGradient>
+    <linearGradient id="horizon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5ce4ff"/>
+      <stop offset="0.5" stop-color="#ff2ed9"/>
+      <stop offset="1" stop-color="#5ce4ff"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <!-- synth floor -->
+  <g stroke="#5ce4ff" stroke-opacity="0.3" stroke-width="2" fill="none">
+    <path d="M0 560H600M0 584H600M0 616H600M0 660H600M0 720H600"/>
+    <path d="M300 540L300 800M260 540L120 800M340 540L480 800M220 540L-60 800M380 540L660 800M180 540L-240 800M420 540L840 800"/>
+  </g>
+  <rect x="0" y="538" width="600" height="4" fill="url(#horizon)" filter="url(#glow)"/>
+  <circle cx="300" cy="300" r="170" fill="#b6ff3b" opacity="0.18" filter="url(#soft)"/>
+  <!-- two 8 tiles fusing -->
+  <g filter="url(#glow)">
+    <rect x="52" y="250" width="130" height="130" rx="24" fill="#b6ff3b" fill-opacity="0.12" stroke="#b6ff3b" stroke-width="6" transform="rotate(-8 117 315)"/>
+    <text x="117" y="345" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="84" fill="#b6ff3b" transform="rotate(-8 117 315)">8</text>
+    <rect x="418" y="250" width="130" height="130" rx="24" fill="#b6ff3b" fill-opacity="0.12" stroke="#b6ff3b" stroke-width="6" transform="rotate(8 483 315)"/>
+    <text x="483" y="345" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="84" fill="#b6ff3b" transform="rotate(8 483 315)">8</text>
+    <path d="M196 315h22M404 315h-22" stroke="#5ce4ff" stroke-width="7" stroke-linecap="round"/>
+    <path d="M212 304l11 11-11 11M388 304l-11 11 11 11" fill="none" stroke="#5ce4ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g filter="url(#glow)">
+    <rect x="236" y="226" width="128" height="178" rx="26" fill="#ffe83b" fill-opacity="0.14" stroke="#ffe83b" stroke-width="7"/>
+    <rect x="250" y="240" width="100" height="150" rx="18" fill="none" stroke="#ffe83b" stroke-opacity="0.45" stroke-width="2"/>
+    <text x="300" y="350" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="80" fill="#fff6b0">16</text>
+  </g>
+  <!-- small tiles -->
+  <g filter="url(#glow)" font-family="Anta, Arial Black, sans-serif" text-anchor="middle">
+    <rect x="96" y="104" width="76" height="76" rx="16" fill="#5ce4ff" fill-opacity="0.12" stroke="#5ce4ff" stroke-width="4"/>
+    <text x="134" y="160" font-size="48" fill="#5ce4ff">2</text>
+    <rect x="440" y="112" width="70" height="70" rx="16" fill="#39ffb0" fill-opacity="0.12" stroke="#39ffb0" stroke-width="4" transform="rotate(10 475 147)"/>
+    <text x="475" y="164" font-size="44" fill="#39ffb0" transform="rotate(10 475 147)">4</text>
+    <rect x="268" y="440" width="64" height="64" rx="14" fill="#ff2ed9" fill-opacity="0.12" stroke="#ff2ed9" stroke-width="4"/>
+    <text x="300" y="487" font-size="34" fill="#ff2ed9">32</text>
+  </g>
+  <g fill="#b6ff3b" filter="url(#glow)">
+    <circle cx="214" cy="226" r="5"/><circle cx="392" cy="216" r="4"/><circle cx="376" cy="420" r="5"/><circle cx="210" cy="412" r="4"/>
+  </g>
+  <text x="300" y="690" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="70" font-weight="700" fill="#eadaff" letter-spacing="4">NUMBER</text>
+  <text x="300" y="756" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="50" font-weight="700" fill="#b6ff3b" letter-spacing="12" filter="url(#glow)">FUSION</text>
+</svg>

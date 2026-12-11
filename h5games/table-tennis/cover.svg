@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#3b0838"/>
+      <stop offset="0.6" stop-color="#170630"/>
+      <stop offset="1" stop-color="#0b0015"/>
+    </linearGradient>
+    <linearGradient id="table" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#031f4a"/>
+      <stop offset="1" stop-color="#021838"/>
+    </linearGradient>
+    <linearGradient id="padA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff6be6"/>
+      <stop offset="1" stop-color="#ff2ed9"/>
+    </linearGradient>
+    <linearGradient id="padB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d36bff"/>
+      <stop offset="1" stop-color="#b51bf9"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <!-- table in perspective -->
+  <path d="M150 390 H450 L560 620 H40Z" fill="url(#table)" stroke="#5ce4ff" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M300 390 V620" stroke="#5ce4ff" stroke-opacity="0.5" stroke-width="3"/>
+  <g filter="url(#glow)">
+    <rect x="96" y="486" width="408" height="8" rx="4" fill="#ff2ed9"/>
+  </g>
+  <path d="M104 490 V470 M496 490 V470" stroke="#eadaff" stroke-width="6"/>
+  <!-- paddles -->
+  <g filter="url(#glow)" transform="rotate(-30 190 250)">
+    <rect x="178" y="300" width="24" height="90" rx="10" fill="#2a1050"/>
+    <circle cx="190" cy="240" r="86" fill="url(#padA)"/>
+    <circle cx="190" cy="240" r="62" fill="none" stroke="#fff" stroke-opacity="0.25" stroke-width="6"/>
+  </g>
+  <g filter="url(#glow)" transform="rotate(32 420 300)">
+    <rect x="408" y="356" width="24" height="86" rx="10" fill="#2a1050"/>
+    <circle cx="420" cy="298" r="80" fill="url(#padB)"/>
+    <circle cx="420" cy="298" r="58" fill="none" stroke="#fff" stroke-opacity="0.25" stroke-width="6"/>
+  </g>
+  <!-- ball + motion -->
+  <path d="M190 150 Q300 70 340 130" fill="none" stroke="#fb9110" stroke-width="5" stroke-dasharray="3 14" stroke-linecap="round"/>
+  <g filter="url(#glow)">
+    <circle cx="352" cy="150" r="24" fill="#fff6e8"/>
+  </g>
+  <ellipse cx="372" cy="560" rx="22" ry="7" fill="#000" opacity="0.45"/>
+  <circle cx="80" cy="120" r="6" fill="#5ce4ff"/>
+  <circle cx="530" cy="140" r="5" fill="#fb9110"/>
+  <text x="300" y="712" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="80" font-weight="700" fill="#eadaff" letter-spacing="5">TABLE</text>
+  <text x="300" y="766" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="46" font-weight="700" fill="#ff2ed9" letter-spacing="14">TENNIS</text>
+</svg>

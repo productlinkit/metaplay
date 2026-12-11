@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#2e0a5e"/>
+      <stop offset="0.6" stop-color="#160738"/>
+      <stop offset="1" stop-color="#0b0015"/>
+    </linearGradient>
+    <radialGradient id="mag" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#ffb3f3"/>
+      <stop offset="1" stop-color="#ff2ed9"/>
+    </radialGradient>
+    <radialGradient id="wht" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#c9b6ff"/>
+    </radialGradient>
+    <pattern id="cells" width="80" height="80" patternUnits="userSpaceOnUse">
+      <rect width="80" height="80" fill="#1f0c40"/>
+      <rect x="2" y="2" width="76" height="76" fill="#b51bf9" fill-opacity="0.12"/>
+    </pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <g transform="translate(300 320) skewX(-8) translate(-200 -200)">
+    <rect x="-10" y="-10" width="420" height="420" rx="24" fill="#1f0c40" stroke="#b51bf9" stroke-width="5" filter="url(#glow)"/>
+    <rect x="0" y="0" width="400" height="400" fill="url(#cells)"/>
+    <g filter="url(#glow)">
+      <circle cx="120" cy="120" r="32" fill="url(#wht)"/>
+      <circle cx="200" cy="120" r="32" fill="url(#mag)"/>
+      <circle cx="280" cy="200" r="32" fill="url(#mag)"/>
+      <circle cx="120" cy="200" r="32" fill="url(#mag)"/>
+      <circle cx="200" cy="200" r="32" fill="url(#mag)"/>
+      <circle cx="200" cy="280" r="32" fill="url(#wht)"/>
+      <circle cx="280" cy="280" r="32" fill="url(#mag)"/>
+      <circle cx="120" cy="280" r="32" fill="url(#wht)"/>
+      <circle cx="40" cy="40" r="32" fill="url(#mag)"/>
+      <!-- flipping disc -->
+      <ellipse cx="280" cy="120" rx="12" ry="32" fill="url(#wht)"/>
+      <ellipse cx="290" cy="120" rx="6" ry="32" fill="#ff2ed9"/>
+    </g>
+  </g>
+  <!-- big hero disc mid-flip -->
+  <g transform="translate(505 600) rotate(-20)" filter="url(#glow)">
+    <ellipse rx="34" ry="70" fill="url(#wht)"/>
+    <ellipse cx="10" rx="26" ry="70" fill="url(#mag)"/>
+  </g>
+  <path d="M430 600 q10 -50 50 -70" fill="none" stroke="#b51bf9" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+  <text x="300" y="736" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="80" font-weight="700" fill="#eadaff" letter-spacing="6">REVERSI</text>
+  <rect x="200" y="756" width="200" height="6" rx="3" fill="#b51bf9"/>
+</svg>

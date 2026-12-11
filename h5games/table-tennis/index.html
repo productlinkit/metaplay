@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <title>Table Tennis | MetaPlay</title>
+  <link rel="icon" href="/metaplay/img/favicon-package/favicon-32x32.png">
+  <link rel="stylesheet" href="/h5games/_kit/kit.css">
+</head>
+<body>
+  <script src="/metaplay/h5/catalog.js"></script>
+  <script src="/h5games/_kit/kit.js"></script>
+  <script>
+    const G = MP.boot('table-tennis');
+    const { canvas, ctx, W, H } = G.canvas(360, 640);
+    const FONT = '"Anta", sans-serif';
+
+    const TL = 34, TR = 326, TT = 74, TB = 566, NET = 320; // table
+    const PY = 604, CY = 36;      // paddle lines
+    const PW = 62, BR = 6, WIN = 7;
+
+    let me, cpu, ball, pts, server, phase, timer, rally, bestRally, parts, trail, banner, shake, clock = 0, pointerX = null;
+    me = { x: 180, vx: 0, tx: 180, flash: 0 }; cpu = { x: 180, vx: 0, tx: 180, flash: 0, react: 0 };
+    ball = null; pts = [0, 0]; parts = []; trail = []; banner = null; shake = 0; phase = 'idle';
+
+    G.onStart(() => {
+      me = { x: 180, vx: 0, tx: 180, flash: 0 }; cpu = { x: 180, vx: 0, tx: 180, flash: 0, react: 0 };
+      pts = [0, 0]; server = 0; rally = 0; bestRally = 0; parts = []; trail = []; banner = null; shake = 0; pointerX = null;
+      setupServe();
+    });
+
+    function setupServe() {
+      const total = pts[0] + pts[1];
+      server = Math.floor(total / 2) % 2; // 0 = player, 1 = cpu
+      phase = 'serve'; timer = server === 0 ? 1.6 : 0.9; rally = 0;
+      ball = { x: server === 0 ? me.x : cpu.x, y: server === 0 ? PY - 14 : CY + 14, vx: 0, vy: 0, z: 14, u: 0, y0: 0, y1: 0, bounced: false, owner: server };
+      cpu.tx = 180;
+      showBanner(server === 0 ? 'YOUR SERVE' : 'CPU SERVE', server === 0 ? '#fb9110' : '#ff2ed9', 0.9);
+    }
+    function showBanner(text, color, life = 1, sub = '') { banner = { text, color, life, max: life, sub }; }
+
+    // Send the ball from (x, y) toward target x on the other end
+    function send(fromCpu, x, targetX, speed) {
+      ball.x = x; ball.y = fromCpu ? CY + 10 : PY - 10;
+      const y1 = fromCpu ? PY - 6 : CY + 6;
+      const dy = y1 - ball.y;
+      ball.vy = Math.sign(dy) * speed;
+      ball.vx = (targetX - x) / Math.abs(dy) * speed;
+      ball.y0 = ball.y; ball.y1 = y1; ball.u = 0; ball.bounced = false; ball.owner = fromCpu ? 1 : 0;
+      ball.target = targetX;
+      ball.peak = 18 + Math.random() * 8;
+    }
+
+    function speedNow() { return Math.min(700, 330 + rally * 16); }
+
+    function serve() {
+      if (phase !== 'serve') return;
+      phase = 'rally';
+      if (server === 0) {
+        const tx = G.clamp(me.x + me.vx * 0.15 + G.rand(-40, 40), TL + 20, TR - 20);
+        send(false, me.x, tx, 300); me.flash = 1;
+      } else {
+        const tx = G.clamp(G.rand(TL + 40, TR - 40), TL + 20, TR - 20);
+        send(true, cpu.x, tx, 300); cpu.flash = 1; planCpu(tx);
+      }
+      G.sfx('tap');
+    }
+
+    function planCpu() { cpu.react = 0.12; }
+
+    function cpuAimFor() {
+      // CPU returns away from the player, sometimes straight down the middle
+      const r = Math.random();
+      if (r < 0.25) return G.rand(140, 220);
+      return me.x > 180 ? G.rand(TL + 24, 150) : G.rand(210, TR - 24);
+    }
+
+    function hitBy(who) {
+      rally++;
+      bestRally = Math.max(bestRally, rally);
+      const sp = speedNow();
+      if (who === 0) {
+        const o = G.clamp((ball.x - me.x) / (PW / 2), -1, 1);
+        const tx = G.clamp(ball.x + o * 240 + me.vx * 0.12, TL + 14, TR - 14);
+        const edge = Math.abs(o) > 0.65;
+        send(false, ball.x, tx, sp + (edge ? 50 : 0));
+        me.flash = 1;
+        if (edge) { G.sfx('pop'); spark(ball.x, PY - 10, '#fb9110'); } else G.sfx('tap');
+        planCpu();
+      } else {
+        const tx = cpuAimFor();
+        const smash = rally > 3 && Math.random() < 0.18;
+        send(true, ball.x, tx, sp + (smash ? 140 : 0));
+        if (smash) { shake = 3; spark(ball.x, CY + 10, '#eadaff', 16); }
+        cpu.flash = 1; G.sfx('tap');
+        spark(ball.x, CY + 10, '#ff2ed9');
+      }
+      if (rally > 0 && rally % 8 === 0) G.toast('Rally x' + rally + '!', 900);
+    }
+
+    function pointTo(who) {
+      phase = 'point'; timer = 1.2;
+      pts[who]++;
+      if (who === 0) { G.addScore(100 + Math.min(rally, 20) * 5); G.sfx('score'); showBanner('POINT!', '#fb9110', 1, pts[0] + ' - ' + pts[1]); }
+      else { G.sfx('hit'); shake = 6; showBanner('CPU POINT', '#ff2ed9', 1, pts[0] + ' - ' + pts[1]); }
+      if (pts[0] >= WIN || pts[1] >= WIN) {
+        const win = pts[0] >= WIN;
+        const bonus = win ? 500 + (WIN - pts[1]) * 80 : 0;
+        setTimeout(() => G.over({ score: G.getScore() + bonus, win, title: win ? 'Match won!' : 'Match lost', text: pts[0] + ' - ' + pts[1] + ' · longest rally ' + bestRally }), 700);
+        phase = 'done';
+      }
+    }
+
+    function spark(x, y, color, n = 10) {
+      for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = G.rand(40, 160); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: G.rand(0.25, 0.5), color }); }
+    }
+
+    // ---- input ----
+    G.pointer(canvas, {
+      down(x) { pointerX = x; if (G.running && phase === 'serve' && server === 0 && timer < 1.4) serve(); },
+      move(x, y, e, down) { if (down || e.pointerType === 'mouse') pointerX = x; },
+      up() { }
+    });
+    window.addEventListener('keydown', e => { if (G.running && (e.key === ' ' || e.key === 'ArrowUp') && phase === 'serve' && server === 0) serve(); });
+
+    G.loop(dt => {
+      clock += dt;
+      // player paddle
+      const prev = me.x;
+      if (G.keys.has('left') || G.keys.has('right')) {
+        pointerX = null;
+        me.x += ((G.keys.has('right') ? 1 : 0) - (G.keys.has('left') ? 1 : 0)) * 430 * dt;
+      } else if (pointerX != null) {
+        const d = pointerX - me.x;
+        me.x += G.clamp(d * Math.min(1, dt * 22), -1500 * dt, 1500 * dt);
+      }
+      me.x = G.clamp(me.x, 18, W - 18);
+      me.vx = me.vx * 0.6 + ((me.x - prev) / Math.max(dt, 0.001)) * 0.4;
+      // cpu paddle
+      let want = 180;
+      if (ball && phase === 'rally' && ball.vy < 0) {
+        if (cpu.react > 0) cpu.react -= dt;
+        else {
+          if (cpu.err == null) cpu.err = G.rand(-1, 1) * (8 + Math.max(0, rally - 4) * 1.5);
+          want = ball.target + cpu.err;
+        }
+      } else if (ball && phase === 'serve' && server === 1) want = cpu.x;
+      else { cpu.err = null; want = 180 + (ball && phase === 'rally' ? (ball.target - 180) * 0.3 : 0); }
+      const cpuMax = 250 + Math.min(70, (pts[0] - pts[1]) * 12 + rally * 2);
+      const cprev = cpu.x;
+      cpu.x += G.clamp(want - cpu.x, -cpuMax * dt, cpuMax * dt);
+      cpu.x = G.clamp(cpu.x, 18, W - 18);
+      cpu.vx = (cpu.x - cprev) / Math.max(dt, 0.001);
+      me.flash = Math.max(0, me.flash - dt * 4); cpu.flash = Math.max(0, cpu.flash - dt * 4);
+
+      if (phase === 'serve') {
+        timer -= dt;
+        if (server === 0) { ball.x = me.x + 14; ball.y = PY - 16; ball.z = 14 + Math.abs(Math.sin(clock * 5)) * 22; }
+        else { ball.x = cpu.x - 14; ball.y = CY + 16; ball.z = 14 + Math.abs(Math.sin(clock * 5)) * 22; }
+        if (timer <= 0) serve();
+      } else if (phase === 'rally') {
+        const py = ball.y;
+        ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+        // height arc: up over the net, bounce on the receiver's half, rise to the paddle
+        const u = (ball.y - ball.y0) / (ball.y1 - ball.y0), ub = 0.66;
+        if (u < ub) { const k = u / ub; ball.z = 12 * (1 - k) + 4 * ball.peak * k * (1 - k); }
+        else {
+          if (!ball.bounced) { ball.bounced = true; G.sfx('move'); parts.push({ ring: true, x: ball.x, y: ball.y, life: 0.35, color: '#5ce4ff' }); }
+          const k = (u - ub) / (1 - ub); ball.z = 14 * k + 4 * 12 * k * (1 - k);
+        }
+        trail.push({ x: ball.x, y: ball.y - ball.z * 0.9 }); if (trail.length > 10) trail.shift();
+        // paddle contact
+        if (ball.vy > 0 && py < PY - 8 && ball.y >= PY - 8) {
+          if (Math.abs(ball.x - me.x) < PW / 2 + BR + 2) hitBy(0);
+        } else if (ball.vy < 0 && py > CY + 8 && ball.y <= CY + 8) {
+          if (Math.abs(ball.x - cpu.x) < PW / 2 + BR) { cpu.err = null; hitBy(1); }
+        }
+        if (ball.y > H + 20) pointTo(1);
+        else if (ball.y < -20) pointTo(0);
+      } else if (phase === 'point') {
+        ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+        timer -= dt; if (timer <= 0) setupServe();
+      }
+      parts.forEach(p => { if (!p.ring) { p.x += p.vx * dt; p.y += p.vy * dt; } p.life -= dt; });
+      parts = parts.filter(p => p.life > 0);
+      if (banner && (banner.life -= dt) <= 0) banner = null;
+      shake = Math.max(0, shake - dt * 25);
+    });
+
+    // ---- drawing ----
+    function drawTable() {
+      ctx.fillStyle = '#0b0015'; ctx.fillRect(0, 0, W, H);
+      // floor glow
+      const fg = ctx.createRadialGradient(180, 320, 40, 180, 320, 380);
+      fg.addColorStop(0, '#1d0a3a'); fg.addColorStop(1, '#0b0015');
+      ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
+      // table shadow + body
+      ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.roundRect(TL + 6, TT + 10, TR - TL, TB - TT, 8); ctx.fill();
+      const tg = ctx.createLinearGradient(0, TT, 0, TB);
+      tg.addColorStop(0, '#031f4a'); tg.addColorStop(0.5, '#021838'); tg.addColorStop(1, '#03204d');
+      ctx.fillStyle = tg; ctx.beginPath(); ctx.roundRect(TL, TT, TR - TL, TB - TT, 8); ctx.fill();
+      ctx.strokeStyle = '#5ce4ff'; ctx.lineWidth = 3; ctx.shadowColor = '#5ce4ff'; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.roundRect(TL + 4, TT + 4, TR - TL - 8, TB - TT - 8, 5); ctx.stroke();
+      ctx.shadowBlur = 0; ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(92,228,255,0.45)';
+      ctx.beginPath(); ctx.moveTo(180, TT + 4); ctx.lineTo(180, TB - 4); ctx.stroke();
+      // score numbers on table
+      ctx.font = '64px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(255,46,217,0.13)'; ctx.fillText(pts[1], 180, NET - 90);
+      ctx.fillStyle = 'rgba(251,145,16,0.15)'; ctx.fillText(pts[0], 180, NET + 92);
+      ctx.textBaseline = 'alphabetic';
+    }
+    function drawNet() {
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(TL - 10, NET + 4, TR - TL + 20, 6);
+      ctx.strokeStyle = '#ff2ed9'; ctx.lineWidth = 4; ctx.shadowColor = '#ff2ed9'; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.moveTo(TL - 12, NET); ctx.lineTo(TR + 12, NET); ctx.stroke();
+      ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(234,218,255,0.35)'; ctx.lineWidth = 1;
+      for (let x = TL - 8; x < TR + 12; x += 8) { ctx.beginPath(); ctx.moveTo(x, NET - 2); ctx.lineTo(x, NET + 3); ctx.stroke(); }
+      ctx.fillStyle = '#eadaff'; ctx.fillRect(TL - 16, NET - 4, 6, 8); ctx.fillRect(TR + 10, NET - 4, 6, 8);
+    }
+    function drawPaddle(p, y, color, top) {
+      ctx.save(); ctx.translate(p.x, y);
+      const tilt = G.clamp(p.vx / 2500, -0.25, 0.25); ctx.rotate(tilt);
+      ctx.fillStyle = '#2a1050'; ctx.fillRect(-4, top ? -20 : 8, 8, 12);
+      ctx.shadowColor = color; ctx.shadowBlur = 14 + p.flash * 20;
+      ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(-PW / 2, -8, PW, 16, 8); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.25 + p.flash * 0.5) + ')'; ctx.beginPath(); ctx.roundRect(-PW / 2 + 6, -4, PW - 12, 4, 2); ctx.fill();
+      // edge zones hint
+      ctx.fillStyle = 'rgba(11,0,21,0.35)'; ctx.fillRect(-PW / 2 + PW * 0.18, -8, 1.5, 16); ctx.fillRect(PW / 2 - PW * 0.18, -8, 1.5, 16);
+      ctx.restore();
+    }
+    function drawBall() {
+      if (!ball) return;
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath(); ctx.ellipse(ball.x + ball.z * 0.35, ball.y + ball.z * 0.25, BR, BR * 0.7, 0, 0, 6.28); ctx.fill();
+      trail.forEach((t, i) => { ctx.globalAlpha = i / trail.length * 0.35; ctx.fillStyle = '#fb9110'; ctx.beginPath(); ctx.arc(t.x, t.y, BR * (0.4 + i / trail.length * 0.5), 0, 6.28); ctx.fill(); });
+      ctx.globalAlpha = 1;
+      const r = BR * (1 + ball.z / 70);
+      ctx.shadowColor = '#eadaff'; ctx.shadowBlur = 14; ctx.fillStyle = '#fff6e8';
+      ctx.beginPath(); ctx.arc(ball.x, ball.y - ball.z * 0.9, r, 0, 6.28); ctx.fill(); ctx.shadowBlur = 0;
+    }
+    function drawHud() {
+      ctx.font = '11px ' + FONT; ctx.textAlign = 'left'; ctx.fillStyle = '#ff2ed9';
+      ctx.fillText('CPU ' + pts[1], 10, 16);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#a99bc0'; ctx.fillText('FIRST TO ' + WIN, W - 10, 16);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#fb9110'; ctx.fillText('YOU ' + pts[0], 10, H - 8);
+      if (rally >= 3 && phase === 'rally') { ctx.textAlign = 'right'; ctx.fillStyle = '#5ce4ff'; ctx.fillText('RALLY ' + rally, W - 10, H - 8); }
+      if (G.running && phase === 'serve' && server === 0) { ctx.textAlign = 'right'; ctx.fillStyle = '#eadaff'; ctx.fillText('TAP TO SERVE', W - 10, H - 8); }
+      if (banner) {
+        const a = Math.min(1, banner.life / 0.25), k = 1 - banner.life / banner.max, sc = k < 0.15 ? 0.7 + k * 2 : 1;
+        ctx.save(); ctx.globalAlpha = a; ctx.translate(180, NET - 40); ctx.scale(sc, sc); ctx.textAlign = 'center';
+        ctx.font = '30px ' + FONT; ctx.shadowColor = banner.color; ctx.shadowBlur = 18; ctx.fillStyle = banner.color; ctx.fillText(banner.text, 0, 0);
+        ctx.shadowBlur = 0;
+        if (banner.sub) { ctx.font = '18px ' + FONT; ctx.fillStyle = '#eadaff'; ctx.fillText(banner.sub, 0, 26); }
+        ctx.restore();
+      }
+    }
+    function draw() {
+      ctx.save();
+      if (shake > 0) ctx.translate(G.rand(-shake, shake), G.rand(-shake, shake));
+      drawTable();
+      const ballFar = ball && ball.y < NET;
+      if (ballFar) drawBall();
+      drawNet();
+      if (!ballFar) drawBall();
+      drawPaddle(cpu, CY, '#ff2ed9', true);
+      drawPaddle(me, PY, '#fb9110', false);
+      parts.forEach(p => {
+        ctx.globalAlpha = Math.min(1, p.life * 3);
+        if (p.ring) { ctx.strokeStyle = p.color; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(p.x, p.y, 4 + (0.35 - p.life) * 50, 3 + (0.35 - p.life) * 30, 0, 0, 6.28); ctx.stroke(); }
+        else { ctx.fillStyle = p.color; ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); }
+      });
+      ctx.globalAlpha = 1;
+      drawHud();
+      ctx.restore();
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

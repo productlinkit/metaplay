@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#3a1606"/>
+      <stop offset="0.5" stop-color="#1c0a30"/>
+      <stop offset="1" stop-color="#0b0015"/>
+    </linearGradient>
+    <linearGradient id="hull" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffc46b"/>
+      <stop offset="1" stop-color="#fb9110"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#fb9110" stroke-opacity="0.12" stroke-width="2"/>
+    </pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <rect width="600" height="800" fill="url(#grid)"/>
+  <!-- arena walls -->
+  <g fill="#21103f" stroke="#fb9110" stroke-width="4" filter="url(#glow)">
+    <rect x="40" y="120" width="150" height="36" rx="8"/>
+    <rect x="430" y="300" width="36" height="170" rx="8"/>
+  </g>
+  <!-- enemy tank (magenta) -->
+  <g transform="translate(470 150) rotate(140)" filter="url(#glow)">
+    <rect x="-46" y="-46" width="92" height="24" rx="8" fill="#2a1450"/>
+    <rect x="-46" y="22" width="92" height="24" rx="8" fill="#2a1450"/>
+    <rect x="-38" y="-28" width="76" height="56" rx="12" fill="#ff2ed9"/>
+    <rect x="0" y="-7" width="70" height="14" rx="6" fill="#eadaff"/>
+    <circle r="20" fill="#12062a" stroke="#eadaff" stroke-width="5"/>
+  </g>
+  <!-- bullets -->
+  <g filter="url(#glow)">
+    <circle cx="372" cy="250" r="11" fill="#5ce4ff"/>
+    <circle cx="410" cy="200" r="8" fill="#5ce4ff" opacity="0.6"/>
+    <circle cx="140" cy="250" r="10" fill="#ff2ed9"/>
+  </g>
+  <!-- hero tank (orange) -->
+  <g transform="translate(260 430) rotate(-40)" filter="url(#glow)">
+    <rect x="-100" y="-96" width="200" height="50" rx="14" fill="#2a1450" stroke="#fb9110" stroke-opacity="0.6" stroke-width="3"/>
+    <rect x="-100" y="46" width="200" height="50" rx="14" fill="#2a1450" stroke="#fb9110" stroke-opacity="0.6" stroke-width="3"/>
+    <g stroke="#eadaff" stroke-opacity="0.35" stroke-width="4">
+      <path d="M-80 -96v50M-55 -96v50M-30 -96v50M-5 -96v50M20 -96v50M45 -96v50M70 -96v50"/>
+      <path d="M-80 46v50M-55 46v50M-30 46v50M-5 46v50M20 46v50M45 46v50M70 46v50"/>
+    </g>
+    <rect x="-84" y="-58" width="168" height="116" rx="22" fill="url(#hull)"/>
+    <rect x="0" y="-14" width="150" height="28" rx="10" fill="#eadaff"/>
+    <circle r="42" fill="#12062a" stroke="#eadaff" stroke-width="8"/>
+    <circle r="14" fill="#fb9110"/>
+  </g>
+  <text x="300" y="690" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="74" font-weight="700" fill="#eadaff" letter-spacing="6">TANK</text>
+  <text x="300" y="756" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="52" font-weight="700" fill="#fb9110" letter-spacing="12">ARENA</text>
+</svg>

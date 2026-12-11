@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <title>Meteor Dodge | MetaPlay</title>
+  <link rel="icon" href="/metaplay/img/favicon-package/favicon-32x32.png">
+  <link rel="stylesheet" href="/h5games/_kit/kit.css">
+</head>
+<body>
+  <script src="/metaplay/h5/catalog.js"></script>
+  <script src="/h5games/_kit/kit.js"></script>
+  <script>
+    const G = MP.boot('meteor-dodge');
+    const { canvas, ctx, W, H } = G.canvas(360, 640);
+    const GROUND = 600, RY = 584;
+
+    const stars = Array.from({ length: 60 }, () => ({ x: Math.random() * W, y: Math.random() * 520, r: G.rand(0.5, 1.6), tw: Math.random() * 6 }));
+    let rover, meteors, crystals, particles, time, spawnT, crystalT, shield, shieldGrace, shake, dragFrom, bonus, scars, nearT;
+
+    function reset() {
+      rover = { x: W / 2, tx: W / 2, tilt: 0, wheel: 0 };
+      meteors = []; crystals = []; particles = []; scars = [];
+      time = 0; spawnT = 0.8; crystalT = 6; shield = false; shieldGrace = 0; shake = 0; bonus = 0; nearT = 0;
+    }
+    reset();
+    G.onStart(reset);
+
+    G.pointer(canvas, {
+      down: (x) => { dragFrom = { px: x, sx: rover.x }; },
+      move: (x, y, e, down) => {
+        if (down && dragFrom) rover.tx = dragFrom.sx + (x - dragFrom.px) * 1.2;
+        else if (!down && e.pointerType === 'mouse') rover.tx = x;
+      },
+      up: () => { dragFrom = null; },
+    });
+
+    function burst(x, y, color, n = 14, sp = 150, up = 0) {
+      for (let i = 0; i < n; i++) particles.push({ x, y, vx: G.rand(-sp, sp), vy: G.rand(-sp, sp * 0.4) - up, life: G.rand(0.3, 0.8), color, g: 1 });
+    }
+
+    function spawnMeteor() {
+      const d = time;
+      const big = Math.random() < Math.min(0.3, 0.08 + d * 0.004);
+      const r = big ? G.rand(24, 32) : G.rand(9, 18);
+      const x = G.rand(r, W - r);
+      // some meteors aim near the rover to keep you moving
+      const aim = Math.random() < 0.35 ? G.clamp(rover.x + G.rand(-60, 60), r, W - r) : x;
+      const vy = (190 + d * 5.5) * (big ? 0.8 : G.rand(0.9, 1.2));
+      const vx = (aim - x) / ((RY - -r) / vy) * 0.9;
+      meteors.push({ x, y: -r, r, vx: G.clamp(vx, -90, 90), vy: Math.min(vy, 620), rot: Math.random() * 6, vr: G.rand(-3, 3), big, near: false, pts: Array.from({ length: 8 }, () => G.rand(0.78, 1.05)) });
+    }
+
+    G.loop(dt => {
+      time += dt;
+      const kd = (G.keys.has('right') ? 1 : 0) - (G.keys.has('left') ? 1 : 0);
+      if (kd) { rover.x = G.clamp(rover.x + kd * 300 * dt, 22, W - 22); rover.tx = rover.x; }
+      rover.tx = G.clamp(rover.tx, 22, W - 22);
+      const prev = rover.x;
+      rover.x += (rover.tx - rover.x) * Math.min(1, dt * 14);
+      const v = (rover.x - prev) / Math.max(dt, 0.001);
+      rover.tilt += (G.clamp(v / 900, -0.25, 0.25) - rover.tilt) * Math.min(1, dt * 10);
+      rover.wheel += v * dt / 6;
+      shieldGrace = Math.max(0, shieldGrace - dt);
+
+      if ((spawnT -= dt) <= 0) {
+        spawnMeteor();
+        if (time > 25 && Math.random() < Math.min(0.5, (time - 25) * 0.01)) spawnMeteor();
+        spawnT = Math.max(0.2, 0.75 - time * 0.011);
+      }
+      if ((crystalT -= dt) <= 0) {
+        crystals.push({ x: G.rand(30, W - 30), y: -14, t: 0 });
+        crystalT = G.rand(9, 14);
+      }
+
+      meteors.forEach(m => {
+        m.x += m.vx * dt; m.y += m.vy * dt; m.rot += m.vr * dt;
+        if (Math.random() < 0.6) particles.push({ x: m.x + G.rand(-m.r, m.r) * 0.4, y: m.y - m.r * 0.6, vx: G.rand(-15, 15), vy: -m.vy * 0.15, life: G.rand(0.15, 0.35), color: Math.random() < 0.5 ? '#fb9110' : '#ff2ed9', g: 0 });
+        // hit rover (circle vs circle-ish body)
+        const dx = m.x - rover.x, dy = m.y - (RY - 4);
+        const hitR = m.r * 0.85 + 16;
+        if (dx * dx + dy * dy < hitR * hitR) {
+          m.dead = true;
+          if (shieldGrace > 0) return;
+          if (shield) {
+            shield = false; shieldGrace = 1; shake = 0.3; G.sfx('pop'); G.toast('SHIELD BROKEN');
+            burst(m.x, m.y, '#5ce4ff', 26, 200);
+          } else {
+            shake = 0.5; burst(rover.x, RY, '#fb9110', 40, 240, 80); burst(rover.x, RY, '#ff2ed9', 20, 200, 60);
+            G.sfx('hit');
+            G.over({ text: 'Survived ' + time.toFixed(1) + ' seconds' });
+          }
+          return;
+        }
+        // near miss bonus
+        if (!m.near && m.y > RY - 30 && Math.abs(dx) < hitR + 18) { m.near = true; G.addScore(5); nearT = 0.5; }
+        if (m.y + m.r * 0.6 >= GROUND) {
+          m.dead = true;
+          burst(m.x, GROUND, m.big ? '#fb9110' : '#b51bf9', m.big ? 22 : 9, m.big ? 170 : 100, 120);
+          scars.push({ x: m.x, r: m.r * 0.9, life: 2 });
+          if (m.big) { shake = Math.max(shake, 0.2); G.sfx('move'); }
+        }
+      });
+      meteors = meteors.filter(m => !m.dead);
+
+      crystals.forEach(c => {
+        c.t += dt; c.y += 120 * dt; c.x += Math.sin(c.t * 3) * 20 * dt;
+        if (Math.abs(c.x - rover.x) < 28 && Math.abs(c.y - RY) < 28) {
+          c.dead = true; G.addScore(50); G.sfx('score');
+          G.toast(shield ? '+50 CRYSTAL' : 'SHIELD UP');
+          shield = true; burst(c.x, c.y, '#5ce4ff', 20, 140);
+        }
+        if (c.y > GROUND) c.dead = true;
+      });
+      crystals = crystals.filter(c => !c.dead);
+
+      // score: 10 points per second survived + bonuses
+      const s = Math.floor(time * 10);
+      if (s > bonus) { G.addScore(s - bonus); bonus = s; }
+      if (Math.floor(time) % 15 === 0 && Math.floor(time - dt) % 15 === 14) G.toast('FASTER!');
+
+      particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt * p.g; p.life -= dt; });
+      particles = particles.filter(p => p.life > 0);
+      scars.forEach(s => s.life -= dt); scars = scars.filter(s => s.life > 0);
+      shake = Math.max(0, shake - dt); nearT = Math.max(0, nearT - dt);
+    });
+
+    function drawMeteor(m) {
+      ctx.save(); ctx.translate(m.x, m.y);
+      // glow tail
+      const g = ctx.createLinearGradient(0, 0, -m.vx * 0.25, -m.vy * 0.25);
+      g.addColorStop(0, 'rgba(251,145,16,0.55)'); g.addColorStop(1, 'rgba(255,46,217,0)');
+      ctx.strokeStyle = g; ctx.lineWidth = m.r * 1.3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-m.vx * 0.25, -m.vy * 0.25); ctx.stroke();
+      ctx.rotate(m.rot);
+      ctx.shadowBlur = 18; ctx.shadowColor = '#fb9110'; ctx.fillStyle = '#5a2a1a';
+      ctx.beginPath();
+      m.pts.forEach((k, i) => { const a = i / 8 * Math.PI * 2; ctx.lineTo(Math.cos(a) * m.r * k, Math.sin(a) * m.r * k); });
+      ctx.closePath(); ctx.fill();
+      ctx.shadowBlur = 0; ctx.strokeStyle = '#fb9110'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = 'rgba(11,0,21,0.5)';
+      ctx.beginPath(); ctx.arc(m.r * 0.3, -m.r * 0.2, m.r * 0.22, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(-m.r * 0.3, m.r * 0.3, m.r * 0.15, 0, 7); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawRover(t) {
+      ctx.save(); ctx.translate(rover.x, RY); ctx.rotate(rover.tilt);
+      // body
+      ctx.shadowBlur = 14; ctx.shadowColor = '#ff2ed9';
+      const g = ctx.createLinearGradient(-22, 0, 22, 0); g.addColorStop(0, '#b51bf9'); g.addColorStop(1, '#ff2ed9');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.roundRect(-22, -14, 44, 14, 5); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(-10, -24, 22, 12, 5); ctx.fill();
+      ctx.shadowBlur = 0; ctx.fillStyle = '#5ce4ff'; ctx.fillRect(-2, -21, 10, 5);
+      // antenna
+      ctx.strokeStyle = '#eadaff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-6, -24); ctx.lineTo(-10, -34); ctx.stroke();
+      ctx.fillStyle = Math.floor(t / 300) % 2 ? '#fb9110' : '#eadaff'; ctx.beginPath(); ctx.arc(-10, -35, 2.2, 0, 7); ctx.fill();
+      // wheels
+      [-14, 0, 14].forEach(wx => {
+        ctx.fillStyle = '#0b0015'; ctx.beginPath(); ctx.arc(wx, 2, 6, 0, 7); ctx.fill();
+        ctx.strokeStyle = '#fb9110'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(wx, 2, 5, rover.wheel, rover.wheel + 4.5); ctx.stroke();
+      });
+      if (shield || shieldGrace > 0) {
+        ctx.globalAlpha = shield ? 0.75 + Math.sin(t / 120) * 0.2 : (Math.floor(t / 70) % 2 ? 0.6 : 0.1);
+        ctx.shadowBlur = 18; ctx.shadowColor = '#5ce4ff'; ctx.strokeStyle = '#5ce4ff'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, -8, 32, Math.PI * 1.05, Math.PI * 1.95 + Math.PI * 0.1); ctx.stroke();
+        ctx.fillStyle = 'rgba(92,228,255,0.12)'; ctx.beginPath(); ctx.arc(0, -8, 32, Math.PI, 0); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+    }
+
+    function draw(t) {
+      ctx.save();
+      if (shake > 0) ctx.translate(G.rand(-1, 1) * shake * 12, G.rand(-1, 1) * shake * 12);
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#0b0015'); sky.addColorStop(0.7, '#1c0838'); sky.addColorStop(1, '#3a0f2e');
+      ctx.fillStyle = sky; ctx.fillRect(-20, -20, W + 40, H + 40);
+      stars.forEach(s => { ctx.globalAlpha = 0.4 + Math.sin(t / 500 + s.tw) * 0.3; ctx.fillStyle = '#eadaff'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill(); });
+      ctx.globalAlpha = 1;
+      // distant planet
+      ctx.fillStyle = '#2a0b4a'; ctx.beginPath(); ctx.arc(290, 140, 46, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(181,27,249,0.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(290, 140, 74, 14, -0.3, 0, 7); ctx.stroke();
+      // hills
+      ctx.fillStyle = '#1f0a35';
+      ctx.beginPath(); ctx.moveTo(0, GROUND);
+      for (let x = 0; x <= W; x += 30) ctx.lineTo(x, GROUND - 30 - Math.sin(x / 50) * 14 - Math.cos(x / 23) * 6);
+      ctx.lineTo(W, GROUND); ctx.fill();
+
+      crystals.forEach(c => {
+        ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(Math.sin(c.t * 2) * 0.3);
+        ctx.shadowBlur = 18; ctx.shadowColor = '#5ce4ff'; ctx.fillStyle = '#5ce4ff';
+        ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(9, -3); ctx.lineTo(0, 14); ctx.lineTo(-9, -3); ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0; ctx.fillStyle = '#e9fbff'; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(4, -3); ctx.lineTo(-4, -3); ctx.fill();
+        ctx.restore();
+      });
+      meteors.forEach(drawMeteor);
+
+      // ground
+      ctx.fillStyle = '#12062a'; ctx.fillRect(-20, GROUND, W + 40, H - GROUND + 20);
+      ctx.shadowBlur = 10; ctx.shadowColor = '#fb9110'; ctx.fillStyle = '#fb9110'; ctx.fillRect(-20, GROUND, W + 40, 2); ctx.shadowBlur = 0;
+      scars.forEach(s => { ctx.globalAlpha = Math.min(1, s.life); ctx.fillStyle = 'rgba(251,145,16,0.5)'; ctx.beginPath(); ctx.ellipse(s.x, GROUND + 2, s.r, 3, 0, 0, 7); ctx.fill(); });
+      ctx.globalAlpha = 1;
+
+      if (!G.running && meteors.length === 0 && time === 0) { /* idle */ }
+      if (G.running || time === 0) drawRover(t);
+
+      particles.forEach(p => { ctx.globalAlpha = Math.min(1, p.life * 2.5); ctx.fillStyle = p.color; ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); });
+      ctx.globalAlpha = 1;
+
+      // HUD
+      ctx.font = '14px Anta, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = '#eadaff';
+      ctx.fillText(time.toFixed(1) + 's', 12, 20);
+      if (shield) { ctx.textAlign = 'right'; ctx.fillStyle = '#5ce4ff'; ctx.fillText('SHIELD', W - 12, 20); }
+      if (nearT > 0) { ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(251,145,16,' + nearT * 2 + ')'; ctx.fillText('CLOSE CALL +5', rover.x, RY - 52); }
+      ctx.restore();
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

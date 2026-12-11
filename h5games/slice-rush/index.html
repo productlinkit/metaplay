@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <title>Slice Rush | MetaPlay</title>
+  <link rel="icon" href="/metaplay/img/favicon-package/favicon-32x32.png">
+  <link rel="stylesheet" href="/h5games/_kit/kit.css">
+</head>
+<body>
+  <script src="/metaplay/h5/catalog.js"></script>
+  <script src="/h5games/_kit/kit.js"></script>
+  <script>
+    const G = MP.boot('slice-rush');
+    const { canvas, ctx, W, H } = G.canvas(360, 640);
+    const FONT = '"Anta", sans-serif';
+    const GRAV = 520;
+    const FRUITS = [
+      { name: 'orange', fill: '#fb9110', rim: '#ffc46b', flesh: '#ffd08a', r: 26 },
+      { name: 'berry', fill: '#ff2ed9', rim: '#ff8bef', flesh: '#ffc2f5', r: 22 },
+      { name: 'lime', fill: '#7dff6a', rim: '#c6ffbd', flesh: '#e4ffd9', r: 24 },
+      { name: 'plum', fill: '#b51bf9', rim: '#d98cff', flesh: '#efd0ff', r: 25 },
+      { name: 'melon', fill: '#5ce4ff', rim: '#b5f4ff', flesh: '#ff6a8a', r: 32 },
+    ];
+
+    let items, halves, particles, trail, misses, spawnT, elapsed, swipeHits, swipeT, popups, shake, boom, pointerDown, last;
+
+    G.onStart(() => {
+      items = []; halves = []; particles = []; trail = []; popups = [];
+      misses = 0; spawnT = 0.6; elapsed = 0; swipeHits = 0; swipeT = 0; shake = 0; boom = null;
+      pointerDown = false; last = null;
+    });
+
+    // Difficulty ramps with time: faster waves, more fruit per wave, more bombs.
+    function spawnWave() {
+      const lvl = Math.min(1, elapsed / 120);
+      const count = G.randInt(1, 2 + Math.floor(lvl * 4));
+      const bombChance = 0.08 + lvl * 0.22;
+      for (let i = 0; i < count; i++) {
+        const x = G.rand(50, W - 50);
+        const bomb = elapsed > 6 && Math.random() < bombChance && !(i === 0 && count === 1 && Math.random() < 0.5);
+        const vx = (W / 2 - x) * G.rand(0.4, 0.9) + G.rand(-40, 40);
+        const vy = -G.rand(560, 700);
+        const f = FRUITS[G.randInt(0, FRUITS.length - 1)];
+        items.push({ x, y: H + 40 + i * 30, vx, vy, rot: G.rand(0, 6), vr: G.rand(-3, 3), bomb, f, r: bomb ? 22 : f.r, delay: i * G.rand(0.08, 0.25) });
+      }
+      spawnT = Math.max(0.75, 1.8 - lvl * 1.0) + G.rand(0, 0.5);
+    }
+
+    function burst(x, y, color, k = 14, sp = 180) {
+      for (let i = 0; i < k; i++) {
+        const a = Math.random() * Math.PI * 2, s = G.rand(sp * 0.3, sp);
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life: G.rand(0.35, 0.8), color, size: G.rand(2, 5) });
+      }
+    }
+
+    function segHitsCircle(ax, ay, bx, by, cx, cy, r) {
+      const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
+      const t = G.clamp(((cx - ax) * dx + (cy - ay) * dy) / l2, 0, 1);
+      const px = ax + dx * t - cx, py = ay + dy * t - cy;
+      return px * px + py * py <= r * r;
+    }
+
+    function sliceAlong(ax, ay, bx, by) {
+      for (const it of items) {
+        if (it.dead || it.delay > 0) continue;
+        if (!segHitsCircle(ax, ay, bx, by, it.x, it.y, it.r + 4)) continue;
+        if (it.bomb) {
+          it.dead = true;
+          boom = { x: it.x, y: it.y, t: 0 };
+          shake = 0.5;
+          burst(it.x, it.y, '#ff2ed9', 40, 320); burst(it.x, it.y, '#fb9110', 30, 260);
+          G.sfx('hit');
+          setTimeout(() => G.over({ text: 'Boom! You sliced a bomb.' }), 500);
+          return;
+        }
+        it.dead = true;
+        const ang = Math.atan2(by - ay, bx - ax);
+        const nx = -Math.sin(ang), ny = Math.cos(ang);
+        [-1, 1].forEach(s => halves.push({ x: it.x, y: it.y, vx: it.vx * 0.5 + nx * s * 110, vy: it.vy * 0.3 + ny * s * 110 - 60, rot: ang, vr: s * 4, f: it.f, r: it.r, side: s, life: 1.6 }));
+        burst(it.x, it.y, it.f.fill, 16, 200);
+        burst(it.x, it.y, it.f.flesh, 6, 120);
+        swipeHits++; swipeT = 0.35;
+        G.addScore(10);
+        G.sfx(swipeHits > 1 ? 'score' : 'pop');
+        popups.push({ x: it.x, y: it.y, text: '+10', color: '#eadaff', life: 0.7 });
+      }
+    }
+
+    function endCombo() {
+      if (swipeHits >= 3) {
+        const bonus = swipeHits * 10;
+        G.addScore(bonus);
+        G.toast(swipeHits + 'x COMBO +' + bonus, 1000);
+        G.sfx('score');
+        const tp = trail[trail.length - 1] || { x: W / 2, y: H / 2 };
+        popups.push({ x: tp.x, y: tp.y - 20, text: swipeHits + 'x COMBO!', color: '#fb9110', life: 1, big: true });
+      }
+      swipeHits = 0;
+    }
+
+    G.pointer(canvas, {
+      down(x, y) { pointerDown = true; last = { x, y }; trail = [{ x, y, t: 0 }]; },
+      move(x, y, e, down) {
+        if (!G.running || boom) return;
+        // touch: only while held; mouse: slicing also while the button is held
+        if (!down) { last = null; return; }
+        if (last) sliceAlong(last.x, last.y, x, y);
+        last = { x, y };
+        trail.push({ x, y, t: 0 });
+        if (trail.length > 14) trail.shift();
+      },
+      up() { pointerDown = false; last = null; endCombo(); }
+    });
+
+    G.loop(dt => {
+      elapsed += dt;
+      if (boom) { boom.t += dt; }
+      else if ((spawnT -= dt) <= 0) spawnWave();
+      if (swipeT > 0 && (swipeT -= dt) <= 0 && !pointerDown) endCombo();
+
+      items.forEach(it => {
+        if (it.delay > 0) { it.delay -= dt; return; }
+        it.vy += GRAV * dt; it.x += it.vx * dt; it.y += it.vy * dt; it.rot += it.vr * dt;
+        if (it.x < it.r && it.vx < 0) it.vx *= -0.6;
+        if (it.x > W - it.r && it.vx > 0) it.vx *= -0.6;
+        if (!it.dead && it.vy > 0 && it.y > H + it.r + 10) {
+          it.dead = true;
+          if (!it.bomb && !boom) {
+            misses++; G.sfx('hit'); shake = 0.2;
+            popups.push({ x: it.x, y: H - 40, text: 'MISS', color: '#ff2ed9', life: 0.9 });
+            if (misses >= 3) G.over({ text: '3 fruits got away.' });
+          }
+        }
+      });
+      items = items.filter(it => !it.dead);
+      halves.forEach(h => { h.vy += GRAV * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.rot += h.vr * dt; h.life -= dt; });
+      halves = halves.filter(h => h.life > 0 && h.y < H + 80);
+      particles.forEach(p => { p.vy += GRAV * 0.5 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; });
+      particles = particles.filter(p => p.life > 0);
+      popups.forEach(p => { p.y -= 40 * dt; p.life -= dt; });
+      popups = popups.filter(p => p.life > 0);
+      shake = Math.max(0, shake - dt);
+    });
+
+    function drawFruit(x, y, r, f, rot) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+      ctx.shadowBlur = 18; ctx.shadowColor = f.fill;
+      const g = ctx.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.1, 0, 0, r);
+      g.addColorStop(0, f.rim); g.addColorStop(1, f.fill);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      if (f.name === 'melon') {
+        ctx.strokeStyle = 'rgba(11,0,21,0.35)'; ctx.lineWidth = 3;
+        for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.ellipse(i * r * 0.45, 0, r * 0.18, r * 0.95, 0, 0, Math.PI * 2); ctx.stroke(); }
+      }
+      ctx.fillStyle = '#7dff6a';
+      ctx.beginPath(); ctx.ellipse(r * 0.2, -r * 0.95, r * 0.28, r * 0.12, -0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.beginPath(); ctx.ellipse(-r * 0.35, -r * 0.35, r * 0.22, r * 0.12, -0.7, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawHalf(h) {
+      ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(h.rot);
+      ctx.globalAlpha = Math.min(1, h.life);
+      ctx.beginPath();
+      if (h.side > 0) ctx.arc(0, 0, h.r, 0, Math.PI); else ctx.arc(0, 0, h.r, Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fillStyle = h.f.fill; ctx.shadowBlur = 12; ctx.shadowColor = h.f.fill; ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      if (h.side > 0) ctx.arc(0, 0, h.r * 0.82, 0, Math.PI); else ctx.arc(0, 0, h.r * 0.82, Math.PI, Math.PI * 2);
+      ctx.closePath(); ctx.fillStyle = h.f.flesh; ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBomb(x, y, r, rot, t) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot * 0.3);
+      ctx.shadowBlur = 20; ctx.shadowColor = '#ff2ed9';
+      ctx.fillStyle = '#1a0a2e';
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ff2ed9'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#ff2ed9'; ctx.font = 'bold ' + (r * 1.1 | 0) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('!', 0, 2);
+      ctx.strokeStyle = '#a99bc0'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, -r); ctx.quadraticCurveTo(r * 0.5, -r * 1.5, r * 0.2, -r * 1.7); ctx.stroke();
+      const sp = 4 + Math.sin(t / 50) * 2;
+      ctx.fillStyle = '#fb9110'; ctx.shadowBlur = 14; ctx.shadowColor = '#fb9110';
+      ctx.beginPath(); ctx.arc(r * 0.2, -r * 1.7, sp, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    const demo = [0, 1, 2, 3, 4].map(i => ({ f: FRUITS[i], x: 60 + i * 60, ph: i * 1.3 }));
+
+    function draw(t) {
+      ctx.save();
+      if (shake > 0) ctx.translate(G.rand(-6, 6) * shake * 2, G.rand(-6, 6) * shake * 2);
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#1a0838'); bg.addColorStop(1, '#0b0015');
+      ctx.fillStyle = bg; ctx.fillRect(-20, -20, W + 40, H + 40);
+      // wood-like neon planks
+      ctx.strokeStyle = 'rgba(181,27,249,0.08)'; ctx.lineWidth = 2;
+      for (let x = 0; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 30, H); ctx.stroke(); }
+
+      if (!items) {
+        demo.forEach(d => drawFruit(d.x, 320 + Math.sin(t / 400 + d.ph) * 40, d.f.r, d.f, t / 900 + d.ph));
+        ctx.restore(); requestAnimationFrame(draw); return;
+      }
+
+      halves.forEach(drawHalf);
+      items.forEach(it => {
+        if (it.delay > 0) return;
+        if (it.bomb) drawBomb(it.x, it.y, it.r, it.rot, t); else drawFruit(it.x, it.y, it.r, it.f, it.rot);
+      });
+      particles.forEach(p => { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 7); ctx.fill(); });
+      ctx.globalAlpha = 1;
+
+      // blade trail
+      trail.forEach(p => p.t += 1 / 60);
+      trail = trail.filter(p => p.t < 0.18);
+      if (trail.length > 1) {
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        for (let i = 1; i < trail.length; i++) {
+          const k = i / trail.length;
+          ctx.strokeStyle = `rgba(234,218,255,${k})`; ctx.shadowBlur = 16; ctx.shadowColor = '#5ce4ff';
+          ctx.lineWidth = 2 + k * 7;
+          ctx.beginPath(); ctx.moveTo(trail[i - 1].x, trail[i - 1].y); ctx.lineTo(trail[i].x, trail[i].y); ctx.stroke();
+        }
+        ctx.shadowBlur = 0;
+      }
+
+      if (boom) {
+        const r = boom.t * 900;
+        ctx.fillStyle = `rgba(255,46,217,${Math.max(0, 0.5 - boom.t)})`;
+        ctx.beginPath(); ctx.arc(boom.x, boom.y, r, 0, 7); ctx.fill();
+      }
+
+      popups.forEach(p => {
+        ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.color;
+        ctx.font = (p.big ? 24 : 16) + 'px ' + FONT; ctx.textAlign = 'center';
+        ctx.shadowBlur = 10; ctx.shadowColor = p.color;
+        ctx.fillText(p.text, p.x, p.y);
+      });
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+
+      // misses (X marks)
+      for (let i = 0; i < 3; i++) {
+        const x = W - 30 - i * 30, y = 28, on = i < misses;
+        ctx.strokeStyle = on ? '#ff2ed9' : 'rgba(234,218,255,0.25)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        if (on) { ctx.shadowBlur = 10; ctx.shadowColor = '#ff2ed9'; }
+        ctx.beginPath(); ctx.moveTo(x - 8, y - 8); ctx.lineTo(x + 8, y + 8); ctx.moveTo(x + 8, y - 8); ctx.lineTo(x - 8, y + 8); ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+      ctx.restore();
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <title>Hoop Shot | MetaPlay</title>
+  <link rel="icon" href="/metaplay/img/favicon-package/favicon-32x32.png">
+  <link rel="stylesheet" href="/h5games/_kit/kit.css">
+</head>
+<body>
+  <script src="/metaplay/h5/catalog.js"></script>
+  <script src="/h5games/_kit/kit.js"></script>
+  <script>
+    const G = MP.boot('hoop-shot');
+    const { canvas, ctx, W, H } = G.canvas(360, 640);
+    const FONT = '"Anta", sans-serif';
+
+    // ---- 3D-lite world: x lateral, y height, z depth. Camera projection ----
+    const F = 560, CAMZ = -420, CAMH = 231, HY = 232, CX = 180;
+    function proj(x, y, z) { const s = F / (z - CAMZ); return [CX + x * s, HY - (y - CAMH) * s, s]; }
+
+    const RIM_Y = 300, RIM_Z = 500, RIM_R = 34, BALL_R = 15, BOARD_Z = RIM_Z + RIM_R + 12;
+    const GRAV = 1600, VY0 = 1150, FLIGHT_T = 1.095, TIME = 60;
+    const BALL_START = { x: 0, y: 18, z: 0 };
+
+    let balls, hoop, parts, floaters, timeLeft, streak, bestStreak, baskets, ready, readyT, drag, kb, shake, netSway, clock = 0;
+    parts = []; floaters = []; balls = []; hoop = { x: 0, ph: 0 }; streak = 0; timeLeft = TIME; ready = true; shake = 0; netSway = 0;
+    kb = { aim: 0, charging: false, p: 0, t: 0, on: false };
+
+    G.onStart(() => {
+      balls = []; parts = []; floaters = []; hoop = { x: 0, ph: 0 };
+      timeLeft = TIME; streak = 0; bestStreak = 0; baskets = 0; ready = true; readyT = 0; drag = null; shake = 0; netSway = 0;
+      kb = { aim: 0, charging: false, p: 0, t: 0, on: kb.on };
+    });
+
+    // ---- hoop motion ramps with baskets ----
+    function hoopLevel() {
+      if (baskets >= 18) return [110, 2.1];
+      if (baskets >= 12) return [100, 1.6];
+      if (baskets >= 7) return [75, 1.2];
+      if (baskets >= 3) return [45, 0.9];
+      return [0, 0];
+    }
+    function hoopAt(dtAhead) { const [amp, spd] = hoopLevel(); return Math.sin(hoop.ph + spd * dtAhead) * amp; }
+    function hoopMotion(dt) {
+      const [amp, spd] = hoopLevel();
+      hoop.ph += dt * spd;
+      const target = Math.sin(hoop.ph) * amp;
+      hoop.x += (target - hoop.x) * Math.min(1, dt * 3);
+    }
+
+    // ---- shooting ----
+    function launch(aimX, power) {
+      if (!ready || timeLeft <= 0 || !G.running) return;
+      const vz = RIM_Z / FLIGHT_T * power;
+      const vx = aimX / FLIGHT_T;
+      balls.push({ x: BALL_START.x, y: BALL_START.y, z: BALL_START.z, vx, vy: VY0, vz, spin: 0, rot: 0, touched: false, scored: false, bounces: 0, age: 0, fade: 1, lastHit: 0 });
+      ready = false; readyT = 0.35;
+      G.sfx('tap');
+    }
+    function swipeToShot(d) {
+      const dx = d.x - d.sx, dy = d.sy - d.y;
+      if (dy < 25) return null;
+      const [, rimSy, rs] = proj(hoop.x, RIM_Y, RIM_Z);
+      const [bx, by] = proj(BALL_START.x, BALL_START.y, BALL_START.z);
+      const sxAtRim = bx + (dx / dy) * (by - rimSy);
+      let aimX = (sxAtRim - CX) / rs;
+      // gentle aim assist toward where the hoop will be when the ball arrives
+      const pred = hoopAt(FLIGHT_T - 0.3);
+      if (Math.abs(aimX - pred) < 70) aimX = pred + (aimX - pred) * 0.5;
+      const len = Math.hypot(dx, dy);
+      const power = 0.8 + 0.2 * G.clamp(len / 190, 0, 2);
+      return { aimX, power };
+    }
+
+    G.pointer(canvas, {
+      down(x, y) { if (G.running && timeLeft > 0) drag = { sx: x, sy: y, x, y }; },
+      move(x, y, e, down) { if (drag && down) { drag.x = x; drag.y = y; } },
+      up(x, y) {
+        if (!drag) return;
+        drag.x = x; drag.y = y;
+        const s = swipeToShot(drag); drag = null;
+        if (s) launch(s.aimX, s.power);
+        else if (G.running) G.toast('Swipe up toward the hoop', 1000);
+      }
+    });
+    window.addEventListener('keydown', e => {
+      if (!G.running) return;
+      if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') && !kb.charging && ready) { kb.charging = true; kb.t = 0; kb.on = true; }
+    });
+    window.addEventListener('keyup', e => {
+      if (!G.running) return;
+      if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') && kb.charging) { kb.charging = false; launch(kb.aim, kb.p); }
+    });
+
+    // ---- physics ----
+    const RIM_PTS = 24;
+    function stepBall(b, dt) {
+      b.vy -= GRAV * dt;
+      const py = b.y;
+      b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+      // rim
+      for (let i = 0; i < RIM_PTS; i++) {
+        const a = i / RIM_PTS * Math.PI * 2;
+        const rx = hoop.x + Math.cos(a) * RIM_R, rz = RIM_Z + Math.sin(a) * RIM_R;
+        const dx = b.x - rx, dy = b.y - RIM_Y, dz = b.z - rz, d = Math.hypot(dx, dy, dz), md = BALL_R + 2.5;
+        if (d < md && d > 0.001) {
+          const nx = dx / d, ny = dy / d, nz = dz / d;
+          b.x += nx * (md - d); b.y += ny * (md - d); b.z += nz * (md - d);
+          const vn = b.vx * nx + b.vy * ny + b.vz * nz;
+          if (vn < 0) {
+            const e = 1.5;
+            b.vx -= e * vn * nx; b.vy -= e * vn * ny; b.vz -= e * vn * nz;
+            b.vx *= 0.9; b.vz *= 0.9;
+            if (clock - b.lastHit > 0.08 && vn < -60) { G.sfx('move'); b.lastHit = clock; }
+            b.touched = true;
+          }
+        }
+      }
+      // backboard
+      if (b.vz > 0 && b.z + BALL_R > BOARD_Z && b.z < BOARD_Z + 8 && Math.abs(b.x - hoop.x) < 78 && b.y > RIM_Y - 22 && b.y < RIM_Y + 112) {
+        b.z = BOARD_Z - BALL_R; b.vz = -b.vz * 0.5; b.vx *= 0.85; b.touched = true; b.board = true;
+        G.sfx('hit'); shake = 3;
+      }
+      // score check: passes down through rim plane inside the ring
+      if (!b.scored && py >= RIM_Y && b.y < RIM_Y && b.vy < 0 && Math.hypot(b.x - hoop.x, b.z - RIM_Z) < RIM_R - 3) scoreBasket(b);
+      // floor
+      if (b.y < BALL_R && b.vy < 0) { b.y = BALL_R; b.vy = -b.vy * 0.5; b.vx *= 0.7; b.vz *= 0.7; b.bounces++; if (b.bounces === 1) G.sfx('move'); }
+    }
+
+    function scoreBasket(b) {
+      b.scored = true;
+      baskets++;
+      const mult = Math.min(5, 1 + streak);
+      streak++; bestStreak = Math.max(bestStreak, streak);
+      const swish = !b.touched;
+      const pts = 10 * mult + (swish ? 5 : 0);
+      G.addScore(pts);
+      netSway = 1;
+      const [sx, sy] = proj(hoop.x, RIM_Y, RIM_Z);
+      burst(sx, sy + 10, swish ? '#5ce4ff' : '#fb9110', 22, 150);
+      floaters.push({ x: sx, y: sy - 18, text: (swish ? 'SWISH! ' : b.board ? 'BANK! ' : '') + '+' + pts, color: swish ? '#5ce4ff' : '#fb9110', life: 1.1 });
+      if (mult > 1) floaters.push({ x: sx, y: sy - 44, text: 'x' + mult + ' STREAK', color: '#ff2ed9', life: 1.1 });
+      G.sfx(swish ? 'score' : 'pop');
+      if (baskets === 3 || baskets === 7 || baskets === 12 || baskets === 18) G.toast('The hoop speeds up!', 1300);
+    }
+
+    function burst(x, y, color, n = 14, sp = 110) {
+      for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = G.rand(sp * 0.3, sp); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: G.rand(0.35, 0.7), max: 0.7, color }); }
+    }
+
+    G.loop(dt => {
+      clock += dt;
+      timeLeft = Math.max(0, timeLeft - dt);
+      hoopMotion(dt);
+      if (!ready) { readyT -= dt; if (readyT <= 0) ready = true; }
+      // keyboard aim/charge
+      if (G.keys.has('left')) { kb.aim -= 160 * dt; kb.on = true; }
+      if (G.keys.has('right')) { kb.aim += 160 * dt; kb.on = true; }
+      kb.aim = G.clamp(kb.aim, -160, 160);
+      if (kb.charging) { kb.t += dt; const ph = (kb.t / 1.1) % 2; kb.p = 0.78 + 0.44 * (ph < 1 ? ph : 2 - ph); }
+      // balls
+      balls.forEach(b => {
+        b.age += dt;
+        const n = 4; for (let i = 0; i < n; i++) stepBall(b, dt / n);
+        b.rot += dt * (b.vz * 0.02 + 4);
+        if (b.bounces >= 2 || b.age > 3.2 || b.z > BOARD_Z + 40 || b.z < -200) b.fade -= dt * 4;
+      });
+      balls = balls.filter(b => {
+        if (b.fade > 0) return true;
+        if (!b.scored) { if (streak > 1) floaters.push({ x: W / 2, y: 330, text: 'STREAK LOST', color: '#a99bc0', life: 0.9 }); streak = 0; }
+        return false;
+      });
+      parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 220 * dt; p.life -= dt; });
+      parts = parts.filter(p => p.life > 0);
+      floaters.forEach(f => { f.y -= 40 * dt; f.life -= dt; });
+      floaters = floaters.filter(f => f.life > 0);
+      netSway = Math.max(0, netSway - dt * 1.6);
+      shake = Math.max(0, shake - dt * 20);
+      if (timeLeft <= 0 && balls.length === 0) {
+        G.over({ score: G.getScore(), title: 'Buzzer!', text: baskets + ' baskets · best streak ' + bestStreak });
+      }
+    });
+
+    // ---- drawing ----
+    function drawArena(t) {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#0b0015'); g.addColorStop(0.42, '#1b0838'); g.addColorStop(0.43, '#22093f'); g.addColorStop(1, '#12062a');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      // arena light beams
+      for (let i = 0; i < 4; i++) {
+        const x = 40 + i * 93 + Math.sin(t * 0.4 + i) * 10;
+        const bg = ctx.createLinearGradient(x, 0, x, 260);
+        bg.addColorStop(0, 'rgba(181,27,249,0.18)'); bg.addColorStop(1, 'rgba(181,27,249,0)');
+        ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(x - 6, 0); ctx.lineTo(x + 6, 0); ctx.lineTo(x + 50, 260); ctx.lineTo(x - 50, 260); ctx.fill();
+      }
+      // floor court lines (perspective)
+      ctx.strokeStyle = 'rgba(251,145,16,0.35)'; ctx.lineWidth = 2; ctx.shadowColor = '#fb9110'; ctx.shadowBlur = 6;
+      const line = pts => { ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = proj(p[0], 0, p[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); };
+      line([[-180, 620], [-180, 140], [180, 140], [180, 620]]); // key / lane
+      const arc = []; for (let i = 0; i <= 24; i++) { const a = Math.PI + i / 24 * Math.PI; arc.push([Math.cos(a) * 180, 140 + Math.sin(a) * 120]); }
+      line(arc);
+      const three = []; for (let i = 0; i <= 40; i++) { const a = Math.PI + i / 40 * Math.PI; three.push([Math.cos(a) * 640, 560 + Math.sin(a) * 640]); }
+      ctx.strokeStyle = 'rgba(92,228,255,0.3)'; ctx.shadowColor = '#5ce4ff'; line(three);
+      ctx.shadowBlur = 0;
+    }
+
+    function drawBoard() {
+      const hx = hoop.x;
+      const c = [[hx - 78, RIM_Y - 22], [hx + 78, RIM_Y - 22], [hx + 78, RIM_Y + 112], [hx - 78, RIM_Y + 112]].map(p => proj(p[0], p[1], BOARD_Z));
+      // pole
+      const [px0, py0] = proj(hx, RIM_Y - 22, BOARD_Z + 30), [px1, py1] = proj(hx, 0, BOARD_Z + 60);
+      ctx.strokeStyle = '#2a1050'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(px1, py1 - 40); ctx.stroke();
+      ctx.fillStyle = 'rgba(92,228,255,0.08)'; ctx.strokeStyle = '#5ce4ff'; ctx.lineWidth = 2.5;
+      ctx.shadowColor = '#5ce4ff'; ctx.shadowBlur = 16;
+      ctx.beginPath(); c.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); ctx.stroke();
+      const s = [[hx - 26, RIM_Y + 4], [hx + 26, RIM_Y + 4], [hx + 26, RIM_Y + 46], [hx - 26, RIM_Y + 46]].map(p => proj(p[0], p[1], BOARD_Z));
+      ctx.strokeStyle = '#eadaff'; ctx.lineWidth = 2; ctx.shadowColor = '#eadaff'; ctx.shadowBlur = 8;
+      ctx.beginPath(); s.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    function rimPoint(a, dy = 0, rs = 1) { return proj(hoop.x + Math.cos(a) * RIM_R * rs, RIM_Y + dy, RIM_Z + Math.sin(a) * RIM_R * rs); }
+    function drawNet(t) {
+      const N = 12, sway = netSway * Math.sin(t * 22) * 6;
+      ctx.strokeStyle = 'rgba(234,218,255,0.55)'; ctx.lineWidth = 1.2;
+      for (let i = 0; i < N; i++) {
+        const a = i / N * Math.PI * 2, a2 = (i + 0.5) / N * Math.PI * 2;
+        const top = rimPoint(a), mid = rimPoint(a2, -24 + netSway * 8, 0.78), bot = rimPoint(a, -48 + netSway * 10, 0.56);
+        ctx.beginPath(); ctx.moveTo(top[0], top[1]); ctx.lineTo(mid[0] + sway * 0.5, mid[1]); ctx.lineTo(bot[0] + sway, bot[1]); ctx.stroke();
+        const top2 = rimPoint(a2 + Math.PI / N, 0);
+        ctx.beginPath(); ctx.moveTo(top2[0], top2[1]); ctx.lineTo(mid[0] + sway * 0.5, mid[1]); ctx.stroke();
+      }
+    }
+    function drawRim(front) {
+      ctx.strokeStyle = '#fb9110'; ctx.lineWidth = 4; ctx.shadowColor = '#fb9110'; ctx.shadowBlur = 14;
+      ctx.beginPath();
+      const a0 = front ? Math.PI : 0, a1 = front ? Math.PI * 2 : Math.PI;
+      for (let i = 0; i <= 20; i++) { const a = a0 + (a1 - a0) * i / 20, [x, y] = rimPoint(a); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke(); ctx.shadowBlur = 0;
+    }
+
+    function drawBall(b) {
+      const [sx, sy, s] = proj(b.x, b.y, b.z);
+      const [shx, shy] = proj(b.x, 0, b.z);
+      const r = BALL_R * s;
+      ctx.globalAlpha = Math.max(0, b.fade) * 0.4 * G.clamp(1 - b.y / 600, 0.25, 1);
+      ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(shx, shy, r, r * 0.3, 0, 0, 6.28); ctx.fill();
+      ctx.globalAlpha = Math.max(0, b.fade);
+      ctx.save(); ctx.translate(sx, sy); ctx.rotate(b.rot);
+      ctx.shadowColor = '#fb9110'; ctx.shadowBlur = 16;
+      const g = ctx.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.1, 0, 0, r);
+      g.addColorStop(0, '#ffc36b'); g.addColorStop(0.6, '#fb9110'); g.addColorStop(1, '#c45a00');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.28); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#3a1200'; ctx.lineWidth = Math.max(1, r * 0.08);
+      ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.moveTo(0, -r); ctx.lineTo(0, r); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-r * 1.25, 0, r * 0.85, -0.85, 0.85); ctx.stroke();
+      ctx.beginPath(); ctx.arc(r * 1.25, 0, r * 0.85, Math.PI - 0.85, Math.PI + 0.85); ctx.stroke();
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    function drawHud(t) {
+      // timer bar
+      const frac = timeLeft / TIME;
+      const low = timeLeft <= 10 && G.running;
+      ctx.fillStyle = 'rgba(11,0,21,0.7)'; ctx.beginPath(); ctx.roundRect(12, 12, W - 24, 34, 17); ctx.fill();
+      ctx.fillStyle = 'rgba(234,218,255,0.12)'; ctx.beginPath(); ctx.roundRect(70, 25, W - 160, 8, 4); ctx.fill();
+      ctx.fillStyle = low ? '#ff2ed9' : '#5ce4ff'; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.roundRect(70, 25, Math.max(0, (W - 160) * frac), 8, 4); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.font = '16px ' + FONT; ctx.textAlign = 'left';
+      ctx.fillStyle = low && Math.sin(t * 10) > 0 ? '#ff2ed9' : '#eadaff';
+      ctx.fillText(Math.ceil(timeLeft) + 's', 24, 35);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#fb9110';
+      ctx.fillText('x' + Math.min(5, 1 + streak), W - 24, 35);
+      // ready ball
+      if (G.running && timeLeft > 0 && ready) drawBall({ x: BALL_START.x, y: BALL_START.y + Math.sin(t * 3) * 3, z: BALL_START.z, rot: 0, fade: 1 });
+      else if (!G.running) drawBall({ x: 0, y: BALL_START.y, z: 0, rot: 0, fade: 1 });
+      // aim preview
+      if (drag && G.running) {
+        const s = swipeToShot(drag);
+        if (s) {
+          ctx.setLineDash([3, 7]); ctx.strokeStyle = 'rgba(251,145,16,0.5)'; ctx.lineWidth = 2;
+          const [bx, by] = proj(0, BALL_START.y, 0), [tx, ty] = proj(s.aimX, RIM_Y, RIM_Z);
+          ctx.beginPath(); ctx.moveTo(bx, by - 22); ctx.lineTo(tx, ty + 30); ctx.stroke(); ctx.setLineDash([]);
+        }
+      }
+      if (kb.on && G.running && timeLeft > 0) {
+        const [bx, by] = proj(0, BALL_START.y, 0), [tx, ty] = proj(kb.aim, RIM_Y, RIM_Z);
+        ctx.setLineDash([3, 7]); ctx.strokeStyle = 'rgba(92,228,255,0.5)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(bx, by - 22); ctx.lineTo(tx, ty + 30); ctx.stroke(); ctx.setLineDash([]);
+        // power meter
+        const mx = W - 34, my = 410, mh = 150;
+        ctx.fillStyle = 'rgba(11,0,21,0.7)'; ctx.beginPath(); ctx.roundRect(mx - 9, my - 4, 18, mh + 8, 9); ctx.fill();
+        const zone = v => my + mh - (v - 0.78) / 0.44 * mh;
+        ctx.fillStyle = 'rgba(92,228,255,0.35)'; ctx.fillRect(mx - 6, zone(1.04), 12, zone(0.97) - zone(1.04));
+        if (kb.charging) { ctx.fillStyle = '#fb9110'; ctx.shadowColor = '#fb9110'; ctx.shadowBlur = 8; ctx.fillRect(mx - 8, zone(kb.p) - 2, 16, 4); ctx.shadowBlur = 0; }
+      }
+      if (G.running && G.getScore() === 0 && balls.length === 0 && !drag) {
+        const k = (t * 0.8) % 1;
+        ctx.globalAlpha = 0.6 * (1 - k); ctx.strokeStyle = '#fb9110'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        const y = 470 - k * 70;
+        ctx.beginPath(); ctx.moveTo(CX - 12, y + 12); ctx.lineTo(CX, y); ctx.lineTo(CX + 12, y + 12); ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.font = '12px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#a99bc0';
+        ctx.fillText('SWIPE UP TO SHOOT', CX, 610);
+      }
+    }
+
+    function draw(t) {
+      const ts = t / 1000;
+      ctx.save();
+      if (shake > 0) ctx.translate(G.rand(-shake, shake), G.rand(-shake, shake));
+      drawArena(ts);
+      drawBoard();
+      drawRim(false);
+      const behind = balls.filter(b => b.z > RIM_Z).sort((a, b) => b.z - a.z);
+      const front = balls.filter(b => b.z <= RIM_Z).sort((a, b) => b.z - a.z);
+      behind.forEach(drawBall);
+      drawNet(ts);
+      drawRim(true);
+      front.forEach(drawBall);
+      parts.forEach(p => { ctx.globalAlpha = Math.min(1, p.life / p.max * 2); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 6.28); ctx.fill(); });
+      ctx.globalAlpha = 1;
+      floaters.forEach(f => {
+        ctx.globalAlpha = Math.min(1, f.life * 2); ctx.font = '20px ' + FONT; ctx.textAlign = 'center';
+        ctx.shadowColor = f.color; ctx.shadowBlur = 12; ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+        ctx.shadowBlur = 0;
+      });
+      ctx.globalAlpha = 1;
+      drawHud(ts);
+      ctx.restore();
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <title>Tic Tac Toe | MetaPlay</title>
+  <link rel="icon" href="/metaplay/img/favicon-package/favicon-32x32.png">
+  <link rel="stylesheet" href="/h5games/_kit/kit.css">
+</head>
+<body>
+  <script src="/metaplay/h5/catalog.js"></script>
+  <script src="/h5games/_kit/kit.js"></script>
+  <script>
+    const G = MP.boot('tic-tac-toe');
+    const { canvas, ctx, W, H } = G.canvas(360, 600);
+    const FONT = '"Anta", sans-serif';
+    const ROUNDS = 5;
+    const DIFFS = ['easy', 'normal', 'hard'];
+    const MULT = { easy: 1, normal: 2, hard: 3 };
+    const BX = 30, BY = 150, BS = 300, CS = BS / 3;
+    const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+    const chipRect = i => ({ x: 24 + i * 108, y: 18, w: 96, h: 36 });
+
+    let diff = localStorage.getItem('ttt_diff') || 'normal';
+    if (!DIFFS.includes(diff)) diff = 'normal';
+    let board, marks, turn, round, pw, cw, draws, phase, phaseT, winLine, particles, cursor, kb = false, startedAt = 0, status;
+
+    function resetMatch() {
+      round = 0; pw = 0; cw = 0; draws = 0; particles = []; G.score(0);
+      nextRound();
+    }
+    function nextRound() {
+      round++;
+      board = Array(9).fill(null); marks = Array(9).fill(0); winLine = null;
+      cursor = 4;
+      turn = round % 2 === 1 ? 'X' : 'O';   // player (X) opens odd rounds
+      phase = 'play'; phaseT = turn === 'O' ? 0.6 : 0;
+      status = turn === 'X' ? 'Your move' : 'CPU starts this round';
+    }
+    G.onStart(() => { startedAt = performance.now(); resetMatch(); });
+
+    function winner(b) {
+      for (const l of LINES) if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[0]] === b[l[2]]) return { p: b[l[0]], line: l };
+      if (b.every(Boolean)) return { p: 'draw' };
+      return null;
+    }
+
+    // Minimax from O's (CPU) point of view; perfect play.
+    function minimax(b, player, depth) {
+      const w = winner(b);
+      if (w) return w.p === 'O' ? 10 - depth : w.p === 'X' ? depth - 10 : 0;
+      let best = player === 'O' ? -Infinity : Infinity;
+      for (let i = 0; i < 9; i++) {
+        if (b[i]) continue;
+        b[i] = player;
+        const v = minimax(b, player === 'O' ? 'X' : 'O', depth + 1);
+        b[i] = null;
+        best = player === 'O' ? Math.max(best, v) : Math.min(best, v);
+      }
+      return best;
+    }
+    function bestMoves(b) {
+      let best = -Infinity, moves = [];
+      for (let i = 0; i < 9; i++) {
+        if (b[i]) continue;
+        b[i] = 'O'; const v = minimax(b, 'X', 1); b[i] = null;
+        if (v > best) { best = v; moves = [i]; } else if (v === best) moves.push(i);
+      }
+      return moves;
+    }
+    function findLine(b, who) {
+      for (let i = 0; i < 9; i++) {
+        if (b[i]) continue;
+        b[i] = who; const w = winner(b); b[i] = null;
+        if (w && w.p === who) return i;
+      }
+      return -1;
+    }
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    function cpuMove() {
+      const free = board.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+      const win = findLine(board, 'O'), block = findLine(board, 'X');
+      if (diff === 'hard') return pick(bestMoves(board));
+      if (diff === 'normal') {
+        if (win >= 0) return win;
+        if (block >= 0 && Math.random() < 0.9) return block;
+        return Math.random() < 0.6 ? pick(bestMoves(board)) : pick(free);
+      }
+      if (win >= 0 && Math.random() < 0.6) return win;
+      if (block >= 0 && Math.random() < 0.35) return block;
+      return pick(free);
+    }
+
+    function burst(x, y, color, k = 16) {
+      for (let i = 0; i < k; i++) {
+        const a = Math.random() * Math.PI * 2, s = G.rand(40, 190);
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: G.rand(0.3, 0.7), color });
+      }
+    }
+    const cellCenter = i => [BX + (i % 3 + 0.5) * CS, BY + ((i / 3 | 0) + 0.5) * CS];
+
+    function place(i, who) {
+      board[i] = who; marks[i] = 0.001;
+      G.sfx(who === 'X' ? 'tap' : 'move');
+      const [x, y] = cellCenter(i);
+      burst(x, y, who === 'X' ? '#ff2ed9' : '#5ce4ff', 10);
+      const w = winner(board);
+      if (w) return endRound(w);
+      turn = who === 'X' ? 'O' : 'X';
+      if (turn === 'O') { phaseT = G.rand(0.35, 0.65); status = 'CPU is thinking...'; }
+      else status = 'Your move';
+    }
+
+    function endRound(w) {
+      const m = MULT[diff];
+      phase = 'end'; phaseT = 1.5;
+      if (w.p === 'X') {
+        pw++; G.addScore(100 * m); G.sfx('score'); status = 'You win the round! +' + 100 * m;
+      } else if (w.p === 'O') {
+        cw++; G.sfx('hit'); status = 'CPU takes the round';
+      } else {
+        draws++; G.addScore(30 * m); G.sfx('pop'); status = 'Draw +' + 30 * m;
+      }
+      if (w.line) {
+        winLine = { line: w.line, p: w.p, t: 0 };
+        w.line.forEach(i => { const [x, y] = cellCenter(i); burst(x, y, w.p === 'X' ? '#ff2ed9' : '#5ce4ff', 14); });
+      }
+    }
+
+    function finishMatch() {
+      const m = MULT[diff];
+      const won = pw > cw || (diff === 'hard' && cw === 0);
+      if (won) G.addScore(200 * m);
+      const text = `You ${pw} - ${cw} CPU, ${draws} draw${draws === 1 ? '' : 's'} on ${diff.toUpperCase()}`;
+      if (won) G.over({ win: true, title: pw > cw ? 'Match won!' : 'Unbeaten!', text });
+      else G.over({ title: pw === cw ? 'Match drawn' : 'CPU wins the match', text });
+    }
+
+    function setDiff(d) {
+      if (d === diff && G.running) return;
+      diff = d; localStorage.setItem('ttt_diff', d);
+      G.sfx('tap');
+      if (G.running) { resetMatch(); G.toast(d.toUpperCase() + ': new match', 1100); }
+    }
+
+    function playerTap(i) {
+      if (!G.running || phase !== 'play' || turn !== 'X' || board[i]) return;
+      place(i, 'X');
+    }
+
+    G.pointer(canvas, {
+      down(x, y) {
+        for (let i = 0; i < 3; i++) {
+          const r = chipRect(i);
+          if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) { setDiff(DIFFS[i]); return; }
+        }
+        if (x >= BX && x < BX + BS && y >= BY && y < BY + BS) {
+          kb = false;
+          const i = Math.floor((y - BY) / CS) * 3 + Math.floor((x - BX) / CS);
+          cursor = i; playerTap(i);
+        }
+      }
+    });
+    window.addEventListener('keydown', e => {
+      if (!G.running || !board || performance.now() - startedAt < 200) return;
+      const k = e.key;
+      let c = cursor;
+      if (k === 'ArrowLeft') c = c % 3 ? c - 1 : c;
+      else if (k === 'ArrowRight') c = c % 3 < 2 ? c + 1 : c;
+      else if (k === 'ArrowUp') c = c >= 3 ? c - 3 : c;
+      else if (k === 'ArrowDown') c = c < 6 ? c + 3 : c;
+      else if (k === ' ' || k === 'Enter') { playerTap(cursor); kb = true; e.preventDefault(); return; }
+      else if (/^[1-9]$/.test(k)) { playerTap(Number(k) - 1); return; }
+      else return;
+      kb = true; cursor = c; e.preventDefault();
+    });
+
+    G.loop(dt => {
+      for (let i = 0; i < 9; i++) if (marks[i] > 0 && marks[i] < 1) marks[i] = Math.min(1, marks[i] + dt * 5);
+      if (winLine) winLine.t = Math.min(1, winLine.t + dt * 3);
+      if (phase === 'play' && turn === 'O') {
+        if ((phaseT -= dt) <= 0) place(cpuMove(), 'O');
+      } else if (phase === 'end') {
+        if ((phaseT -= dt) <= 0) {
+          if (round >= ROUNDS) finishMatch();
+          else nextRound();
+        }
+      }
+      particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.95; p.vy *= 0.95; p.life -= dt; });
+      particles = particles.filter(p => p.life > 0);
+    });
+
+    function drawX(x, y, s, k) {
+      ctx.save();
+      ctx.strokeStyle = '#ff2ed9'; ctx.lineWidth = 12; ctx.lineCap = 'round';
+      ctx.shadowBlur = 18; ctx.shadowColor = '#ff2ed9';
+      const a = Math.min(1, k * 2), b = Math.max(0, k * 2 - 1);
+      ctx.beginPath(); ctx.moveTo(x - s, y - s); ctx.lineTo(x - s + 2 * s * a, y - s + 2 * s * a); ctx.stroke();
+      if (b > 0) { ctx.beginPath(); ctx.moveTo(x + s, y - s); ctx.lineTo(x + s - 2 * s * b, y - s + 2 * s * b); ctx.stroke(); }
+      ctx.restore();
+    }
+    function drawO(x, y, s, k) {
+      ctx.save();
+      ctx.strokeStyle = '#5ce4ff'; ctx.lineWidth = 12; ctx.lineCap = 'round';
+      ctx.shadowBlur = 18; ctx.shadowColor = '#5ce4ff';
+      ctx.beginPath(); ctx.arc(x, y, s, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); ctx.stroke();
+      ctx.restore();
+    }
+
+    function draw(t) {
+      ctx.fillStyle = '#12062a'; ctx.fillRect(0, 0, W, H);
+      const bg = ctx.createRadialGradient(W / 2, BY + BS / 2, 10, W / 2, BY + BS / 2, 280);
+      bg.addColorStop(0, 'rgba(255,46,217,0.10)'); bg.addColorStop(1, 'rgba(18,6,42,0)');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+      // difficulty chips
+      DIFFS.forEach((d, i) => {
+        const r = chipRect(i), on = d === diff;
+        ctx.save();
+        ctx.fillStyle = on ? 'rgba(181,27,249,0.55)' : 'rgba(2,24,56,0.8)';
+        ctx.strokeStyle = on ? '#fb9110' : 'rgba(92,228,255,0.35)'; ctx.lineWidth = 1.5;
+        if (on) { ctx.shadowBlur = 12; ctx.shadowColor = '#ff2ed9'; }
+        ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 18); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = on ? '#eadaff' : '#a99bc0'; ctx.font = '13px ' + FONT;
+        ctx.fillText(d.toUpperCase(), r.x + r.w / 2, r.y + r.h / 2 + 1);
+      });
+
+      // scoreboard
+      const P = pw || 0, C = cw || 0;
+      ctx.font = '12px ' + FONT; ctx.fillStyle = '#a99bc0';
+      ctx.fillText('YOU (X)', 80, 82); ctx.fillText(board ? 'ROUND ' + round + '/' + ROUNDS : 'BEST OF ' + ROUNDS, 180, 82); ctx.fillText('CPU (O)', 280, 82);
+      ctx.font = '34px ' + FONT;
+      ctx.fillStyle = '#ff2ed9'; ctx.fillText(P, 80, 114);
+      ctx.fillStyle = '#eadaff'; ctx.fillText(':', 180, 112);
+      ctx.fillStyle = '#5ce4ff'; ctx.fillText(C, 280, 114);
+
+      // board
+      ctx.save();
+      ctx.fillStyle = 'rgba(32,14,50,0.7)';
+      ctx.beginPath(); ctx.roundRect(BX - 8, BY - 8, BS + 16, BS + 16, 20); ctx.fill();
+      ctx.strokeStyle = '#b51bf9'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.shadowBlur = 14; ctx.shadowColor = '#b51bf9';
+      for (let i = 1; i < 3; i++) {
+        ctx.beginPath(); ctx.moveTo(BX + i * CS, BY + 10); ctx.lineTo(BX + i * CS, BY + BS - 10); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(BX + 10, BY + i * CS); ctx.lineTo(BX + BS - 10, BY + i * CS); ctx.stroke();
+      }
+      ctx.restore();
+
+      if (!board) {
+        drawX(BX + CS * 0.5, BY + CS * 0.5, 26, 1); drawO(BX + CS * 1.5, BY + CS * 1.5, 28, (t / 1200) % 1);
+        drawX(BX + CS * 2.5, BY + CS * 2.5, 26, 1); drawO(BX + CS * 2.5, BY + CS * 0.5, 28, 1);
+        ctx.fillStyle = '#eadaff'; ctx.font = '15px ' + FONT; ctx.fillText('Pick a level, then PLAY', W / 2, 500);
+        requestAnimationFrame(draw); return;
+      }
+
+      if (kb && phase === 'play' && turn === 'X') {
+        ctx.strokeStyle = 'rgba(251,145,16,0.8)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(BX + (cursor % 3) * CS + 8, BY + (cursor / 3 | 0) * CS + 8, CS - 16, CS - 16, 12); ctx.stroke();
+      }
+      for (let i = 0; i < 9; i++) {
+        if (!board[i]) continue;
+        const [x, y] = cellCenter(i);
+        const fade = winLine && !winLine.line.includes(i) ? 0.35 : 1;
+        ctx.globalAlpha = fade;
+        if (board[i] === 'X') drawX(x, y, 28, marks[i]); else drawO(x, y, 30, marks[i]);
+        ctx.globalAlpha = 1;
+      }
+      if (winLine) {
+        const [a, b] = [cellCenter(winLine.line[0]), cellCenter(winLine.line[2])];
+        const k = winLine.t, c = winLine.p === 'X' ? '#ff2ed9' : '#5ce4ff';
+        ctx.save(); ctx.strokeStyle = '#eadaff'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        ctx.shadowBlur = 24; ctx.shadowColor = c;
+        const ex = a[0] + (b[0] - a[0]) * 1.2 * k - (b[0] - a[0]) * 0.1, ey = a[1] + (b[1] - a[1]) * 1.2 * k - (b[1] - a[1]) * 0.1;
+        ctx.beginPath(); ctx.moveTo(a[0] - (b[0] - a[0]) * 0.1, a[1] - (b[1] - a[1]) * 0.1); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.restore();
+      }
+
+      // status + round pips
+      ctx.font = '16px ' + FONT;
+      ctx.fillStyle = turn === 'O' && phase === 'play' ? '#5ce4ff' : '#eadaff';
+      ctx.fillText(status, W / 2, 492);
+      for (let i = 0; i < ROUNDS; i++) {
+        const x = W / 2 + (i - (ROUNDS - 1) / 2) * 26;
+        ctx.fillStyle = i < round - (phase === 'end' ? 0 : 1) ? '#fb9110' : i === round - 1 ? 'rgba(251,145,16,0.5)' : 'rgba(234,218,255,0.18)';
+        ctx.beginPath(); ctx.arc(x, 530, 7, 0, 7); ctx.fill();
+      }
+      ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = 'rgba(234,218,255,0.55)';
+      ctx.fillText('Win 100 · draw 30 · match win 200  (x' + MULT[diff] + ' on ' + diff + ')', W / 2, 566);
+
+      particles.forEach(p => { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.color; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); });
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

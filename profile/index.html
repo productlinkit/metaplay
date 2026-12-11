@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | Metaplay</title>
+    <meta name="description" content="Your MetaPlay profile, subscription, tickets and recently played games.">
+    <link rel="icon" type="image/png" sizes="32x32" href="/metaplay/img/favicon-package/favicon-32x32.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0b0015">
+    <link rel="stylesheet" href="/metaplay/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/metaplay/uicons/css/uicons-regular-rounded.min.css">
+    <link rel="stylesheet" href="/metaplay/css/swiper-bundle.min.css">
+    <link rel="stylesheet" href="/metaplay/css/style.min.css">
+    <link rel="stylesheet" href="/metaplay/icons/css/fontello.css">
+    <link rel="stylesheet" href="/metaplay/h5/h5.css">
+    <link rel="stylesheet" href="/metaplay/h5/theme.css">
+    <link rel="stylesheet" href="/metaplay/h5/account.css">
+    <style>.loader { display: flex; align-items: center; justify-content: center; height: 100vh; }</style>
+</head>
+
+<body class="theme-v2">
+    <div class="loader"><img src="/metaplay/img/logo-2.webp" alt="Loader"></div>
+
+    <div class="container-fluid box-wrapper bg-mobile acc-page">
+        <div class="content">
+            <div class="header-logo"><img src="/metaplay/img/logo-2.webp" class="logo" alt="Metaplay"></div>
+        </div>
+
+        <div class="content">
+            <h1 class="acc-title"><img src="/metaplay/h5/ill/nav-profile.svg" alt="">Profile</h1>
+
+            <div class="panel pf-card" id="pfCard"></div>
+            <div id="subSec"></div>
+
+            <div class="acc-sec">
+                <div class="section-head">
+                    <div class="title-section"><img class="sec-ill" src="/metaplay/h5/ill/cat-arcade.svg" alt=""><span class="fs-16">Recently played</span></div>
+                    <a href="/games" class="see-all">All games <i class="fi fi-rr-angle-small-right"></i></a>
+                </div>
+                <div id="recent"></div>
+            </div>
+
+            <div id="accountSec"></div>
+
+            <div class="acc-sec">
+                <div class="section-head">
+                    <div class="title-section"><img class="sec-ill" src="/metaplay/h5/ill/cat-puzzle.svg" alt=""><span class="fs-16">Help &amp; FAQ</span></div>
+                </div>
+                <div class="panel plain faq">
+                    <details>
+                        <summary>What do I get with a subscription?</summary>
+                        <div class="a">All HTML5 games unlocked, daily check-ins and missions to collect tickets, and prizes you can redeem with those tickets. The free games on the home page stay free for everyone.</div>
+                    </details>
+                    <details>
+                        <summary>Why is a game locked?</summary>
+                        <div class="a">Games with a lock badge are for subscribers. Subscribe or log in with your registered number to play them.</div>
+                    </details>
+                    <details>
+                        <summary>How do I change or stop my package?</summary>
+                        <div class="a">Open <b>My subscription</b> on this page. Use <b>Change package</b> to switch between Daily and Weekly, or <b>Unsubscribe</b> to stop it. Unsubscribing locks subscriber games again; your tickets stay saved for the same number.</div>
+                    </details>
+                    <details>
+                        <summary>What's the difference between coins and tickets?</summary>
+                        <div class="a"><b>Coins</b> come with your package and are used to play games. <b>Tickets</b> are collected from check-ins and missions and are exchanged for prizes on the Reward page.</div>
+                    </details>
+                    <details>
+                        <summary>Terms of use</summary>
+                        <div class="a"><ul>
+                            <li>One account per phone number. Keep your number active to keep your account.</li>
+                            <li>Packages renew automatically until you unsubscribe.</li>
+                            <li>Coins and tickets have no cash value and can't be transferred.</li>
+                            <li>Prize redemptions are final once confirmed.</li>
+                        </ul></div>
+                    </details>
+                </div>
+            </div>
+
+            <div id="logoutSec"></div>
+            <p class="demo-foot">MetaPlay demo · Account data is saved in this browser only.</p>
+        </div>
+    </div>
+
+    <div class="bottom-nav menu-nav">
+        <div class="row gx-0 box-wrapper mx-auto container-fluid">
+            <div class="col"><a href="/home" class="nav-box"><div class="nav-box-ico"><span class="icon-icon-home"></span></div><p class="nav-box-title m-0">Home</p></a></div>
+            <div class="col"><a href="/games" class="nav-box"><div class="nav-box-ico"><span class="icon-icon-game"></span></div><p class="nav-box-title m-0">Games</p></a></div>
+            <div class="col"><a href="/reward?show=reward" class="nav-box"><div class="nav-box-ico"><span class="icon-icon-reward"></span></div><p class="nav-box-title m-0">Reward</p></a></div>
+            <div class="col active"><a href="/profile" class="nav-box"><div class="nav-box-ico"><span class="icon-icon-profile"></span></div><p class="nav-box-title m-0">Profile</p></a></div>
+        </div>
+    </div>
+
+    <script src="/vendor/jquery-3.7.0.min.js"></script>
+    <script src="/metaplay/js/swiper-bundle.min.js"></script>
+    <script src="/metaplay/js/main.js"></script>
+    <script src="/metaplay/h5/catalog.js"></script>
+    <script src="/metaplay/h5/portal.js"></script>
+    <script src="/metaplay/h5/account.js"></script>
+    <script>
+    (function () {
+        const A = MP_ACC, U = MP_UI, H5 = MP_H5, P = MP_PORTAL, esc = U.esc, fmt = A.fmt;
+        const AVATARS = ['cat-arcade', 'cat-action', 'cat-sports', 'cat-racing', 'cat-strategy', 'cat-casual', 'cat-pvp', 'cat-puzzle'];
+        const ill = n => `/metaplay/h5/ill/${n}.svg`;
+        const chev = '<i class="fi fi-rr-angle-small-right chev"></i>';
+        const row = (href, icon, title, sub, extra = '') => `<a class="list-row" href="${href}" ${extra}><span class="mi-ico"><i class="fi fi-rr-${icon}"></i></span>
+            <span class="l-body"><p class="l-t">${title}</p>${sub ? `<p class="l-s">${sub}</p>` : ''}</span>${chev}</a>`;
+
+        function card() {
+            const el = document.getElementById('pfCard');
+            if (!A.loggedIn()) {
+                el.innerHTML = `
+                    <div class="avatar"><div class="in"><img class="photo" src="/metaplay/img/ava-placeholder.webp" alt=""></div></div>
+                    <p class="pf-name">Guest player</p>
+                    <p class="pf-phone">Not logged in</p>
+                    <ul class="benefits">
+                        <li><img src="${ill('cat-all')}" alt="">Unlock all ${H5.games.length} HTML5 games</li>
+                        <li><img src="${ill('cat-free')}" alt="">15,000 ticket welcome bonus</li>
+                        <li><img src="${ill('nav-reward')}" alt="">Daily check-ins, missions and prizes</li>
+                    </ul>
+                    <a class="btn-mp block" href="/register?next=/profile">Subscribe now</a>
+                    <a class="btn-link" href="/login?next=/profile">I already have an account</a>`;
+                return;
+            }
+            const a = A.account() || {}, pk = A.pack();
+            el.innerHTML = `
+                <div class="avatar"><div class="in"><img src="${ill(a.avatar || 'cat-arcade')}" alt=""></div>
+                    <button class="edit" id="editBtn" aria-label="Edit profile"><i class="fi fi-rr-pencil"></i></button></div>
+                <p class="pf-name">${esc(a.name || 'Player')}</p>
+                <p class="pf-phone">${esc(A.maskPhone(A.phone()))}</p>
+                <span class="badge-sub"><i class="fi fi-rr-badge-check"></i>${esc(pk.name)} · Active</span>
+                <div class="stats">
+                    <div class="stat"><div class="v"><img class="coin-ico" src="/metaplay/img/icon-coin.svg" alt=""> ${fmt(a.coins)}</div><div class="k">Coins</div></div>
+                    <a class="stat text-decoration-none" href="/reward?show=reward"><div class="v">${fmt(A.tickets())}</div><div class="k">Tickets</div></a>
+                    <div class="stat"><div class="v">${fmt(A.history().length)}</div><div class="k">Games played</div></div>
+                    <div class="stat"><div class="v">${A.playStreak()}</div><div class="k">Day streak</div></div>
+                </div>`;
+        }
+
+        function subscription() {
+            const el = document.getElementById('subSec');
+            if (!A.loggedIn()) { el.innerHTML = ''; return; }
+            const a = A.account() || {}, pk = A.pack();
+            el.innerHTML = `<div class="acc-sec">
+                <div class="section-head"><div class="title-section"><img class="sec-ill" src="${ill('cat-strategy')}" alt=""><span class="fs-16">My subscription</span></div></div>
+                <div class="panel plain">
+                    <div class="sub-grid">
+                        <div><div class="k">Package</div><div class="v">${esc(pk.name)}</div></div>
+                        <div><div class="k">Price</div><div class="v">${esc(pk.price)}</div></div>
+                        <div><div class="k">Status</div><div class="v ok">Active</div></div>
+                        <div><div class="k">Next renewal</div><div class="v">${A.fmtDate(A.nextRenewal())}</div></div>
+                        <div><div class="k">Member since</div><div class="v">${A.fmtDate(a.joined || A.day())}</div></div>
+                        <div><div class="k">Coins per renewal</div><div class="v">${fmt(pk.coins)}</div></div>
+                    </div>
+                    <a class="btn-mp ghost block" href="/register?next=/profile">Change package</a>
+                    <button class="btn-link" id="unsubBtn">Unsubscribe</button>
+                </div></div>`;
+        }
+
+        function recent() {
+            const games = A.recentSlugs(10).map(s => H5.bySlug[s]).filter(Boolean);
+            const el = document.getElementById('recent');
+            el.innerHTML = games.length
+                ? `<div class="swiper swiper-h5"><div class="swiper-wrapper">${games.map(g => `<div class="swiper-slide">${P.card(g)}</div>`).join('')}</div></div>`
+                : `<div class="panel plain empty-box"><img src="/metaplay/img/empty/empty-game.svg" alt=""><p>Games you play will show up here.</p><a class="btn-mp sm" href="/games">Find a game</a></div>`;
+            if (games.length) P.initSwipers();
+        }
+
+        function accountMenu() {
+            const el = document.getElementById('accountSec');
+            if (!A.loggedIn()) { el.innerHTML = ''; return; }
+            const n = A.redeemed().length, ci = A.checkinState();
+            el.innerHTML = `<div class="acc-sec">
+                <div class="section-head"><div class="title-section"><img class="sec-ill" src="${ill('nav-reward')}" alt=""><span class="fs-16">Account</span></div></div>
+                <div class="panel plain">
+                    ${row('#', 'user-pen', 'Edit profile', 'Name and avatar', 'id="editRow"')}
+                    ${row('/reward?show=reward', 'calendar-check', 'Daily check-in', ci.claimedToday ? 'Done for today' : 'Ready to claim today')}
+                    ${row('/reward?show=reward#my', 'gift', 'My rewards', n ? `${n} prize${n > 1 ? 's' : ''} redeemed` : 'No prizes yet')}
+                    ${row('/reward?show=reward#history', 'time-past', 'Ticket history', 'Every ticket you earned or spent')}
+                </div></div>`;
+        }
+
+        function logoutSec() {
+            document.getElementById('logoutSec').innerHTML = A.loggedIn()
+                ? `<div class="acc-sec"><button class="btn-mp ghost block" id="logoutBtn"><i class="fi fi-rr-sign-out-alt"></i> Log out</button></div>` : '';
+        }
+
+        function editSheet() {
+            const a = A.account() || {};
+            let pick = a.avatar || 'cat-arcade';
+            const el = U.open(`
+                <h3>Edit profile</h3>
+                <label class="lbl" for="nm">Display name</label>
+                <input class="inp" id="nm" maxlength="20" value="${esc(a.name || '')}" autocomplete="nickname">
+                <div class="err" id="nmErr"></div>
+                <label class="lbl">Avatar</label>
+                <div class="av-grid">${AVATARS.map(v => `<button class="av-opt${v === pick ? ' on' : ''}" data-av="${v}" aria-label="${v.replace('cat-', '')}"><img src="${ill(v)}" alt=""></button>`).join('')}</div>
+                <button class="btn-mp block mt-4" id="saveBtn">Save</button>
+                <button class="btn-link" data-close>Cancel</button>`);
+            el.querySelectorAll('[data-av]').forEach(b => b.onclick = () => {
+                pick = b.dataset.av; el.querySelectorAll('[data-av]').forEach(x => x.classList.toggle('on', x === b));
+            });
+            el.querySelector('#saveBtn').onclick = () => {
+                const name = el.querySelector('#nm').value.trim().replace(/\s+/g, ' ');
+                const err = el.querySelector('#nmErr');
+                if (name.length < 3) { err.textContent = 'Use at least 3 characters.'; return; }
+                if (!/^[\p{L}\p{N} ._-]+$/u.test(name)) { err.textContent = 'Use letters, numbers, spaces, dots, dashes or underscores only.'; return; }
+                A.saveAccount({ ...A.account(), name, avatar: pick });
+                U.close(); render(); U.toast('Profile saved');
+            };
+        }
+
+        function render() { card(); subscription(); recent(); accountMenu(); logoutSec(); }
+
+        document.addEventListener('click', async e => {
+            const t = e.target.closest('#editBtn,#editRow,#unsubBtn,#logoutBtn');
+            if (!t) return;
+            e.preventDefault();
+            if (t.id === 'editBtn' || t.id === 'editRow') return editSheet();
+            if (t.id === 'logoutBtn') {
+                if (await U.confirm({ icon: ill('nav-profile'), title: 'Log out?', text: 'Your subscription stays active. Log in again with the same number to continue.', ok: 'Log out' })) {
+                    A.logout(); render(); U.toast('You are logged out');
+                }
+            }
+            if (t.id === 'unsubBtn') {
+                if (await U.confirm({ title: 'Unsubscribe?', text: `Your <b>${esc(A.pack().name)}</b> package stops and subscriber games lock again. You can't collect or redeem tickets until you subscribe again. Your tickets stay saved for this number.`, ok: 'Yes, unsubscribe', danger: true })) {
+                    A.unsubscribe(); render(); U.toast('Subscription stopped');
+                }
+            }
+        });
+
+        render();
+    })();
+    </script>
+</body>
+
+</html>

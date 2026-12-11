@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#05020f"/>
+      <stop offset="1" stop-color="#2e0b58"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <g stroke="#b51bf9" stroke-opacity="0.15" stroke-width="2">
+    <path d="M0 120H600M0 200H600M0 280H600M0 360H600M0 440H600M0 520H600"/>
+  </g>
+  <g fill="#eadaff" opacity="0.5"><circle cx="70" cy="90" r="2"/><circle cx="520" cy="60" r="2"/><circle cx="480" cy="300" r="1.5"/><circle cx="110" cy="330" r="1.5"/></g>
+  <rect x="0" y="590" width="600" height="210" fill="#12062a"/>
+  <rect x="0" y="588" width="600" height="4" fill="#b51bf9" filter="url(#glow)"/>
+  <g filter="url(#glow)">
+    <rect x="160" y="540" width="280" height="44" rx="9" fill="#b51bf9"/>
+    <rect x="172" y="492" width="268" height="44" rx="9" fill="#c823ec"/>
+    <rect x="172" y="444" width="250" height="44" rx="9" fill="#df29e3"/>
+    <rect x="190" y="396" width="232" height="44" rx="9" fill="#ff2ed9"/>
+    <rect x="190" y="348" width="214" height="44" rx="9" fill="#fd4fa8"/>
+    <rect x="204" y="300" width="200" height="44" rx="9" fill="#fc7060"/>
+    <rect x="204" y="252" width="184" height="44" rx="9" fill="#fb9110"/>
+    <!-- sliding block -->
+    <rect x="250" y="150" width="184" height="44" rx="9" fill="#5ce4ff"/>
+    <!-- falling chip -->
+    <rect x="452" y="300" width="40" height="44" rx="9" fill="#fd4fa8" transform="rotate(28 472 322)"/>
+  </g>
+  <g fill="#eadaff" opacity="0.35"><rect x="176" y="546" width="240" height="6" rx="3"/><rect x="214" y="258" width="160" height="6" rx="3"/><rect x="266" y="156" width="150" height="6" rx="3"/></g>
+  <path d="M196 172 h-30 M196 160 h-18 M196 184 h-18" stroke="#5ce4ff" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+  <path d="M250 214 V244 M434 214 V244" stroke="#eadaff" stroke-width="3" stroke-dasharray="4 6" opacity="0.6"/>
+  <text x="300" y="696" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="78" font-weight="700" fill="#eadaff" letter-spacing="5">STACK</text>
+  <text x="300" y="758" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="52" font-weight="700" fill="#c45bff" letter-spacing="10">TOWER</text>
+</svg>

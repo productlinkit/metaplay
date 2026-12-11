@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metaplay</title>
+    <meta name="description" content="Metaplay is a platform for seamless gaming experiences.">
+    <meta name="keywords" content="Metaplay, gaming, PWA, seamless gaming">
+    <meta name="author" content="Metaplay Team">
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32"
+        href="/metaplay/img/favicon-package/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16"
+        href="/metaplay/img/favicon-package/favicon-16x16.png">
+
+    <!-- PWA Metadata -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Metaplay">
+    <link rel="apple-touch-icon" sizes="180x180"
+        href="/metaplay/img/favicon-package/apple-touch-icon.png">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:title" content="Metaplay">
+    <meta property="og:description" content="Metaplay is a platform for seamless gaming experiences.">
+    <meta property="og:image" content="/metaplay/img/og-image.png">
+    <meta property="og:url" content="/register">
+    <meta property="og:type" content="website">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Metaplay">
+    <meta name="twitter:description" content="Metaplay is a platform for seamless gaming experiences.">
+    <meta name="twitter:image" content="/metaplay/img/og-image.png">
+
+    <!-- Stylesheets -->
+    <link rel="preload" href="/metaplay/css/bootstrap.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="/metaplay/uicons/css/uicons-regular-rounded.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="/metaplay/css/swiper-bundle.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="stylesheet" href="/metaplay/css/style.min.css">
+    <link rel="stylesheet" href="/metaplay/icons/css/fontello.css">
+    <link rel="stylesheet" href="/metaplay/h5/h5.css">
+
+    
+
+    
+
+    <!-- Critical CSS -->
+    <style>
+        /* Inline critical CSS to reduce render-blocking */
+        .loader {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+    </style>
+
+    </head>
+
+<body>
+    <div class="loader">
+        <img src="/metaplay/img/logo-2.webp" alt="Loader" loading="lazy">
+    </div>
+
+    <!-- Content -->
+        <div class="container-fluid box-wrapper bg-mobile">
+        <div class="login-form">
+            <div class="container">
+                <div class="title-login">
+                    <h4>Register for new account</h4>
+                    <p>Please input your detail profile</p>
+                </div>
+            </div>
+
+            <div class="container">
+
+                
+                <form action="/register" class="form" method="post">
+                    <input type="hidden" name="_method" value="post">                                        
+                    <div class="form__field form__field--with-icon">
+                        <div class="field-icon">
+                            <span class="fi fi-rr-phone-call"></span>
+                        </div>
+                        <input class="form-control form-control-lg "
+                            type="number" value="" name="phone_no" placeholder="Phone Number">
+                    </div>
+                                        
+                    <hr>
+                    <h5 class="title-package">Select Package</h5>
+                    <div class="select-custom quiz mt-2">
+                        <div class="select">
+                            <input type="radio" class="btn-check" id="option1" name="package" value="10"
+                                autocomplete="off" >
+                            <label class="btn btn-primary" for="option1">
+                                <p class="text-white">Trial</p>
+                                <h4>Free Trial</h4>
+                                <p>Free trial for
+                                    <img src="/metaplay/img/icon-coin.svg" alt=""
+                                        style="width: 14px; margin-top: -4px;"> 10 Coins
+                                </p>
+                            </label>
+                        </div>
+                        <div class="select">
+                            <input type="radio" class="btn-check" id="option2" name="package" value="50"
+                                autocomplete="off" >
+                            <label class="btn btn-primary" for="option2">
+                                <p class="text-white">Daily Subscribe</p>
+                                <h4>IDR 1,000 / 50 Coins</h4>
+                                <p>On time purchase 1000/ <img src="/metaplay/img/icon-coin.svg"
+                                        alt="" style="width: 14px; margin-top: -4px;"> 50 Coins</p>
+                            </label>
+                        </div>
+                        <div class="select">
+                            <input type="radio" class="btn-check" id="option3" name="package" value="500"
+                                autocomplete="off" >
+                            <label class="btn btn-primary" for="option3">
+                                <p class="text-white">Weekly Subscribe</p>
+                                <h4>IDR 7,000 / 500 Coins</h4>
+                                <p>On time purchase 7000/ <img src="/metaplay/img/icon-coin.svg"
+                                        alt="" style="width: 14px; margin-top: -4px;"> 500 Coins</p>
+                            </label>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="form-check form-check-inline mb-3 text-white">
+                        <input class="form-check-input" name="agree" value="agree" type="checkbox" id="checkbox"
+                            >
+                        <label class="form-check-label" for="checkbox">I agree to <a href="#"
+                                class="text-primary" data-bs-toggle="modal" data-bs-target="#termConditionModal">terms and condition</a></label>
+                                            </div>
+
+                    <button id="registerBtn" type="submit" class="btn btn-lg button-primary w-100 radius-100">Register</button>
+                </form>
+                <p class="text-white text-center mt-4">Do you have an account? <a href="/login"
+                        class="text-primary">Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- popup topup modal -->
+    <div class="modal fade coin" id="termConditionModal" tabindex="-1" aria-labelledby="termConditionModalLabel" aria-hidden="true"
+        data-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="termConditionModalLabel">Terms and Conditions</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <p>Last updated: September 2024</p>
+                    <p>Please read these Terms and Conditions carefully ("Terms", "Terms and Conditions"). carefully before using the www.metaplay.id website application (the "Service") operated by LinkIT.</p>
+
+                    <h5>Access and Use</h5>
+                    <p>Your access to and use of the Service is conditioned on your acceptance of and compliance with these Terms. These Terms apply to all visitors, users and others who access or use the Service.</p>
+                    <p>By accessing or using the Service you agree to be bound by these Terms. If you disagree with any part of the terms, then you may not access the Service.</p>
+
+                    <h5>Purchases</h5>
+                    <p>If you wish to purchase any product or service available through the Service (“Purchase”), you may be required to provide certain information relevant to your Purchase including, but not limited to, a purchase request but also possibly an off-request purchase request arising out of and in your custody.</p>
+
+                    <h5>Subscriptions</h5>
+                    <p>Some parts of the Service are billed on a subscription basis (“Subscription”). You will be billed in advance on a recurring basis and possibly more than once, and you will be required to pay a fee for purchases you make.</p>
+
+                    <h5>Content</h5>
+                    <p>Our services allow you to send data, link, store, share, and make available certain information, text, graphics, video, or other materials (“digital games”). You are responsible for your actions or behavior on our Services.</p>
+
+                    <h5>Links To Other Websites</h5>
+                    <p>Our Service may contain links to third-party web sites or services that are not owned or controlled by LinkIT. LinkIT has no control over, and assumes no responsibility for, the content, privacy policies, or practices of any third-party websites or services. You further acknowledge and agree that LinkIT shall not be responsible or liable, directly or indirectly, for any damage or loss caused or alleged to be caused by or in connection with use of or reliance on any such content, goods, or services available on or through any such websites or services.</p>
+
+                    <h5>Changes</h5>
+                    <p>We reserve the right, at our sole discretion, to modify or replace these Terms at any time. If a revision is material, we will try to provide at least 1 month's notice prior to any new terms taking effect. What constitutes a material change will be determined at our sole discretion.</p>
+
+                    <h5>Liability</h5>
+                    <p>All actions that you do, whether they arise directly or not, causing losses due to your negligence or not, causing problems in the form of network or other governance, are not our responsibility as a service provider. Therefore, you release us as a service provider from all forms of lawsuits of any kind that may arise in your area.</p>
+
+                    <h5>Contact Us</h5>
+                    <p>If you have any questions about these Terms, please contact us.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <!-- Scripts -->
+    <script src="/vendor/jquery-3.7.0.min.js" defer></script>
+    <script src="/metaplay/js/swiper-bundle.min.js?v=1796951922" defer></script>
+    <script src="/metaplay/js/bootstrap.min.js?v=1796951922" defer></script>
+    <script src="/metaplay/js/main.js?v=1796951922" defer></script>
+    <script src="/vendor/lottie.min.js" defer></script>
+
+    
+
+    <script>
+    // Get the checkbox and the register button
+    const checkbox = document.getElementById('checkbox');
+    const registerBtn = document.getElementById('registerBtn');
+
+    // Function to enable/disable the button
+    function toggleRegisterButton() {
+        registerBtn.disabled = !checkbox.checked;
+    }
+
+    // Add event listener to the checkbox to listen for changes
+    checkbox.addEventListener('change', toggleRegisterButton);
+
+    // Call the function on page load in case the checkbox is pre-checked
+    toggleRegisterButton();
+</script>
+    <script src="/metaplay/h5/account.js"></script>
+    <script src="/metaplay/h5/demo-auth.js"></script>
+</body>
+
+</html>

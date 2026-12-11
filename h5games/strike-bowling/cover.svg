@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#2a0b4a"/>
+      <stop offset="0.6" stop-color="#160634"/>
+      <stop offset="1" stop-color="#0b0015"/>
+    </linearGradient>
+    <radialGradient id="ball" cx="0.35" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#ec9bff"/>
+      <stop offset="0.55" stop-color="#b51bf9"/>
+      <stop offset="1" stop-color="#3e0763"/>
+    </radialGradient>
+    <linearGradient id="lane" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a1050" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#2a1050"/>
+    </linearGradient>
+    <g id="pin">
+      <path d="M-14 0 Q-30 -34 -11 -58 Q-20 -84 0 -94 Q20 -84 11 -58 Q30 -34 14 0Z" fill="#f6efff"/>
+      <rect x="-12" y="-66" width="24" height="5" fill="#ff2ed9"/>
+      <rect x="-11" y="-58" width="22" height="4" fill="#ff2ed9"/>
+    </g>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <!-- lane -->
+  <path d="M230 120 H370 L560 640 H40Z" fill="url(#lane)"/>
+  <path d="M230 120 L40 640 M370 120 L560 640" stroke="#5ce4ff" stroke-width="5" opacity="0.7"/>
+  <!-- flying pins -->
+  <g filter="url(#glow)">
+    <use href="#pin" transform="translate(300 250) rotate(-8)"/>
+    <use href="#pin" transform="translate(200 230) rotate(-48)"/>
+    <use href="#pin" transform="translate(405 225) rotate(42)"/>
+    <use href="#pin" transform="translate(130 330) rotate(-80) scale(0.9)"/>
+    <use href="#pin" transform="translate(480 320) rotate(76) scale(0.9)"/>
+    <use href="#pin" transform="translate(255 150) rotate(-25) scale(0.75)"/>
+    <use href="#pin" transform="translate(352 140) rotate(22) scale(0.75)"/>
+  </g>
+  <!-- impact sparks -->
+  <g stroke="#fb9110" stroke-width="6" stroke-linecap="round" filter="url(#glow)">
+    <path d="M300 330 L300 300 M250 345 L225 325 M350 345 L375 325 M220 380 L190 378 M380 380 L410 378"/>
+  </g>
+  <!-- ball -->
+  <g filter="url(#glow)">
+    <circle cx="300" cy="470" r="112" fill="url(#ball)"/>
+  </g>
+  <circle cx="300" cy="418" r="13" fill="#12062a"/>
+  <circle cx="272" cy="450" r="12" fill="#12062a"/>
+  <circle cx="328" cy="450" r="12" fill="#12062a"/>
+  <circle cx="258" cy="420" r="18" fill="#fff" opacity="0.18"/>
+  <circle cx="90" cy="160" r="6" fill="#5ce4ff"/>
+  <circle cx="520" cy="120" r="5" fill="#fb9110"/>
+  <text x="300" y="712" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="80" font-weight="700" fill="#eadaff" letter-spacing="4">STRIKE</text>
+  <text x="300" y="766" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="44" font-weight="700" fill="#b51bf9" letter-spacing="10">BOWLING</text>
+</svg>

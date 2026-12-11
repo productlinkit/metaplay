@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reward | Metaplay</title>
+    <meta name="description" content="Collect tickets from daily check-ins and missions, then redeem them for prizes.">
+    <link rel="icon" type="image/png" sizes="32x32" href="/metaplay/img/favicon-package/favicon-32x32.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0b0015">
+    <link rel="stylesheet" href="/metaplay/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/metaplay/uicons/css/uicons-regular-rounded.min.css">
+    <link rel="stylesheet" href="/metaplay/css/swiper-bundle.min.css">
+    <link rel="stylesheet" href="/metaplay/css/style.min.css">
+    <link rel="stylesheet" href="/metaplay/icons/css/fontello.css">
+    <link rel="stylesheet" href="/metaplay/h5/h5.css">
+    <link rel="stylesheet" href="/metaplay/h5/theme.css">
+    <link rel="stylesheet" href="/metaplay/h5/account.css">
+    <style>.loader { display: flex; align-items: center; justify-content: center; height: 100vh; }</style>
+</head>
+
+<body class="theme-v2">
+    <div class="loader"><img src="/metaplay/img/logo-2.webp" alt="Loader"></div>
+
+    <div class="container-fluid box-wrapper bg-mobile acc-page">
+        <div class="content">
+            <div class="header-logo"><img src="/metaplay/img/logo-2.webp" class="logo" alt="Metaplay"></div>
+        </div>
+
+        <div class="content">
+            <h1 class="acc-title"><img src="/metaplay/h5/ill/cat-free.svg" alt="">Reward</h1>
+
+            <!-- Ticket wallet -->
+            <div class="panel wallet" id="wallet"></div>
+
+            <!-- Daily check-in -->
+            <div class="acc-sec">
+                <div class="section-head">
+                    <div class="title-section"><img class="sec-ill" src="/metaplay/h5/ill/nav-reward.svg" alt=""><span class="fs-16">Daily check-in
+                        <span class="sub">Check in every day. Day 7 pays the most.</span></span></div>
+                </div>
+                <div class="panel plain" id="checkin"></div>
+            </div>
+
+            <!-- Missions -->
+            <div class="acc-sec" id="earn">
+                <div class="section-head">
+                    <div class="title-section"><img class="sec-ill" src="/metaplay/h5/ill/cat-action.svg" alt=""><span class="fs-16">Daily missions
+                        <span class="sub">Missions reset at midnight.</span></span></div>
+                </div>
+                <div class="panel plain" id="missions"></div>
+            </div>
+
+            <!-- Prizes / My rewards / History -->
+            <div class="acc-sec" id="prizesSec">
+                <div class="section-head">
+                    <div class="title-section"><img class="sec-ill" src="/metaplay/h5/ill/cat-strategy.svg" alt=""><span class="fs-16">Prizes
+                        <span class="sub">Exchange your tickets for real prizes.</span></span></div>
+                </div>
+                <div class="seg" role="tablist" id="seg">
+                    <button role="tab" data-tab="prizes" class="on">Prizes</button>
+                    <button role="tab" data-tab="my">My rewards<span class="n" id="myCount">0</span></button>
+                    <button role="tab" data-tab="history">History</button>
+                </div>
+                <div id="tabBody"></div>
+            </div>
+
+            <!-- Rules -->
+            <div class="acc-sec">
+                <div class="section-head">
+                    <div class="title-section"><img class="sec-ill" src="/metaplay/h5/ill/cat-puzzle.svg" alt=""><span class="fs-16">How tickets work</span></div>
+                </div>
+                <div class="panel plain faq">
+                    <details open>
+                        <summary>How do I get tickets?</summary>
+                        <div class="a"><ul>
+                            <li>New subscribers get a <b>welcome bonus</b> of 15,000 tickets.</li>
+                            <li><b>Daily check-in</b>: 100 to 1,000 tickets a day. Missing a day restarts the cycle from day 1.</li>
+                            <li><b>Daily missions</b>: play games to finish them, then tap Claim.</li>
+                        </ul></div>
+                    </details>
+                    <details>
+                        <summary>How do I redeem a prize?</summary>
+                        <div class="a">Pick a prize, check the ticket price and tap Redeem. After you confirm, the tickets are taken from your balance and the prize shows in My rewards with status Processing. Our customer service contacts your registered number within 1x24 hours to arrange delivery.</div>
+                    </details>
+                    <details>
+                        <summary>Rules</summary>
+                        <div class="a"><ul>
+                            <li>Only active subscribers can collect and redeem tickets.</li>
+                            <li>Tickets have no cash value and can't be transferred to another number.</li>
+                            <li>A redemption is final once confirmed.</li>
+                            <li>Prize stock is limited. Images are for illustration.</li>
+                            <li>One account per phone number.</li>
+                        </ul></div>
+                    </details>
+                </div>
+            </div>
+
+            <p class="demo-foot">Demo clone: tickets and redemptions are saved in this browser only.</p>
+        </div>
+    </div>
+
+    <div class="bottom-nav menu-nav">
+        <div class="row gx-0 box-wrapper mx-auto container-fluid">
+            <div class="col"><a href="/home" class="nav-box"><div class="nav-box-ico"><span class="icon-icon-home"></span></div><p class="nav-box-title m-0">Home</p></a></div>
+            <div class="col"><a href="/games" class="nav-box"><div class="nav-box-ico"><span class="icon-icon-game"></span></div><p class="nav-box-title m-0">Games</p></a></div>
+            <div class="col active"><a href="/reward?show=reward" class="nav-box"><div class="nav-box-ico"><span class="icon-icon-reward"></span></div><p class="nav-box-title m-0">Reward</p></a></div>
+            <div class="col"><a href="/profile" class="nav-box"><div class="nav-box-ico"><span class="icon-icon-profile"></span></div><p class="nav-box-title m-0">Profile</p></a></div>
+        </div>
+    </div>
+
+    <script src="/vendor/jquery-3.7.0.min.js"></script>
+    <script src="/metaplay/js/swiper-bundle.min.js"></script>
+    <script src="/metaplay/js/main.js"></script>
+    <script src="/metaplay/h5/account.js"></script>
+    <script>
+    (function () {
+        const A = MP_ACC, U = MP_UI, esc = U.esc, fmt = A.fmt;
+        const CMS = 'https://demo-cms.metaplay.id';
+        const TICKET = '/metaplay/h5/ill/cat-free.svg';
+        const BANNERS = [67, 68, 69, 70, 75, 76, 77, 78, 79, 80]; // prize ids with a banner in /metaplay/h5/rewards/
+        const tk = n => `<span class="tk"><img src="${TICKET}" alt="">${fmt(n)}</span>`;
+        let prizes = null, tab = 'prizes';
+
+        const guestSheet = () => U.open(`
+            <img class="big-ico" src="${TICKET}" alt="">
+            <h3 class="text-center">Subscribe to collect tickets</h3>
+            <p class="note text-center">Tickets come from daily check-ins and missions. Subscribers get a 15,000 ticket welcome bonus and can redeem prizes.</p>
+            <a class="btn-mp block" href="/register?next=/reward">Subscribe now</a>
+            <a class="btn-link" href="/login?next=/reward">I already have an account</a>`);
+
+        function renderWallet() {
+            const el = document.getElementById('wallet');
+            if (!A.loggedIn()) {
+                el.innerHTML = `<div class="w-row"><img class="w-ico" src="${TICKET}" alt="">
+                    <div><p class="w-lbl">Your tickets</p><p class="w-num">0</p></div></div>
+                    <p class="acc-muted mt-2 mb-0" style="position:relative;z-index:1">Subscribe to collect tickets and redeem prizes. New subscribers get 15,000 tickets.</p>
+                    <div class="w-actions"><a class="btn-mp" href="/register?next=/reward">Subscribe</a><a class="btn-mp ghost" href="/login?next=/reward">Log in</a></div>`;
+                return;
+            }
+            el.innerHTML = `<div class="w-row"><img class="w-ico" src="${TICKET}" alt="">
+                <div><p class="w-lbl">Your tickets</p><p class="w-num" id="wNum">${fmt(A.tickets())}</p></div></div>
+                <div class="w-actions"><a class="btn-mp ghost sm" href="#earn">Earn more</a><button class="btn-mp ghost sm" data-go="my">My rewards</button></div>`;
+        }
+        function bump() { const n = document.getElementById('wNum'); if (n) { n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); } }
+
+        function renderCheckin() {
+            const s = A.checkinState(), el = document.getElementById('checkin');
+            const tiles = A.CHECKIN.map((v, i) => {
+                const done = i < s.dayIndex || (s.claimedToday && i === s.dayIndex);
+                const today = !s.claimedToday && i === s.dayIndex && A.loggedIn();
+                return `<div class="ci-day${done && A.loggedIn() ? ' done' : ''}${today ? ' today' : ''}${i === 6 ? ' big' : ''}">
+                    <div class="d">Day ${i + 1}</div><img src="/metaplay/h5/ill/nav-reward.svg" alt=""><div class="v">${done && A.loggedIn() ? '✓' : (v >= 1000 ? '1K' : v)}</div></div>`;
+            }).join('');
+            let btn;
+            if (!A.loggedIn()) btn = `<button class="btn-mp sm" data-guest>Check in</button>`;
+            else if (s.claimedToday) btn = `<button class="btn-mp sm" disabled>Come back tomorrow</button>`;
+            else btn = `<button class="btn-mp sm" id="doCheckin">Check in +${fmt(A.CHECKIN[s.dayIndex])}</button>`;
+            const streak = A.loggedIn() ? (s.claimedToday ? s.streak : s.streak) : 0;
+            el.innerHTML = `<div class="checkin">${tiles}</div>
+                <div class="ci-foot"><span class="acc-muted">${A.loggedIn() ? `Streak: <b style="color:#fb9110">${streak} day${streak === 1 ? '' : 's'}</b>` : 'Subscribers only'}</span>${btn}</div>`;
+        }
+
+        const M_ICON = { play1: 'cat-arcade', play3: 'cat-action', free1: 'cat-free', cats2: 'cat-all' };
+        function renderMissions() {
+            const el = document.getElementById('missions');
+            el.innerHTML = A.missions().map(m => {
+                let act;
+                if (!A.loggedIn()) act = `<button class="btn-mp sm off" data-guest>+${m.reward}</button>`;
+                else if (m.claimed) act = `<span class="claimed">Claimed</span>`;
+                else if (m.done) act = `<button class="btn-mp sm" data-claim="${m.id}">Claim +${m.reward}</button>`;
+                else act = `<a class="btn-mp sm ghost" href="/games">Play</a>`;
+                return `<div class="mission"><div class="m-ico"><img src="/metaplay/h5/ill/${M_ICON[m.id]}.svg" alt=""></div>
+                    <div class="m-body"><p class="m-t">${esc(m.title)}</p><span class="acc-muted">${A.loggedIn() ? m.p : 0}/${m.goal} · ${tk(m.reward)}</span>
+                    <div class="bar"><i style="width:${A.loggedIn() ? (m.p / m.goal) * 100 : 0}%"></i></div></div>${act}</div>`;
+            }).join('');
+        }
+
+        function prizeCard(p, i) {
+            const have = A.loggedIn() ? A.tickets() : 0, pct = Math.min(100, have / p.price_point * 100), left = p.price_point - have;
+            const foot = A.loggedIn()
+                ? `<div class="p-prog"><div class="bar"><i style="width:${pct}%"></i></div><span class="p-left${left <= 0 ? ' ok' : ''}">${left <= 0 ? 'You can redeem this' : fmt(left) + ' more tickets needed'}</span></div>
+                   <span class="btn-mp sm${left <= 0 ? '' : ' ghost'}">${left <= 0 ? 'Redeem' : 'Details'}</span>`
+                : `<span class="acc-muted">${tk(p.price_point)} · Subscribe to redeem</span><span class="btn-mp sm ghost">Details</span>`;
+            return `<button class="prize-ban" data-prize="${i}" aria-label="${esc(p.name)}, ${fmt(p.price_point)} tickets">
+                <img class="${p.banner ? '' : 'cms'}" src="${p.img}" alt="${esc(p.name)}" loading="lazy">
+                <div class="p-foot">${foot}</div>
+            </button>`;
+        }
+        function renderTab() {
+            document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+            document.getElementById('myCount').textContent = A.redeemed().length;
+            const body = document.getElementById('tabBody');
+            if (tab === 'prizes') {
+                if (!prizes) { body.innerHTML = `<div class="prizes">${'<div class="prize-skel"></div>'.repeat(3)}</div>`; return; }
+                if (!prizes.length) { body.innerHTML = `<div class="panel plain empty-box"><p>Prizes couldn't be loaded. Check your connection and reload the page.</p></div>`; return; }
+                body.innerHTML = `<div class="prizes">${prizes.map(prizeCard).join('')}</div>`;
+            } else if (tab === 'my') {
+                const list = A.redeemed();
+                body.innerHTML = `<div class="panel plain">${list.length ? list.map(r => `
+                    <div class="list-row"><div class="l-img${r.img.includes('/h5/rewards/') ? ' ban' : ''}"><img src="${r.img}" alt=""></div>
+                    <div class="l-body"><p class="l-t">${esc(r.name)}</p><p class="l-s">${A.fmtDate(r.at)} · <span style="white-space:nowrap">Code ${esc(r.code)}</span></p></div>
+                    <span class="status">${esc(r.status.toUpperCase())}</span></div>`).join('')
+                    : `<div class="empty-box"><img src="/metaplay/img/empty/empty-game.svg" alt=""><p>No prizes redeemed yet.</p><button class="btn-mp sm" data-go="prizes">See prizes</button></div>`}</div>`;
+            } else {
+                const log = A.loggedIn() ? A.ticketLog() : [];
+                body.innerHTML = `<div class="panel plain">${log.length ? log.map(l => `
+                    <div class="list-row"><div class="l-body"><p class="l-t">${esc(l.label)}</p><p class="l-s">${A.fmtDate(l.at)}</p></div>
+                    <span class="amt ${l.n > 0 ? 'plus' : 'minus'}">${l.n > 0 ? '+' : '−'}${fmt(Math.abs(l.n))}</span></div>`).join('')
+                    : `<div class="empty-box"><p>No ticket activity yet.</p></div>`}</div>`;
+            }
+        }
+
+        function prizeSheet(p) {
+            const logged = A.loggedIn(), have = A.tickets(), enough = logged && have >= p.price_point;
+            let cta;
+            if (!logged) cta = `<a class="btn-mp block" href="/register?next=/reward">Subscribe to redeem</a><a class="btn-link" href="/login?next=/reward">I already have an account</a>`;
+            else if (!enough) cta = `<button class="btn-mp block" disabled>${fmt(p.price_point - have)} more tickets needed</button><a class="btn-link" href="/games">Play games to earn tickets</a>`;
+            else cta = `<button class="btn-mp block" id="redeemBtn">Redeem</button>`;
+            const el = U.open(`
+                <div class="s-img${p.banner ? ' ban' : ''}"><img src="${p.img}" alt="${esc(p.name)}"></div>
+                <h3>${esc(p.name)}</h3>
+                <p class="acc-muted">Exchange ${fmt(p.price_point)} tickets for 1 ${esc(p.name)}.</p>
+                <div class="kv"><span>Price</span>${tk(p.price_point)}</div>
+                ${logged ? `<div class="kv"><span>Your balance</span><b>${fmt(have)}</b></div>${enough ? `<div class="kv"><span>Balance after</span><b>${fmt(have - p.price_point)}</b></div>` : ''}` : ''}
+                <p class="note">Customer service contacts your registered number within 1x24 hours after you redeem. A redemption is final once confirmed.</p>
+                ${cta}`);
+            const b = el.querySelector('#redeemBtn');
+            if (b) b.onclick = async () => {
+                U.close();
+                const ok = await U.confirm({ icon: TICKET, title: 'Redeem this prize?', text: `${fmt(p.price_point)} tickets will be taken for <b>${esc(p.name)}</b>. This can't be undone.`, ok: 'Yes, redeem' });
+                if (!ok) return;
+                const r = A.redeem(p);
+                if (!r) { U.toast('Not enough tickets'); return; }
+                U.open(`<img class="big-ico" src="/metaplay/img/icon-condition/success.svg" alt=""><h3>Redeem successful</h3>
+                    <p class="note">Your code is <b style="color:#fb9110">${esc(r.code)}</b>. Customer service will contact ${esc(A.maskPhone(A.phone()))} within 1x24 hours.</p>
+                    <button class="btn-mp block" data-close data-go="my">See my rewards</button>`, { center: true });
+                refresh(); bump();
+            };
+        }
+
+        function refresh() { renderWallet(); renderCheckin(); renderMissions(); renderTab(); }
+
+        document.addEventListener('click', e => {
+            const t = e.target.closest('[data-guest],[data-claim],#doCheckin,[data-tab],[data-go],[data-prize]');
+            if (!t) return;
+            if (t.dataset.guest !== undefined) return guestSheet();
+            if (t.id === 'doCheckin') { const n = A.checkin(); if (n) { U.toast(`+${fmt(n)} tickets. See you tomorrow!`); refresh(); bump(); } return; }
+            if (t.dataset.claim) { const n = A.claimMission(t.dataset.claim); if (n) { U.toast(`+${fmt(n)} tickets claimed`); refresh(); bump(); } return; }
+            if (t.dataset.prize) return prizeSheet(prizes[+t.dataset.prize]);
+            const to = t.dataset.tab || t.dataset.go;
+            if (to) { tab = to; renderTab(); if (t.dataset.go) document.getElementById('prizesSec').scrollIntoView({ behavior: 'smooth' }); }
+        });
+
+        const h = location.hash.slice(1);
+        if (['my', 'history'].includes(h)) tab = h;
+        refresh();
+        if (h) setTimeout(() => (document.getElementById(h === 'earn' ? 'earn' : 'prizesSec') || {}).scrollIntoView?.(), 150);
+
+        fetch(CMS + '/RewardNewDetails').then(r => r.json()).then(d => {
+            prizes = ((d.data && d.data.allReward) || [])
+                .map(p => ({ id: p.id, name: p.name, price_point: Number(p.price_point), banner: BANNERS.includes(p.id), img: BANNERS.includes(p.id) ? `/metaplay/h5/rewards/${p.id}.webp` : `${CMS}/reward/${p.code}/${p.image}` }))
+                .sort((a, b) => a.price_point - b.price_point);
+            renderTab();
+        }).catch(() => { prizes = []; renderTab(); });
+    })();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <title>Mine Grid | MetaPlay</title>
+  <link rel="icon" href="/metaplay/img/favicon-package/favicon-32x32.png">
+  <link rel="stylesheet" href="/h5games/_kit/kit.css">
+</head>
+<body>
+  <script src="/metaplay/h5/catalog.js"></script>
+  <script src="/h5games/_kit/kit.js"></script>
+  <script>
+    const G = MP.boot('mine-grid');
+    const { canvas, ctx, W, H } = G.canvas(360, 600);
+
+    const COLS = 10, ROWS = 14, CELL = 34, MINES = 22;
+    const BX = (W - COLS * CELL) / 2, BY = 62;
+    const BTN = { x: 60, y: 549, w: 240, h: 34 };
+    const NUMCOL = ['', '#5ce4ff', '#b6ff3b', '#fb9110', '#ff2ed9', '#ff4d6d', '#b51bf9', '#ffe83b', '#ffffff'];
+    const LONG_PRESS = 0.42;
+
+    let cells, started, alive, elapsed, flags, revealedCount, particles, flagMode, press, cur, showCur, endTimer, boom;
+
+    const idx = (c, r) => r * COLS + c;
+    const inside = (c, r) => c >= 0 && r >= 0 && c < COLS && r < ROWS;
+    function neighbors(c, r) {
+      const out = [];
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if ((dx || dy) && inside(c + dx, r + dy)) out.push([c + dx, r + dy]);
+      }
+      return out;
+    }
+
+    G.onStart(() => {
+      cells = Array.from({ length: COLS * ROWS }, (_, i) => ({ c: i % COLS, r: Math.floor(i / COLS), mine: false, n: 0, open: false, flag: false, t: 0 }));
+      started = false; alive = true; elapsed = 0; flags = 0; revealedCount = 0; particles = [];
+      flagMode = false; press = null; cur = { c: 4, r: 6 }; showCur = 0; endTimer = 0; boom = null;
+    });
+
+    function layMines(sc, sr) {
+      const banned = new Set([idx(sc, sr), ...neighbors(sc, sr).map(([c, r]) => idx(c, r))]);
+      let placed = 0;
+      while (placed < MINES) {
+        const i = G.randInt(0, cells.length - 1);
+        if (cells[i].mine || banned.has(i)) continue;
+        cells[i].mine = true; placed++;
+      }
+      cells.forEach(k => { k.n = neighbors(k.c, k.r).filter(([c, r]) => cells[idx(c, r)].mine).length; });
+      started = true;
+    }
+
+    function burst(x, y, color, n = 10, sp = 120) {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, s = G.rand(sp * 0.3, sp);
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: G.rand(0.3, 0.7), color });
+      }
+    }
+
+    function reveal(c, r) {
+      if (!G.running || !alive) return;
+      if (!started) layMines(c, r);
+      const k = cells[idx(c, r)];
+      if (k.flag) return;
+      if (k.open) { chord(k); return; }
+      if (k.mine) { explode(k); return; }
+      // flood fill with a ripple delay
+      const queue = [[c, r, 0]], seen = new Set([idx(c, r)]);
+      let opened = 0;
+      while (queue.length) {
+        const [x, y, d] = queue.shift();
+        const cell = cells[idx(x, y)];
+        if (cell.open || cell.flag) continue;
+        cell.open = true; cell.t = -d * 0.025; opened++;
+        if (cell.n === 0) neighbors(x, y).forEach(([nx, ny]) => {
+          const j = idx(nx, ny);
+          if (!seen.has(j) && !cells[j].mine) { seen.add(j); queue.push([nx, ny, d + 1]); }
+        });
+      }
+      revealedCount += opened;
+      G.score(revealedCount * 5);
+      G.sfx(opened > 6 ? 'pop' : 'tap');
+      if (opened > 6) burst(BX + c * CELL + CELL / 2, BY + r * CELL + CELL / 2, '#5ce4ff', 16, 160);
+      checkWin();
+    }
+
+    function chord(k) {
+      if (!k.n) return;
+      const nb = neighbors(k.c, k.r).map(([c, r]) => cells[idx(c, r)]);
+      if (nb.filter(n => n.flag).length !== k.n) { G.sfx('move'); return; }
+      nb.forEach(n => { if (!n.open && !n.flag && alive) reveal(n.c, n.r); });
+    }
+
+    function toggleFlag(c, r) {
+      if (!G.running || !alive) return;
+      const k = cells[idx(c, r)];
+      if (k.open) return;
+      k.flag = !k.flag; flags += k.flag ? 1 : -1; k.t = 0;
+      G.sfx(k.flag ? 'move' : 'tap');
+      if (k.flag) burst(BX + c * CELL + CELL / 2, BY + r * CELL + CELL / 2, '#fb9110', 6, 70);
+    }
+
+    function explode(k) {
+      alive = false; boom = { c: k.c, r: k.r, t: 0 };
+      k.open = true; k.t = 0;
+      G.sfx('hit');
+      burst(BX + k.c * CELL + CELL / 2, BY + k.r * CELL + CELL / 2, '#ff2ed9', 40, 260);
+      burst(BX + k.c * CELL + CELL / 2, BY + k.r * CELL + CELL / 2, '#fb9110', 30, 200);
+      cells.forEach(m => { if (m.mine && !m.flag) { m.open = true; m.t = -0.2 - Math.hypot(m.c - k.c, m.r - k.r) * 0.04; } });
+      endTimer = 1.4;
+    }
+
+    function checkWin() {
+      if (revealedCount === COLS * ROWS - MINES && alive) {
+        alive = false;
+        cells.forEach(m => { if (m.mine && !m.flag) { m.flag = true; } });
+        flags = MINES;
+        const secs = Math.floor(elapsed);
+        const bonus = 1000 + Math.max(0, 300 - secs) * 4;
+        G.addScore(bonus);
+        for (let i = 0; i < 6; i++) burst(G.rand(40, 320), G.rand(100, 500), ['#5ce4ff', '#fb9110', '#ff2ed9'][i % 3], 20, 220);
+        setTimeout(() => G.over({ win: true, title: 'Field cleared!', text: `Cleared in ${secs}s (+${bonus} bonus)` }), 900);
+      }
+    }
+
+    // ---------- input ----------
+    function cellAt(x, y) {
+      const c = Math.floor((x - BX) / CELL), r = Math.floor((y - BY) / CELL);
+      return inside(c, r) ? { c, r } : null;
+    }
+    function inBtn(x, y) { return x >= BTN.x && x <= BTN.x + BTN.w && y >= BTN.y && y <= BTN.y + BTN.h; }
+
+    G.pointer(canvas, {
+      down: (x, y, e) => {
+        if (!G.running) return;
+        if (inBtn(x, y)) { flagMode = !flagMode; G.sfx('tap'); press = null; return; }
+        const at = cellAt(x, y);
+        if (!at) { press = null; return; }
+        cur = at;
+        if (e.button === 2) { toggleFlag(at.c, at.r); press = null; return; }
+        press = { ...at, x, y, t: 0, done: false };
+      },
+      move: (x, y) => { if (press && Math.hypot(x - press.x, y - press.y) > 12) press = null; },
+      up: () => {
+        if (!press) return;
+        const p = press; press = null;
+        if (p.done) return;
+        if (flagMode) toggleFlag(p.c, p.r); else reveal(p.c, p.r);
+      },
+    });
+
+    window.addEventListener('keydown', e => {
+      if (!G.running || !cells) return;
+      const k = e.key;
+      if (k === 'ArrowLeft') cur.c = Math.max(0, cur.c - 1);
+      else if (k === 'ArrowRight') cur.c = Math.min(COLS - 1, cur.c + 1);
+      else if (k === 'ArrowUp') cur.r = Math.max(0, cur.r - 1);
+      else if (k === 'ArrowDown') cur.r = Math.min(ROWS - 1, cur.r + 1);
+      else if (k === ' ' || k === 'Enter') { e.preventDefault(); reveal(cur.c, cur.r); }
+      else if (k === 'f' || k === 'F') toggleFlag(cur.c, cur.r);
+      else return;
+      showCur = 4;
+    });
+
+    G.loop(dt => {
+      if (started && alive) elapsed += dt;
+      if (press && !press.done) {
+        press.t += dt;
+        if (press.t >= LONG_PRESS) {
+          press.done = true;
+          if (flagMode) reveal(press.c, press.r); else toggleFlag(press.c, press.r);
+          if (navigator.vibrate) try { navigator.vibrate(25); } catch (e) { }
+        }
+      }
+      cells.forEach(k => { if (k.t < 1) k.t += dt; });
+      particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.95; p.vy *= 0.95; p.life -= dt; });
+      particles = particles.filter(p => p.life > 0);
+      if (showCur > 0) showCur -= dt;
+      if (boom) boom.t += dt;
+      if (endTimer > 0 && (endTimer -= dt) <= 0) G.over({ title: 'Boom!', text: `You cleared ${revealedCount} of ${COLS * ROWS - MINES} safe cells` });
+    });
+
+    // ---------- drawing ----------
+    function drawMine(x, y, s, col) {
+      ctx.save(); ctx.translate(x, y);
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.shadowBlur = 10; ctx.shadowColor = col;
+      for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4; ctx.beginPath(); ctx.moveTo(Math.cos(a) * -s, Math.sin(a) * -s); ctx.lineTo(Math.cos(a) * s, Math.sin(a) * s); ctx.stroke(); }
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, s * 0.62, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.shadowBlur = 0; ctx.beginPath(); ctx.arc(-s * 0.2, -s * 0.2, s * 0.16, 0, 7); ctx.fill();
+      ctx.restore();
+    }
+    function drawFlag(x, y, s) {
+      ctx.save(); ctx.translate(x, y);
+      ctx.strokeStyle = '#eadaff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-s * 0.35, -s * 0.7); ctx.lineTo(-s * 0.35, s * 0.7); ctx.stroke();
+      ctx.fillStyle = '#fb9110'; ctx.shadowBlur = 10; ctx.shadowColor = '#fb9110';
+      ctx.beginPath(); ctx.moveTo(-s * 0.35, -s * 0.7); ctx.lineTo(s * 0.6, -s * 0.35); ctx.lineTo(-s * 0.35, 0); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    function draw(ms) {
+      const t = ms / 1000;
+      ctx.fillStyle = '#12062a'; ctx.fillRect(0, 0, W, H);
+      // HUD
+      const left = cells ? MINES - flags : MINES;
+      ctx.fillStyle = 'rgba(2,24,56,0.85)'; ctx.strokeStyle = 'rgba(251,145,16,0.5)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(10, 12, 110, 42, 12); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(240, 12, 110, 42, 12); ctx.fill(); ctx.stroke();
+      drawMine(32, 33, 9, '#ff2ed9');
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '22px Anta, sans-serif';
+      ctx.fillStyle = '#fb9110'; ctx.shadowBlur = 8; ctx.shadowColor = '#fb9110';
+      ctx.fillText(String(left).padStart(2, '0'), 80, 34);
+      ctx.fillStyle = '#5ce4ff'; ctx.shadowColor = '#5ce4ff';
+      const secs = cells ? Math.floor(elapsed) : 0;
+      ctx.fillText(Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'), 295, 34);
+      ctx.shadowBlur = 0;
+      ctx.font = '15px Anta, sans-serif'; ctx.fillStyle = '#eadaff';
+      ctx.fillText(cells && !alive && boom ? 'BOOM' : 'MINE GRID', 180, 33);
+
+      // board
+      ctx.fillStyle = '#0b0015'; ctx.strokeStyle = 'rgba(251,145,16,0.55)'; ctx.lineWidth = 2;
+      ctx.shadowBlur = 14; ctx.shadowColor = '#fb9110';
+      ctx.beginPath(); ctx.roundRect(BX - 4, BY - 4, COLS * CELL + 8, ROWS * CELL + 8, 12); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0;
+      const shake = boom && boom.t < 0.4 ? (0.4 - boom.t) * 12 : 0;
+      ctx.save(); if (shake) ctx.translate(G.rand(-shake, shake), G.rand(-shake, shake));
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        const k = cells ? cells[idx(c, r)] : null;
+        const x = BX + c * CELL, y = BY + r * CELL;
+        const open = k && k.open && k.t >= 0;
+        if (!open) {
+          const g = ctx.createLinearGradient(x, y, x, y + CELL);
+          g.addColorStop(0, '#3a1670'); g.addColorStop(1, '#25094a');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.roundRect(x + 2, y + 2, CELL - 4, CELL - 4, 6); ctx.fill();
+          ctx.strokeStyle = 'rgba(181,27,249,0.55)'; ctx.lineWidth = 1; ctx.stroke();
+          if (press && press.c === c && press.r === r && !press.done) {
+            const p = Math.min(1, press.t / LONG_PRESS);
+            ctx.strokeStyle = '#fb9110'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(x + CELL / 2, y + CELL / 2, 11, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); ctx.stroke();
+          }
+          if (k && k.flag) {
+            const s = k.t < 0.15 ? 0.5 + k.t / 0.3 : 1;
+            drawFlag(x + CELL / 2, y + CELL / 2, 12 * s);
+          }
+        } else {
+          const a = Math.min(1, k.t / 0.12);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = k.mine ? 'rgba(255,46,217,0.18)' : 'rgba(92,228,255,0.06)';
+          ctx.beginPath(); ctx.roundRect(x + 1.5, y + 1.5, CELL - 3, CELL - 3, 6); ctx.fill();
+          if (k.mine) {
+            const hit = boom && boom.c === c && boom.r === r;
+            if (hit) { ctx.fillStyle = 'rgba(255,46,217,0.55)'; ctx.fill(); }
+            drawMine(x + CELL / 2, y + CELL / 2, 10, hit ? '#ffffff' : '#ff2ed9');
+          } else if (k.n) {
+            ctx.font = '19px Anta, sans-serif'; ctx.fillStyle = NUMCOL[k.n];
+            ctx.shadowBlur = 8; ctx.shadowColor = NUMCOL[k.n];
+            ctx.fillText(k.n, x + CELL / 2, y + CELL / 2 + 1); ctx.shadowBlur = 0;
+          }
+          ctx.globalAlpha = 1;
+        }
+        if (k && k.flag && !alive && !k.mine && boom) {
+          ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(x + 7, y + 7); ctx.lineTo(x + CELL - 7, y + CELL - 7); ctx.moveTo(x + CELL - 7, y + 7); ctx.lineTo(x + 7, y + CELL - 7); ctx.stroke();
+        }
+      }
+      if (cells && showCur > 0 && G.running) {
+        ctx.strokeStyle = '#5ce4ff'; ctx.lineWidth = 2.5; ctx.shadowBlur = 10; ctx.shadowColor = '#5ce4ff';
+        ctx.beginPath(); ctx.roundRect(BX + cur.c * CELL + 1, BY + cur.r * CELL + 1, CELL - 2, CELL - 2, 7); ctx.stroke(); ctx.shadowBlur = 0;
+      }
+      ctx.restore();
+
+      // mode toggle
+      const fm = cells && flagMode;
+      ctx.fillStyle = 'rgba(2,24,56,0.9)'; ctx.strokeStyle = 'rgba(234,218,255,0.25)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(BTN.x, BTN.y, BTN.w, BTN.h, 20); ctx.fill(); ctx.stroke();
+      const hx = fm ? BTN.x + BTN.w / 2 : BTN.x;
+      ctx.fillStyle = fm ? 'rgba(251,145,16,0.85)' : 'rgba(92,228,255,0.8)';
+      ctx.shadowBlur = 12; ctx.shadowColor = fm ? '#fb9110' : '#5ce4ff';
+      ctx.beginPath(); ctx.roundRect(hx + 3, BTN.y + 3, BTN.w / 2 - 6, BTN.h - 6, 17); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.font = '14px Anta, sans-serif';
+      ctx.fillStyle = fm ? '#eadaff' : '#0b0015'; ctx.fillText('REVEAL', BTN.x + BTN.w / 4, BTN.y + BTN.h / 2 + 1);
+      ctx.fillStyle = fm ? '#0b0015' : '#eadaff'; ctx.fillText('FLAG', BTN.x + BTN.w * 3 / 4, BTN.y + BTN.h / 2 + 1);
+      ctx.font = '10px Inter, sans-serif'; ctx.fillStyle = 'rgba(234,218,255,0.5)';
+      ctx.fillText('Long-press / right-click flags · keys: arrows, space, F', W / 2, 594);
+
+      if (particles) particles.forEach(p => {
+        ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.color; ctx.shadowBlur = 8; ctx.shadowColor = p.color;
+        ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+      });
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

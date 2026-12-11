@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#3a1208"/>
+      <stop offset="0.5" stop-color="#1e0a2c"/>
+      <stop offset="1" stop-color="#0b0015"/>
+    </linearGradient>
+    <radialGradient id="ball" cx="0.35" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#ffd08a"/>
+      <stop offset="0.55" stop-color="#fb9110"/>
+      <stop offset="1" stop-color="#b44d00"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fb9110" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#fb9110" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <path d="M60 0 L120 0 L240 420 L-40 420Z M480 0 L540 0 L640 420 L360 420Z" fill="#fb9110" opacity="0.07"/>
+  <!-- backboard + hoop -->
+  <g filter="url(#glow)">
+    <rect x="300" y="110" width="230" height="150" rx="10" fill="#5ce4ff" fill-opacity="0.08" stroke="#5ce4ff" stroke-width="8"/>
+    <rect x="375" y="160" width="80" height="62" fill="none" stroke="#eadaff" stroke-width="5"/>
+    <ellipse cx="415" cy="250" rx="72" ry="16" fill="none" stroke="#fb9110" stroke-width="10"/>
+  </g>
+  <path d="M345 252 L368 340 L392 252 L415 345 L438 252 L462 340 L485 252 M356 296 H474 M372 336 H458" fill="none" stroke="#eadaff" stroke-opacity="0.6" stroke-width="3"/>
+  <!-- trajectory -->
+  <path d="M150 600 Q220 120 405 225" fill="none" stroke="#fb9110" stroke-width="6" stroke-dasharray="4 18" stroke-linecap="round" opacity="0.8"/>
+  <!-- ball -->
+  <circle cx="210" cy="470" r="170" fill="url(#halo)"/>
+  <g filter="url(#glow)">
+    <circle cx="210" cy="470" r="110" fill="url(#ball)"/>
+  </g>
+  <g fill="none" stroke="#3a1200" stroke-width="7" stroke-linecap="round">
+    <path d="M100 470 H320"/>
+    <path d="M210 360 V580"/>
+    <path d="M132 392 Q180 470 132 548"/>
+    <path d="M288 392 Q240 470 288 548"/>
+  </g>
+  <circle cx="160" cy="420" r="16" fill="#fff" opacity="0.25"/>
+  <circle cx="500" cy="420" r="6" fill="#ff2ed9"/>
+  <circle cx="90" cy="180" r="5" fill="#5ce4ff"/>
+  <circle cx="540" cy="560" r="7" fill="#fb9110"/>
+  <text x="300" y="712" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="88" font-weight="700" fill="#eadaff" letter-spacing="6">HOOP</text>
+  <text x="300" y="766" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="46" font-weight="700" fill="#fb9110" letter-spacing="16">SHOT</text>
+</svg>

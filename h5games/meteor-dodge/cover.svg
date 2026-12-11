@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b0015"/>
+      <stop offset="0.7" stop-color="#2a0c2a"/>
+      <stop offset="1" stop-color="#4a1a14"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff2ed9" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fb9110" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="rover" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b51bf9"/>
+      <stop offset="1" stop-color="#ff2ed9"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <g fill="#eadaff" opacity="0.6">
+    <circle cx="80" cy="60" r="2"/><circle cx="500" cy="90" r="1.5"/><circle cx="320" cy="40" r="1.5"/><circle cx="560" cy="260" r="2"/><circle cx="40" cy="300" r="1.5"/>
+  </g>
+  <!-- tails -->
+  <g filter="url(#glow)">
+    <path d="M60 -40 L300 250" stroke="url(#tail)" stroke-width="90" stroke-linecap="round"/>
+    <path d="M380 -20 L470 120" stroke="url(#tail)" stroke-width="40" stroke-linecap="round"/>
+    <path d="M60 220 L130 360" stroke="url(#tail)" stroke-width="30" stroke-linecap="round"/>
+  </g>
+  <!-- meteors -->
+  <g filter="url(#glow)" stroke="#fb9110" stroke-width="6" fill="#5a2a1a">
+    <path d="M300 180 L350 200 L372 250 L352 300 L300 318 L250 300 L232 252 L256 204 Z"/>
+    <path d="M470 100 L494 112 L500 138 L482 158 L456 154 L444 130 L452 108 Z"/>
+    <path d="M132 340 L150 348 L154 366 L140 380 L122 376 L114 358 Z"/>
+  </g>
+  <circle cx="318" cy="232" r="18" fill="#0b0015" opacity="0.45"/>
+  <circle cx="276" cy="276" r="12" fill="#0b0015" opacity="0.45"/>
+  <!-- crystal -->
+  <path d="M470 330 L494 362 L470 410 L446 362 Z" fill="#5ce4ff" filter="url(#glow)"/>
+  <!-- ground -->
+  <path d="M0 560 Q 80 530 160 552 T 320 548 T 480 540 T 600 552 V 600 H0 Z" fill="#1f0a35"/>
+  <rect x="0" y="600" width="600" height="200" fill="#12062a"/>
+  <rect x="0" y="598" width="600" height="5" fill="#fb9110" filter="url(#glow)"/>
+  <!-- rover -->
+  <g filter="url(#glow)" transform="translate(300 568)">
+    <path d="M-80 -66 A 84 84 0 0 1 80 -66" fill="none" stroke="#5ce4ff" stroke-width="5" opacity="0.9"/>
+    <rect x="-56" y="-36" width="112" height="36" rx="12" fill="url(#rover)"/>
+    <rect x="-26" y="-62" width="56" height="30" rx="12" fill="url(#rover)"/>
+    <rect x="-4" y="-55" width="26" height="12" rx="3" fill="#5ce4ff"/>
+    <circle cx="-36" cy="6" r="16" fill="#0b0015" stroke="#fb9110" stroke-width="5"/>
+    <circle cx="0" cy="6" r="16" fill="#0b0015" stroke="#fb9110" stroke-width="5"/>
+    <circle cx="36" cy="6" r="16" fill="#0b0015" stroke="#fb9110" stroke-width="5"/>
+  </g>
+  <text x="300" y="694" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="74" font-weight="700" fill="#eadaff" letter-spacing="4">METEOR</text>
+  <text x="300" y="758" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="54" font-weight="700" fill="#fb9110" letter-spacing="10">DODGE</text>
+</svg>

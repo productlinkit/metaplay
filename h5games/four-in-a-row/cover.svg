@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#0a2a5e"/>
+      <stop offset="0.55" stop-color="#120a36"/>
+      <stop offset="1" stop-color="#0b0015"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a1670"/>
+      <stop offset="1" stop-color="#22104a"/>
+    </linearGradient>
+    <radialGradient id="me" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#fff0b0"/>
+      <stop offset="1" stop-color="#ffc21f"/>
+    </radialGradient>
+    <radialGradient id="cpu" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#d6f8ff"/>
+      <stop offset="1" stop-color="#5ce4ff"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <mask id="holes">
+      <rect x="0" y="0" width="600" height="800" fill="#fff"/>
+      <g fill="#000">
+        <circle cx="140" cy="240" r="34"/><circle cx="220" cy="240" r="34"/><circle cx="300" cy="240" r="34"/><circle cx="380" cy="240" r="34"/><circle cx="460" cy="240" r="34"/>
+        <circle cx="140" cy="320" r="34"/><circle cx="220" cy="320" r="34"/><circle cx="300" cy="320" r="34"/><circle cx="380" cy="320" r="34"/><circle cx="460" cy="320" r="34"/>
+        <circle cx="140" cy="400" r="34"/><circle cx="220" cy="400" r="34"/><circle cx="300" cy="400" r="34"/><circle cx="380" cy="400" r="34"/><circle cx="460" cy="400" r="34"/>
+        <circle cx="140" cy="480" r="34"/><circle cx="220" cy="480" r="34"/><circle cx="300" cy="480" r="34"/><circle cx="380" cy="480" r="34"/><circle cx="460" cy="480" r="34"/>
+      </g>
+    </mask>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <!-- discs behind the face -->
+  <g filter="url(#glow)">
+    <circle cx="140" cy="480" r="36" fill="url(#me)"/>
+    <circle cx="220" cy="400" r="36" fill="url(#me)"/>
+    <circle cx="300" cy="320" r="36" fill="url(#me)"/>
+    <circle cx="380" cy="240" r="36" fill="url(#me)"/>
+    <circle cx="220" cy="480" r="36" fill="url(#cpu)"/>
+    <circle cx="300" cy="480" r="36" fill="url(#cpu)"/>
+    <circle cx="300" cy="400" r="36" fill="url(#cpu)"/>
+    <circle cx="380" cy="480" r="36" fill="url(#me)"/>
+    <circle cx="380" cy="400" r="36" fill="url(#cpu)"/>
+    <circle cx="380" cy="320" r="36" fill="url(#cpu)"/>
+    <circle cx="460" cy="480" r="36" fill="url(#cpu)"/>
+  </g>
+  <rect x="90" y="190" width="420" height="340" rx="30" fill="url(#face)" mask="url(#holes)" stroke="#b51bf9" stroke-width="4"/>
+  <path d="M140 480 L380 240" stroke="#eadaff" stroke-width="10" stroke-linecap="round" filter="url(#glow)" opacity="0.9"/>
+  <!-- dropping disc -->
+  <g filter="url(#glow)">
+    <circle cx="460" cy="120" r="36" fill="url(#me)"/>
+    <path d="M460 60 v-30 M440 66 l-10 -24 M480 66 l10 -24" stroke="#ffc21f" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+  </g>
+  <text x="300" y="666" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="66" font-weight="700" fill="#eadaff" letter-spacing="4">FOUR IN</text>
+  <text x="300" y="746" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="62" font-weight="700" fill="#ffc21f" letter-spacing="10">A ROW</text>
+</svg>

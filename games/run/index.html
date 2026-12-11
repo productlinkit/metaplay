@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <title>Play | MetaPlay</title>
+  <link rel="icon" href="/metaplay/img/favicon-package/favicon-32x32.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anta&family=Inter:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="/metaplay/uicons/css/uicons-regular-rounded.min.css">
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b0015; color: #eadaff; font-family: "Inter", system-ui, sans-serif; overflow: hidden; }
+    .run { display: flex; flex-direction: column; height: 100%; height: 100dvh; }
+    .bar { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #12062a; border-bottom: 1px solid rgba(251, 145, 16, .35); }
+    .bar .fi { display: inline-flex; line-height: 1; }
+    .bar a, .bar button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid #fb9110; background: #021838; color: #eadaff; font: 12px "Anta", sans-serif; letter-spacing: .5px; text-decoration: none; cursor: pointer; box-shadow: 0 0 10px rgba(181, 27, 249, .35); }
+    .bar button { width: 34px; padding: 0; justify-content: center; border-color: rgba(234, 218, 255, .3); box-shadow: none; }
+    .bar .title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+    .bar img { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; flex: 0 0 auto; }
+    .bar .name { font: 15px "Anta", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar .cat { display: block; font-size: 11px; color: #a99bc0; }
+    .frame { position: relative; flex: 1 1 auto; min-height: 0; background: #000; }
+    .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #0b0015; transition: opacity .3s; pointer-events: none; }
+    .loading img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 0 0 1px #fb9110, 0 0 24px rgba(255, 46, 217, .45); }
+    .loading p { margin: 0; font: 14px "Anta", sans-serif; }
+    .loading .dots { display: flex; gap: 6px; }
+    .loading .dots i { width: 8px; height: 8px; border-radius: 50%; background: #fb9110; animation: b 1s infinite ease-in-out; }
+    .loading .dots i:nth-child(2) { animation-delay: .15s; } .loading .dots i:nth-child(3) { animation-delay: .3s; }
+    @keyframes b { 0%, 80%, 100% { transform: scale(.5); opacity: .4; } 40% { transform: scale(1); opacity: 1; } }
+    .loading.done { opacity: 0; }
+    @media (prefers-reduced-motion: reduce) { .loading .dots i { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="run" id="run">
+    <div class="bar">
+      <a id="back" href="/home"><i class="fi fi-rr-angle-small-left"></i>BACK</a>
+      <div class="title">
+        <img id="icon" alt="">
+        <div style="min-width:0"><div class="name" id="name"></div><span class="cat" id="cat"></span></div>
+      </div>
+      <button id="fs" aria-label="Full screen"><i class="fi fi-rr-expand"></i></button>
+    </div>
+    <div class="frame">
+      <iframe id="game" title="Game" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+      <div class="loading" id="loading">
+        <img id="loadIcon" alt="">
+        <p id="loadName"></p>
+        <div class="dots"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/metaplay/h5/catalog.js"></script>
+  <script src="/metaplay/h5/account.js"></script>
+  <script>
+    (function () {
+      const H5 = window.MP_H5;
+      const g = H5.bySlug[new URLSearchParams(location.search).get('g')];
+      if (!g) { location.replace('/games'); return; }
+      // Free games: anyone. Others: subscribers only.
+      if (!H5.canPlay(g)) { location.replace(g.detailUrl + '&locked=1'); return; }
+      MP_ACC.recordPlay(g);
+
+      document.title = g.name + ' | MetaPlay';
+      document.getElementById('back').href = g.free ? '/home' : g.detailUrl;
+      ['icon', 'loadIcon'].forEach(id => { const i = document.getElementById(id); i.src = g.cover; i.alt = g.name; });
+      document.getElementById('name').textContent = g.name;
+      document.getElementById('loadName').textContent = g.name;
+      document.getElementById('cat').textContent = g.categoryName + (g.free ? ' · Free' : '');
+
+      const frame = document.getElementById('game');
+      frame.addEventListener('load', () => document.getElementById('loading').classList.add('done'));
+      setTimeout(() => document.getElementById('loading').classList.add('done'), 8000);
+      frame.src = g.link;
+
+      const fsBtn = document.getElementById('fs');
+      const run = document.getElementById('run');
+      if (!run.requestFullscreen) fsBtn.hidden = true;
+      fsBtn.onclick = () => document.fullscreenElement ? document.exitFullscreen() : run.requestFullscreen().catch(() => {});
+      document.addEventListener('fullscreenchange', () => {
+        fsBtn.innerHTML = `<i class="fi fi-rr-${document.fullscreenElement ? 'compress' : 'expand'}"></i>`;
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#0c2350"/>
+      <stop offset="1" stop-color="#05020f"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#5ce4ff" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#5ce4ff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <g fill="#eadaff" opacity="0.7">
+    <circle cx="60" cy="80" r="2"/><circle cx="140" cy="200" r="1.5"/><circle cx="520" cy="60" r="2"/><circle cx="460" cy="180" r="1.5"/>
+    <circle cx="90" cy="420" r="2"/><circle cx="540" cy="380" r="2"/><circle cx="250" cy="40" r="1.5"/><circle cx="380" cy="300" r="1.5"/>
+    <circle cx="30" cy="560" r="1.5"/><circle cx="570" cy="520" r="1.5"/><circle cx="200" cy="330" r="1"/><circle cx="420" cy="460" r="1"/>
+  </g>
+  <g filter="url(#glow)">
+    <rect x="292" y="170" width="16" height="250" rx="8" fill="url(#beam)"/>
+    <rect x="236" y="260" width="10" height="160" rx="5" fill="url(#beam)" transform="rotate(-8 241 420)"/>
+    <rect x="354" y="260" width="10" height="160" rx="5" fill="url(#beam)" transform="rotate(8 359 420)"/>
+    <!-- drones -->
+    <g fill="#ff2ed9">
+      <circle cx="150" cy="150" r="22"/><rect x="112" y="146" width="76" height="8" rx="4"/>
+      <circle cx="450" cy="120" r="22"/><rect x="412" y="116" width="76" height="8" rx="4"/>
+    </g>
+    <path d="M300 60 l40 -50 -40 20 -40 -20z" fill="#b51bf9" transform="translate(70 160)"/>
+    <polygon points="300,96 334,116 334,154 300,174 266,154 266,116" fill="#fb9110" transform="translate(0 -10)"/>
+    <circle cx="300" cy="125" r="14" fill="#0b0015"/>
+    <!-- explosion -->
+    <g fill="#fb9110"><rect x="170" y="230" width="8" height="8"/><rect x="196" y="214" width="6" height="6"/><rect x="150" y="250" width="6" height="6"/></g>
+    <!-- ship -->
+    <path d="M300 430 L322 488 L366 524 L360 546 L322 534 L278 534 L240 546 L234 524 L278 488 Z" fill="#5ce4ff"/>
+    <ellipse cx="300" cy="494" rx="9" ry="20" fill="#0b0015"/>
+    <path d="M286 540 L300 592 L314 540 Z" fill="#fb9110"/>
+  </g>
+  <text x="300" y="694" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="76" font-weight="700" fill="#eadaff" letter-spacing="4">ASTRO</text>
+  <text x="300" y="756" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="46" font-weight="700" fill="#5ce4ff" letter-spacing="7">DEFENDER</text>
+</svg>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metaplay</title>
+    <meta name="description" content="Metaplay is a platform for seamless gaming experiences.">
+    <meta name="keywords" content="Metaplay, gaming, PWA, seamless gaming">
+    <meta name="author" content="Metaplay Team">
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32"
+        href="/metaplay/img/favicon-package/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16"
+        href="/metaplay/img/favicon-package/favicon-16x16.png">
+
+    <!-- PWA Metadata -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Metaplay">
+    <link rel="apple-touch-icon" sizes="180x180"
+        href="/metaplay/img/favicon-package/apple-touch-icon.png">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:title" content="Metaplay">
+    <meta property="og:description" content="Metaplay is a platform for seamless gaming experiences.">
+    <meta property="og:image" content="/metaplay/img/og-image.png">
+    <meta property="og:url" content="/games">
+    <meta property="og:type" content="website">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Metaplay">
+    <meta name="twitter:description" content="Metaplay is a platform for seamless gaming experiences.">
+    <meta name="twitter:image" content="/metaplay/img/og-image.png">
+
+    <!-- Stylesheets -->
+    <link rel="preload" href="/metaplay/css/bootstrap.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="/metaplay/uicons/css/uicons-regular-rounded.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="/metaplay/css/swiper-bundle.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="stylesheet" href="/metaplay/css/style.min.css">
+    <link rel="stylesheet" href="/metaplay/icons/css/fontello.css">
+    <link rel="stylesheet" href="/metaplay/h5/h5.css">
+    <link rel="stylesheet" href="/metaplay/h5/theme.css">
+
+    
+
+    
+
+    <!-- Critical CSS -->
+    <style>
+        /* Inline critical CSS to reduce render-blocking */
+        .loader {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+    </style>
+
+    </head>
+
+<body class="theme-v2">
+    <div class="loader">
+        <img src="/metaplay/img/logo-2.webp" alt="Loader" loading="lazy">
+    </div>
+
+    <div class="container-fluid box-wrapper bg-mobile">
+        <div class="content">
+            <div class="box-wrapper bg-transparent">
+                <div class="folder-header">
+                    <a href="/games" class="btn header-title__back">
+                        <span class="fi fi-rr-angle-left"></span>
+                        Back
+                    </a>
+                    <div>
+                        <h3>Movie Based Games</h3>
+                        <p id="folderCount">Story games inspired by movies and series</p>
+                    </div>
+                </div>
+                <div class="header-search__field mb-3">
+                    <input class="form-control" type="text" placeholder="Search movie games" id="searchInput">
+                    <a href="#" class="field-icon"><span class="fi fi-rr-search"></span></a>
+                </div>
+                <div class="row gx-3 gy-4" id="gamesSection"></div>
+            </div>
+        </div>
+    </div>
+
+            <div class="bottom-nav menu-nav">
+    <div class="row gx-0 gx-0 box-wrapper mx-auto container-fluid box-wrapper">
+        <div class="col">
+            <a href="/home" class="nav-box">
+                <div class="nav-box-ico">
+                    <span class="icon-icon-home"></span>
+                </div>
+                <p class="nav-box-title m-0">Home</p>
+            </a>
+        </div>
+        <div class="col active">
+            <a href="/games" class="nav-box">
+                <div class="nav-box-ico">
+                    <span class="icon-icon-game"></span>
+                </div>
+                <p class="nav-box-title m-0">Games</p>
+            </a>
+        </div>
+        <div class="col">
+            <a href="/reward?show=reward" class="nav-box">
+                <div class="nav-box-ico">
+                    <span class="icon-icon-reward"></span>
+                </div>
+                <p class="nav-box-title m-0">Reward</p>
+            </a>
+        </div>
+        <div class="col">
+            <a href="/profile" class="nav-box">
+                <div class="nav-box-ico">
+                    <span class="icon-icon-profile"></span>
+                </div>
+                <p class="nav-box-title m-0">Profile</p>
+            </a>
+        </div>
+    </div>
+</div>
+
+
+    <script src="/vendor/jquery-3.7.0.min.js" defer></script>
+    <script src="/metaplay/js/swiper-bundle.min.js" defer></script>
+    <script src="/metaplay/js/bootstrap.min.js" defer></script>
+    <script src="/metaplay/js/main.js" defer></script>
+    <script src="/metaplay/h5/catalog.js"></script>
+    <script src="/metaplay/h5/portal.js"></script>
+    <script>
+        (async function () {
+            const P = window.MP_PORTAL;
+            const grid = document.getElementById('gamesSection');
+            const search = document.getElementById('searchInput');
+            const movies = await P.movies();
+            document.getElementById('folderCount').textContent = movies.length + ' story games inspired by movies and series';
+            function render() {
+                const q = search.value.trim().toLowerCase();
+                const list = movies.filter(m => (m.name + ' ' + m.categories).toLowerCase().includes(q));
+                grid.innerHTML = list.length
+                    ? list.map(m => `<div class="col-6">${P.movieCard(m)}</div>`).join('')
+                    : `<div class="text-center text-white py-5"><img src="/metaplay/img/empty/empty-game.svg" class="w-50 mb-3" alt=""><h5>No games found</h5></div>`;
+            }
+            search.addEventListener('input', render);
+            render();
+        })();
+    </script>
+</body>
+
+</html>

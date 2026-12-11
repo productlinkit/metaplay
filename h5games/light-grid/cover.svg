@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#062a44"/>
+      <stop offset="0.55" stop-color="#140a33"/>
+      <stop offset="1" stop-color="#0b0015"/>
+    </linearGradient>
+    <linearGradient id="on" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#bff6ff"/>
+      <stop offset="0.45" stop-color="#5ce4ff"/>
+      <stop offset="1" stop-color="#7a5cff"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5ce4ff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#5ce4ff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <circle cx="300" cy="330" r="300" fill="url(#halo)"/>
+  <g transform="translate(300 330) rotate(-8) translate(-210 -210)">
+    <g fill="#1d0b3a" stroke="#b51bf9" stroke-opacity="0.6" stroke-width="3">
+      <rect x="0" y="0" width="128" height="128" rx="24"/>
+      <rect x="292" y="0" width="128" height="128" rx="24"/>
+      <rect x="0" y="292" width="128" height="128" rx="24"/>
+      <rect x="292" y="292" width="128" height="128" rx="24"/>
+    </g>
+    <g filter="url(#glow)" fill="url(#on)">
+      <rect x="146" y="0" width="128" height="128" rx="24"/>
+      <rect x="0" y="146" width="128" height="128" rx="24"/>
+      <rect x="146" y="146" width="128" height="128" rx="24"/>
+      <rect x="292" y="146" width="128" height="128" rx="24"/>
+      <rect x="146" y="292" width="128" height="128" rx="24"/>
+    </g>
+    <g fill="#ffffff" fill-opacity="0.45">
+      <rect x="164" y="16" width="44" height="12" rx="6"/>
+      <rect x="18" y="162" width="44" height="12" rx="6"/>
+      <rect x="164" y="162" width="44" height="12" rx="6"/>
+      <rect x="310" y="162" width="44" height="12" rx="6"/>
+      <rect x="164" y="308" width="44" height="12" rx="6"/>
+    </g>
+    <circle cx="210" cy="210" r="96" fill="none" stroke="#fb9110" stroke-width="5" stroke-opacity="0.85" filter="url(#glow)"/>
+    <circle cx="210" cy="210" r="16" fill="#fb9110" filter="url(#glow)"/>
+  </g>
+  <text x="300" y="690" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="70" font-weight="700" fill="#eadaff" letter-spacing="6">LIGHT</text>
+  <text x="300" y="756" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="54" font-weight="700" fill="#5ce4ff" letter-spacing="14">GRID</text>
+</svg>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <title>Sudoku Zen | MetaPlay</title>
+  <link rel="icon" href="/metaplay/img/favicon-package/favicon-32x32.png">
+  <link rel="stylesheet" href="/h5games/_kit/kit.css">
+</head>
+<body>
+  <script src="/metaplay/h5/catalog.js"></script>
+  <script src="/h5games/_kit/kit.js"></script>
+  <script>
+    const G = MP.boot('sudoku-zen');
+    const { canvas, ctx, W, H } = G.canvas(360, 600);
+
+    const CELL = 38, BX = (W - CELL * 9) / 2, BY = 58;
+    const GIVENS = 32;
+    const BW = 64, BH = 46, BG = 6, PX = (W - (5 * BW + 4 * BG)) / 2;
+    const ROW1 = 412, ROW2 = ROW1 + BH + BG, ROW3 = ROW2 + BH + BG + 2;
+    const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
+
+    // ---------- generator ----------
+    const rowOf = i => Math.floor(i / 9), colOf = i => i % 9, boxOf = i => Math.floor(rowOf(i) / 3) * 3 + Math.floor(colOf(i) / 3);
+    const popcount = m => { let n = 0; while (m) { m &= m - 1; n++; } return n; };
+
+    // Counts solutions up to `limit`; if `fill` is true, the first solution found is written into g (random digit order).
+    function solve(g, limit, fill) {
+      const rows = Array(9).fill(0), cols = Array(9).fill(0), boxes = Array(9).fill(0);
+      for (let i = 0; i < 81; i++) if (g[i]) { const b = 1 << g[i]; rows[rowOf(i)] |= b; cols[colOf(i)] |= b; boxes[boxOf(i)] |= b; }
+      let count = 0;
+      function rec() {
+        let best = -1, bestMask = 0, bestN = 10;
+        for (let i = 0; i < 81; i++) {
+          if (g[i]) continue;
+          const m = ~(rows[rowOf(i)] | cols[colOf(i)] | boxes[boxOf(i)]) & 0x3FE;
+          const n = popcount(m);
+          if (n < bestN) { best = i; bestMask = m; bestN = n; if (n === 0) return false; }
+        }
+        if (best === -1) { count++; return fill; }
+        const ds = [];
+        for (let d = 1; d <= 9; d++) if (bestMask & (1 << d)) ds.push(d);
+        if (fill) for (let k = ds.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [ds[k], ds[j]] = [ds[j], ds[k]]; }
+        const r = rowOf(best), c = colOf(best), bx = boxOf(best);
+        for (const d of ds) {
+          const b = 1 << d;
+          g[best] = d; rows[r] |= b; cols[c] |= b; boxes[bx] |= b;
+          if (rec()) return true;
+          g[best] = 0; rows[r] &= ~b; cols[c] &= ~b; boxes[bx] &= ~b;
+          if (count >= limit) return false;
+        }
+        return false;
+      }
+      rec();
+      return count;
+    }
+
+    function generate() {
+      const sol = Array(81).fill(0);
+      solve(sol, 1, true);
+      const puz = sol.slice();
+      const order = [...Array(81).keys()];
+      for (let k = 80; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; }
+      let givens = 81;
+      for (const i of order) {
+        if (givens <= GIVENS) break;
+        const v = puz[i]; puz[i] = 0;
+        if (solve(puz.slice(), 2, false) !== 1) puz[i] = v; else givens--;
+      }
+      return { sol, puz };
+    }
+
+    // ---------- state ----------
+    let sol, given, val, notes, wrong, sel, mistakes, hints, elapsed, notesMode, particles, pulses, done;
+
+    G.onStart(() => {
+      const p = generate();
+      sol = p.sol; given = p.puz.map(v => v > 0); val = p.puz.slice();
+      notes = Array(81).fill(0); wrong = Array(81).fill(false);
+      sel = val.indexOf(0); mistakes = 0; hints = 0; elapsed = 0; notesMode = false;
+      particles = []; pulses = []; done = false;
+    });
+
+    function burst(x, y, color, n = 8, sp = 120) {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, s = G.rand(sp * 0.3, sp);
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: G.rand(0.3, 0.6), color });
+      }
+    }
+    const cx = i => BX + colOf(i) * CELL + CELL / 2, cy = i => BY + rowOf(i) * CELL + CELL / 2;
+    const peers = i => [...Array(81).keys()].filter(j => j !== i && (rowOf(j) === rowOf(i) || colOf(j) === colOf(i) || boxOf(j) === boxOf(i)));
+    const correctCount = () => val.filter((v, i) => !given[i] && v && v === sol[i]).length;
+
+    function unitDone(cells) { return cells.every(j => val[j] === sol[j]); }
+    function checkUnits(i) {
+      const units = [
+        [...Array(9).keys()].map(k => rowOf(i) * 9 + k),
+        [...Array(9).keys()].map(k => k * 9 + colOf(i)),
+        [...Array(81).keys()].filter(j => boxOf(j) === boxOf(i)),
+      ];
+      let any = false;
+      units.forEach(u => { if (unitDone(u)) { any = true; pulses.push({ cells: u, t: 0 }); u.forEach(j => burst(cx(j), cy(j), '#b51bf9', 3, 80)); } });
+      return any;
+    }
+
+    function enter(d) {
+      if (!G.running || done || sel < 0 || given[sel]) return;
+      if (val[sel] === sol[sel] && val[sel]) return; // already solved cell stays
+      if (d === 0) { val[sel] = 0; wrong[sel] = false; notes[sel] = 0; G.sfx('move'); return; }
+      if (notesMode) {
+        if (val[sel]) return;
+        notes[sel] ^= 1 << d; G.sfx('move'); return;
+      }
+      val[sel] = d;
+      if (d !== sol[sel]) {
+        wrong[sel] = true; mistakes++; G.sfx('hit');
+        G.toast('Mistakes: ' + mistakes);
+        return;
+      }
+      wrong[sel] = false; notes[sel] = 0;
+      peers(sel).forEach(j => notes[j] &= ~(1 << d));
+      G.score(correctCount() * 10);
+      burst(cx(sel), cy(sel), '#5ce4ff', 8, 90);
+      G.sfx(checkUnits(sel) ? 'score' : 'tap');
+      checkWin();
+    }
+
+    function hint() {
+      if (!G.running || done) return;
+      let i = sel;
+      if (i < 0 || given[i] || val[i] === sol[i]) i = val.findIndex((v, k) => v !== sol[k]);
+      if (i < 0) return;
+      sel = i; hints++;
+      const keep = notesMode; notesMode = false;
+      val[i] = sol[i]; wrong[i] = false; notes[i] = 0;
+      peers(i).forEach(j => notes[j] &= ~(1 << sol[i]));
+      notesMode = keep;
+      G.toast('Hint used (-200)');
+      G.score(correctCount() * 10);
+      burst(cx(i), cy(i), '#fb9110', 12, 120);
+      checkUnits(i); G.sfx('pop');
+      checkWin();
+    }
+
+    function checkWin() {
+      if (!val.every((v, i) => v === sol[i])) return;
+      done = true;
+      const secs = Math.floor(elapsed);
+      const score = Math.max(300, 3000 - mistakes * 150 - hints * 200 - secs * 2);
+      for (let k = 0; k < 9; k++) burst(G.rand(40, 320), G.rand(80, 380), ['#b51bf9', '#5ce4ff', '#fb9110'][k % 3], 18, 200);
+      setTimeout(() => G.over({ win: true, score, title: 'Perfect calm', text: `${Math.floor(secs / 60)}m ${secs % 60}s · ${mistakes} mistakes · ${hints} hints` }), 1100);
+    }
+
+    // ---------- input ----------
+    function buttonAt(x, y) {
+      const rowY = [ROW1, ROW2];
+      for (let r = 0; r < 2; r++) for (let k = 0; k < 5; k++) {
+        const bx = PX + k * (BW + BG);
+        if (x >= bx && x <= bx + BW && y >= rowY[r] && y <= rowY[r] + BH) return r * 5 + k + 1; // 1..9, 10 = erase
+      }
+      const half = (5 * BW + 4 * BG - BG) / 2;
+      if (y >= ROW3 && y <= ROW3 + 38) {
+        if (x >= PX && x <= PX + half) return 'notes';
+        if (x >= PX + half + BG && x <= PX + 2 * half + BG) return 'hint';
+      }
+      return null;
+    }
+
+    G.pointer(canvas, {
+      down: (x, y) => {
+        if (!G.running) return;
+        const c = Math.floor((x - BX) / CELL), r = Math.floor((y - BY) / CELL);
+        if (c >= 0 && c < 9 && r >= 0 && r < 9) { sel = r * 9 + c; G.sfx('move'); return; }
+        const b = buttonAt(x, y);
+        if (b === 'notes') { notesMode = !notesMode; G.sfx('tap'); }
+        else if (b === 'hint') hint();
+        else if (b === 10) enter(0);
+        else if (b) enter(b);
+      },
+    });
+
+    window.addEventListener('keydown', e => {
+      if (!G.running || !val) return;
+      const k = e.key;
+      let r = rowOf(Math.max(sel, 0)), c = colOf(Math.max(sel, 0));
+      if (k === 'ArrowLeft') c = (c + 8) % 9;
+      else if (k === 'ArrowRight') c = (c + 1) % 9;
+      else if (k === 'ArrowUp') r = (r + 8) % 9;
+      else if (k === 'ArrowDown') r = (r + 1) % 9;
+      else if (/^[1-9]$/.test(k)) { enter(Number(k)); return; }
+      else if (k === 'Backspace' || k === 'Delete' || k === '0') { enter(0); e.preventDefault(); return; }
+      else if (k === 'n' || k === 'N') { notesMode = !notesMode; G.sfx('tap'); return; }
+      else if (k === 'h' || k === 'H') { hint(); return; }
+      else return;
+      sel = r * 9 + c;
+    });
+
+    G.loop(dt => {
+      if (!done) elapsed += dt;
+      particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.93; p.vy *= 0.93; p.life -= dt; });
+      particles = particles.filter(p => p.life > 0);
+      pulses.forEach(p => p.t += dt);
+      pulses = pulses.filter(p => p.t < 0.7);
+    });
+
+    // ---------- drawing ----------
+    function button(x, y, w, h, label, sub, on, dim, col) {
+      ctx.fillStyle = on ? rgba(col, 0.35) : 'rgba(32,14,50,0.9)';
+      ctx.strokeStyle = rgba(col, dim ? 0.2 : 0.7); ctx.lineWidth = 1.5;
+      ctx.shadowBlur = on ? 14 : 0; ctx.shadowColor = col;
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, 12); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+      ctx.globalAlpha = dim ? 0.3 : 1;
+      ctx.fillStyle = '#eadaff'; ctx.font = (sub != null ? '22px' : '14px') + ' Anta, sans-serif';
+      ctx.fillText(label, x + w / 2, y + h / 2 - (sub != null ? 4 : 0) + 1);
+      if (sub != null) { ctx.font = '9px Inter, sans-serif'; ctx.fillStyle = '#a99bc0'; ctx.fillText(sub, x + w / 2, y + h - 8); }
+      ctx.globalAlpha = 1;
+    }
+
+    function draw(ms) {
+      const t = ms / 1000;
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#170a33'); g.addColorStop(1, '#0b0015');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      // zen ripple background
+      ctx.strokeStyle = 'rgba(181,27,249,0.07)'; ctx.lineWidth = 1;
+      for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(W / 2, 230, 60 + k * 50 + (t * 8) % 50, 0, 7); ctx.stroke(); }
+
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const secs = Math.floor(elapsed || 0);
+      ctx.font = '13px Anta, sans-serif';
+      ctx.fillStyle = '#ff4d6d'; ctx.textAlign = 'left'; ctx.fillText('MISTAKES ' + (mistakes || 0), BX + 2, 22);
+      ctx.fillStyle = '#5ce4ff'; ctx.textAlign = 'right'; ctx.fillText(Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'), W - BX - 2, 22);
+      ctx.textAlign = 'center'; ctx.font = '20px Anta, sans-serif'; ctx.fillStyle = '#eadaff';
+      ctx.shadowBlur = 12; ctx.shadowColor = '#b51bf9'; ctx.fillText('SUDOKU ZEN', W / 2, 22); ctx.shadowBlur = 0;
+      ctx.font = '10px Inter, sans-serif'; ctx.fillStyle = '#a99bc0';
+      ctx.fillText(val ? `${81 - val.filter((v, i) => v === sol[i]).length} cells left · hints ${hints}` : 'A fresh puzzle every run', W / 2, 42);
+
+      // board
+      const size = CELL * 9;
+      ctx.fillStyle = 'rgba(11,0,21,0.9)'; ctx.shadowBlur = 18; ctx.shadowColor = '#b51bf9';
+      ctx.beginPath(); ctx.roundRect(BX - 3, BY - 3, size + 6, size + 6, 10); ctx.fill(); ctx.shadowBlur = 0;
+      if (val) {
+        const sv = sel >= 0 ? val[sel] : 0;
+        for (let i = 0; i < 81; i++) {
+          const x = BX + colOf(i) * CELL, y = BY + rowOf(i) * CELL;
+          let bg = null;
+          if (sel >= 0 && (rowOf(i) === rowOf(sel) || colOf(i) === colOf(sel) || boxOf(i) === boxOf(sel))) bg = 'rgba(181,27,249,0.12)';
+          if (sv && val[i] === sv && !wrong[i]) bg = 'rgba(92,228,255,0.18)';
+          if (wrong[i]) bg = 'rgba(255,77,109,0.28)';
+          if (i === sel) bg = 'rgba(251,145,16,0.32)';
+          if (bg) { ctx.fillStyle = bg; ctx.fillRect(x, y, CELL, CELL); }
+        }
+        pulses.forEach(p => {
+          ctx.fillStyle = `rgba(181,27,249,${0.45 * (1 - p.t / 0.7)})`;
+          p.cells.forEach(j => ctx.fillRect(BX + colOf(j) * CELL, BY + rowOf(j) * CELL, CELL, CELL));
+        });
+      }
+      // grid lines
+      for (let k = 0; k <= 9; k++) {
+        const thick = k % 3 === 0;
+        ctx.strokeStyle = thick ? 'rgba(181,27,249,0.85)' : 'rgba(181,27,249,0.25)';
+        ctx.lineWidth = thick ? 2 : 1;
+        ctx.beginPath(); ctx.moveTo(BX + k * CELL, BY); ctx.lineTo(BX + k * CELL, BY + size); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(BX, BY + k * CELL); ctx.lineTo(BX + size, BY + k * CELL); ctx.stroke();
+      }
+      if (val) {
+        for (let i = 0; i < 81; i++) {
+          const x = BX + colOf(i) * CELL, y = BY + rowOf(i) * CELL;
+          if (val[i]) {
+            ctx.font = '22px Anta, sans-serif';
+            if (given[i]) { ctx.fillStyle = '#eadaff'; ctx.shadowBlur = 0; }
+            else if (wrong[i]) { ctx.fillStyle = '#ff4d6d'; ctx.shadowBlur = 10; ctx.shadowColor = '#ff4d6d'; }
+            else { ctx.fillStyle = '#5ce4ff'; ctx.shadowBlur = 10; ctx.shadowColor = '#5ce4ff'; }
+            ctx.fillText(val[i], x + CELL / 2, y + CELL / 2 + 1); ctx.shadowBlur = 0;
+          } else if (notes[i]) {
+            ctx.font = '9px Inter, sans-serif'; ctx.fillStyle = '#c9a6ff';
+            for (let d = 1; d <= 9; d++) if (notes[i] & (1 << d)) {
+              ctx.fillText(d, x + 7 + ((d - 1) % 3) * 12, y + 7 + Math.floor((d - 1) / 3) * 12);
+            }
+          }
+        }
+      } else {
+        // idle: calm sample digits
+        ctx.font = '22px Anta, sans-serif'; ctx.fillStyle = 'rgba(234,218,255,0.5)';
+        [[0, 5], [10, 3], [20, 9], [31, 1], [40, 7], [49, 2], [60, 8], [70, 4], [80, 6]].forEach(([i, d]) =>
+          ctx.fillText(d, BX + colOf(i) * CELL + CELL / 2, BY + rowOf(i) * CELL + CELL / 2 + 1));
+      }
+
+      // pad
+      const left = d => val ? 9 - val.filter((v, i) => v === d && v === sol[i]).length : 9;
+      for (let d = 1; d <= 9; d++) {
+        const r = d <= 5 ? 0 : 1, k = (d - 1) % 5;
+        const n = left(d);
+        button(PX + k * (BW + BG), r ? ROW2 : ROW1, BW, BH, d, n ? n + ' left' : 'done', false, n === 0, '#b51bf9');
+      }
+      button(PX + 4 * (BW + BG), ROW2, BW, BH, 'ERASE', null, false, false, '#ff4d6d');
+      const half = (5 * BW + 4 * BG - BG) / 2;
+      button(PX, ROW3, half, 38, notesMode ? 'NOTES: ON' : 'NOTES: OFF', null, !!notesMode, false, '#5ce4ff');
+      button(PX + half + BG, ROW3, half, 38, 'HINT (-200)', null, false, false, '#fb9110');
+      ctx.font = '10px Inter, sans-serif'; ctx.fillStyle = 'rgba(234,218,255,0.5)';
+      ctx.fillText('Keys: arrows, 1-9, Backspace, N notes, H hint', W / 2, ROW3 + 56);
+
+      if (particles) particles.forEach(p => {
+        ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.color; ctx.shadowBlur = 8; ctx.shadowColor = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 7); ctx.fill();
+      });
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <title>Slide 15 | MetaPlay</title>
+  <link rel="icon" href="/metaplay/img/favicon-package/favicon-32x32.png">
+  <link rel="stylesheet" href="/h5games/_kit/kit.css">
+</head>
+<body>
+  <script src="/metaplay/h5/catalog.js"></script>
+  <script src="/h5games/_kit/kit.js"></script>
+  <script>
+    const G = MP.boot('slide-15');
+    const { canvas, ctx, W, H } = G.canvas(360, 600);
+
+    const N = 4, TS = 76, GAP = 8;
+    const BOARD = N * TS + (N + 1) * GAP;
+    const BX = (W - BOARD) / 2, BY = 150;
+    const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
+
+    let board, tiles, moves, elapsed, particles, solved, started, flash;
+
+    // A 4x4 position is solvable iff (inversions + blank row counted from the bottom, 1-based) is odd.
+    function isSolvable(arr) {
+      const nums = arr.filter(v => v);
+      let inv = 0;
+      for (let i = 0; i < nums.length; i++) for (let j = i + 1; j < nums.length; j++) if (nums[i] > nums[j]) inv++;
+      const blankRowFromBottom = N - Math.floor(arr.indexOf(0) / N);
+      return (inv + blankRowFromBottom) % 2 === 1;
+    }
+    const isSolved = arr => arr.every((v, i) => v === (i === N * N - 1 ? 0 : i + 1));
+
+    function shuffled() {
+      let arr;
+      do {
+        arr = [...Array(N * N).keys()];
+        for (let i = arr.length - 1; i > 0; i--) { const j = G.randInt(0, i); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+        if (!isSolvable(arr)) {
+          // swapping two numbered tiles flips the parity, making it solvable
+          const a = arr.findIndex(v => v), b = arr.findIndex((v, i) => v && i !== a);
+          [arr[a], arr[b]] = [arr[b], arr[a]];
+        }
+      } while (isSolved(arr) || arr.filter((v, i) => v === i + 1).length > 4);
+      return arr;
+    }
+
+    const cellXY = i => [BX + GAP + (i % N) * (TS + GAP), BY + GAP + Math.floor(i / N) * (TS + GAP)];
+
+    function build(arr) {
+      board = arr;
+      tiles = {};
+      arr.forEach((v, i) => { if (v) { const [x, y] = cellXY(i); tiles[v] = { x, y, glow: 0 }; } });
+    }
+
+    G.onStart(() => {
+      build(shuffled());
+      moves = 0; elapsed = 0; particles = []; solved = false; started = false; flash = 0;
+    });
+    build([...Array(N * N - 1).keys()].map(i => i + 1).concat(0));
+
+    function burst(x, y, color, n = 10, sp = 140) {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, s = G.rand(sp * 0.3, sp);
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: G.rand(0.3, 0.6), color });
+      }
+    }
+
+    // Slide the tile at index i (and any tiles between it and the gap) toward the gap
+    function slideFrom(i) {
+      if (!G.running || solved) return false;
+      const gap = board.indexOf(0);
+      const gr = Math.floor(gap / N), gc = gap % N, r = Math.floor(i / N), c = i % N;
+      if (i === gap || (r !== gr && c !== gc)) return false;
+      const step = r === gr ? (c > gc ? 1 : -1) : (r > gr ? N : -N);
+      let g = gap, count = 0;
+      while (g !== i) { const nxt = g + step; board[g] = board[nxt]; board[nxt] = 0; g = nxt; count++; }
+      moves += count; started = true;
+      G.sfx('move');
+      checkTiles();
+      return true;
+    }
+
+    function checkTiles() {
+      let placed = 0;
+      board.forEach((v, i) => { if (v && v === i + 1) placed++; });
+      board.forEach((v, i) => {
+        if (v && v === i + 1 && tiles[v].wasOk === false) { tiles[v].glow = 1; const [x, y] = cellXY(i); burst(x + TS / 2, y + TS / 2, '#5ce4ff', 6, 90); }
+        if (v) tiles[v].wasOk = v === i + 1;
+      });
+      if (isSolved(board)) {
+        solved = true; flash = 1;
+        const secs = Math.floor(elapsed);
+        const score = Math.max(100, 1000 + Math.max(0, 300 - moves) * 4 + Math.max(0, 240 - secs) * 3);
+        G.score(score);
+        for (let k = 0; k < 15; k++) { const [x, y] = cellXY(k); burst(x + TS / 2, y + TS / 2, ['#5ce4ff', '#ff2ed9', '#fb9110'][k % 3], 10, 200); }
+        setTimeout(() => G.over({ win: true, score, title: 'Solved!', text: `${moves} moves in ${secs}s` }), 1000);
+      }
+    }
+
+    // Direction = the way a tile moves into the gap
+    function slideDir(d) {
+      const gap = board.indexOf(0), gr = Math.floor(gap / N), gc = gap % N;
+      let r = gr, c = gc;
+      if (d === 'left') c = gc + 1; else if (d === 'right') c = gc - 1;
+      else if (d === 'up') r = gr + 1; else if (d === 'down') r = gr - 1;
+      if (r < 0 || c < 0 || r >= N || c >= N) { G.sfx('tap'); return; }
+      slideFrom(r * N + c);
+    }
+
+    G.swipe(canvas, d => { if (G.running) slideDir(d); });
+    let downAt = null;
+    G.pointer(canvas, {
+      down: (x, y) => { downAt = [x, y]; },
+      up: (x, y) => {
+        if (!downAt || Math.hypot(x - downAt[0], y - downAt[1]) > 18) { downAt = null; return; }
+        downAt = null;
+        const c = Math.floor((x - BX - GAP / 2) / (TS + GAP)), r = Math.floor((y - BY - GAP / 2) / (TS + GAP));
+        if (c >= 0 && r >= 0 && c < N && r < N && !slideFrom(r * N + c) && G.running && !solved) G.sfx('tap');
+      },
+    });
+
+    G.loop(dt => {
+      if (started && !solved) elapsed += dt;
+      const k = Math.min(1, dt * 22);
+      board.forEach((v, i) => {
+        if (!v) return;
+        const t = tiles[v], [x, y] = cellXY(i);
+        t.x += (x - t.x) * k; t.y += (y - t.y) * k;
+        if (t.glow > 0) t.glow = Math.max(0, t.glow - dt * 2);
+      });
+      particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; p.life -= dt; });
+      particles = particles.filter(p => p.life > 0);
+      if (flash > 0) flash = Math.max(0, flash - dt * 0.8);
+    });
+
+    function stat(x, label, value, col) {
+      ctx.fillStyle = 'rgba(2,24,56,0.85)'; ctx.strokeStyle = rgba(col, 0.45); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(x, 52, 104, 50, 12); ctx.fill(); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#a99bc0'; ctx.font = '10px Inter, sans-serif'; ctx.fillText(label, x + 52, 66);
+      ctx.fillStyle = col; ctx.font = '20px Anta, sans-serif'; ctx.shadowBlur = 8; ctx.shadowColor = col;
+      ctx.fillText(value, x + 52, 86); ctx.shadowBlur = 0;
+    }
+
+    function draw(ms) {
+      const t = ms / 1000;
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#0d1640'); g.addColorStop(1, '#12062a');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '26px Anta, sans-serif'; ctx.fillStyle = '#eadaff'; ctx.shadowBlur = 14; ctx.shadowColor = '#5ce4ff';
+      ctx.fillText('SLIDE 15', W / 2, 26); ctx.shadowBlur = 0;
+      const placed = board.filter((v, i) => v && v === i + 1).length;
+      const secs = Math.floor(elapsed || 0);
+      stat(12, 'MOVES', moves || 0, '#5ce4ff');
+      stat(128, 'IN PLACE', placed + '/15', '#fb9110');
+      stat(244, 'TIME', Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'), '#ff2ed9');
+
+      ctx.fillStyle = 'rgba(11,0,21,0.85)'; ctx.strokeStyle = rgba('#5ce4ff', 0.5 + (flash || 0) * 0.5); ctx.lineWidth = 2;
+      ctx.shadowBlur = 16 + (flash || 0) * 30; ctx.shadowColor = '#5ce4ff';
+      ctx.beginPath(); ctx.roundRect(BX, BY, BOARD, BOARD, 18); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+      // gap hint
+      const gi = board.indexOf(0), [gx, gy] = cellXY(gi);
+      ctx.strokeStyle = 'rgba(92,228,255,0.25)'; ctx.setLineDash([6, 6]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(gx + 3, gy + 3, TS - 6, TS - 6, 12); ctx.stroke(); ctx.setLineDash([]);
+
+      board.forEach((v, i) => {
+        if (!v) return;
+        const tl = tiles[v];
+        const ok = v === i + 1;
+        const col = ok ? '#5ce4ff' : '#b51bf9';
+        ctx.save();
+        ctx.shadowBlur = 10 + tl.glow * 24; ctx.shadowColor = col;
+        const gr = ctx.createLinearGradient(tl.x, tl.y, tl.x, tl.y + TS);
+        gr.addColorStop(0, ok ? '#11406b' : '#3b1470'); gr.addColorStop(1, ok ? '#08203d' : '#200a42');
+        ctx.fillStyle = gr; ctx.strokeStyle = col; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(tl.x, tl.y, TS, TS, 14); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.beginPath(); ctx.roundRect(tl.x + 4, tl.y + 4, TS - 8, TS * 0.4, 10); ctx.fill();
+        ctx.font = '32px Anta, sans-serif'; ctx.fillStyle = ok ? '#eaffff' : '#eadaff';
+        ctx.shadowBlur = 12; ctx.shadowColor = ok ? '#5ce4ff' : '#ff2ed9';
+        ctx.fillText(v, tl.x + TS / 2, tl.y + TS / 2 + 2);
+        ctx.restore();
+      });
+
+      if (particles) particles.forEach(p => {
+        ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.color; ctx.shadowBlur = 8; ctx.shadowColor = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 7); ctx.fill();
+      });
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+      ctx.font = '12px Inter, sans-serif'; ctx.fillStyle = 'rgba(234,218,255,0.55)';
+      ctx.fillText('Tap a tile in line with the gap, or swipe / arrows', W / 2, BY + BOARD + 26);
+      ctx.fillText('Cyan tiles are already in the right spot', W / 2, BY + BOARD + 46);
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

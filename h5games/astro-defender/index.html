@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <title>Astro Defender | MetaPlay</title>
+  <link rel="icon" href="/metaplay/img/favicon-package/favicon-32x32.png">
+  <link rel="stylesheet" href="/h5games/_kit/kit.css">
+</head>
+<body>
+  <script src="/metaplay/h5/catalog.js"></script>
+  <script src="/h5games/_kit/kit.js"></script>
+  <script>
+    const G = MP.boot('astro-defender');
+    const { canvas, ctx, W, H } = G.canvas(360, 640);
+    const SHIP_Y = 570;
+
+    const stars = Array.from({ length: 80 }, () => ({ x: Math.random() * W, y: Math.random() * H, z: G.rand(0.2, 1) }));
+    const TYPES = {
+      drone: { hp: 1, r: 13, color: '#ff2ed9', pts: 10 },
+      dart: { hp: 2, r: 12, color: '#b51bf9', pts: 20 },
+      brute: { hp: 6, r: 22, color: '#fb9110', pts: 60 },
+    };
+
+    let ship, shots, foes, bullets, particles, pickups, time, fireT, spawnT, hp, invul, power, powerT, shake, kills, dragFrom;
+
+    function reset() {
+      ship = { x: W / 2, tx: W / 2 };
+      shots = []; foes = []; bullets = []; particles = []; pickups = [];
+      time = 0; fireT = 0; spawnT = 1; hp = 3; invul = 0; power = 1; powerT = 0; shake = 0; kills = 0;
+    }
+    reset();
+    G.onStart(reset);
+
+    G.pointer(canvas, {
+      down: (x) => { dragFrom = { px: x, sx: ship.x }; },
+      move: (x, y, e, down) => {
+        if (down && dragFrom) ship.tx = dragFrom.sx + (x - dragFrom.px) * 1.15;
+        else if (!down && e.pointerType === 'mouse') ship.tx = x;
+      },
+      up: () => { dragFrom = null; },
+    });
+
+    function burst(x, y, color, n = 14, sp = 140) {
+      for (let i = 0; i < n; i++) particles.push({ x, y, vx: G.rand(-sp, sp), vy: G.rand(-sp, sp), life: G.rand(0.3, 0.7), color });
+    }
+
+    function spawnWave() {
+      const d = time / 30; // difficulty
+      const roll = Math.random();
+      if (roll < 0.45) {
+        // line of drones snaking down
+        const n = 4 + Math.min(4, Math.floor(d * 2));
+        const cx = G.rand(80, W - 80), amp = G.rand(40, 90);
+        for (let i = 0; i < n; i++) foes.push(makeFoe('drone', cx, -20 - i * 36, { amp, ph: i * 0.6, cx }));
+      } else if (roll < 0.8 || time < 20) {
+        // darts diving in a V
+        const n = 3 + Math.min(3, Math.floor(d));
+        for (let i = 0; i < n; i++) {
+          const off = (i - (n - 1) / 2) * 46;
+          foes.push(makeFoe('dart', W / 2 + off, -20 - Math.abs(off) * 0.8, { amp: 0, ph: 0, cx: W / 2 + off }));
+        }
+      } else {
+        foes.push(makeFoe('brute', G.rand(70, W - 70), -30, { amp: 30, ph: 0, cx: 0 }));
+        if (d > 1.5) foes.push(makeFoe('brute', G.rand(70, W - 70), -110, { amp: 30, ph: 1, cx: 0 }));
+      }
+      spawnT = Math.max(1.1, 3.2 - d * 0.6);
+    }
+
+    function makeFoe(type, x, y, path) {
+      const T = TYPES[type], d = time / 30;
+      return {
+        type, x, y, hp: T.hp + (type !== 'drone' ? Math.floor(d / 2) : 0), r: T.r, color: T.color, pts: T.pts,
+        vy: (type === 'brute' ? 42 : type === 'dart' ? 95 : 75) + d * 14,
+        fire: G.rand(0.8, 2.5), t: 0, flash: 0, ...path,
+      };
+    }
+
+    function hurt() {
+      if (invul > 0) return;
+      hp--; invul = 1.6; shake = 0.4; G.sfx('hit');
+      burst(ship.x, SHIP_Y, '#5ce4ff', 22, 180);
+      if (power > 1) { power--; }
+      if (hp <= 0) {
+        burst(ship.x, SHIP_Y, '#fb9110', 40, 240);
+        G.over({ text: 'Survived ' + Math.floor(time) + 's · ' + kills + ' drones down' });
+      } else G.toast(hp === 1 ? 'SHIELD CRITICAL' : 'SHIELD ' + hp + '/3');
+    }
+
+    let scoreClock = 0;
+    G.loop(dt => {
+      time += dt;
+      const d = time / 30;
+      // ship
+      const kd = (G.keys.has('right') ? 1 : 0) - (G.keys.has('left') ? 1 : 0);
+      if (kd) { ship.x = G.clamp(ship.x + kd * 330 * dt, 20, W - 20); ship.tx = ship.x; }
+      ship.tx = G.clamp(ship.tx, 20, W - 20);
+      ship.x += (ship.tx - ship.x) * Math.min(1, dt * 16);
+      invul = Math.max(0, invul - dt);
+      if (powerT > 0 && (powerT -= dt) <= 0) { power = 1; G.toast('POWER DOWN'); }
+
+      // auto-fire
+      if ((fireT -= dt) <= 0) {
+        fireT = 0.17;
+        shots.push({ x: ship.x, y: SHIP_Y - 20, vx: 0 });
+        if (power >= 2) { shots.push({ x: ship.x - 10, y: SHIP_Y - 12, vx: -40 }); shots.push({ x: ship.x + 10, y: SHIP_Y - 12, vx: 40 }); }
+        if (power >= 3) { shots.push({ x: ship.x - 14, y: SHIP_Y - 8, vx: -130 }); shots.push({ x: ship.x + 14, y: SHIP_Y - 8, vx: 130 }); }
+      }
+      shots.forEach(s => { s.y -= 620 * dt; s.x += s.vx * dt; });
+      shots = shots.filter(s => s.y > -10 && !s.dead);
+
+      // spawns
+      if ((spawnT -= dt) <= 0) spawnWave();
+
+      // foes
+      foes.forEach(f => {
+        f.t += dt; f.y += f.vy * dt; f.flash = Math.max(0, f.flash - dt);
+        if (f.type === 'drone') f.x = f.cx + Math.sin(f.t * 2.2 + f.ph) * f.amp;
+        else if (f.type === 'dart') { if (f.y > 140 && !f.dive) { f.dive = true; f.dx = Math.sign(ship.x - f.x) * G.rand(40, 90); } if (f.dive) f.x += f.dx * dt; }
+        else f.x += Math.sin(f.t * 1.3 + f.ph) * 40 * dt;
+        f.x = G.clamp(f.x, 12, W - 12);
+        if (f.y > 20 && f.y < SHIP_Y - 120 && (f.fire -= dt) <= 0) {
+          f.fire = Math.max(0.7, G.rand(1.6, 3.2) - d * 0.35);
+          const sp = 190 + d * 30;
+          if (f.type === 'brute') {
+            for (const a of [-0.3, 0, 0.3]) bullets.push({ x: f.x, y: f.y + 16, vx: Math.sin(a) * sp, vy: Math.cos(a) * sp });
+          } else if (Math.random() < 0.45 + d * 0.1) {
+            const a = Math.atan2(SHIP_Y - f.y, ship.x - f.x);
+            bullets.push({ x: f.x, y: f.y + 10, vx: Math.cos(a) * sp * 0.6, vy: Math.max(120, Math.sin(a) * sp) });
+          }
+        }
+        // shots vs foe
+        for (const s of shots) {
+          if (!s.dead && Math.abs(s.x - f.x) < f.r + 3 && Math.abs(s.y - f.y) < f.r + 6) {
+            s.dead = true; f.hp--; f.flash = 0.08;
+            burst(s.x, s.y, '#eadaff', 3, 60);
+            if (f.hp <= 0) {
+              f.dead = true; kills++;
+              G.addScore(f.pts); G.sfx(f.type === 'brute' ? 'score' : 'pop');
+              burst(f.x, f.y, f.color, f.type === 'brute' ? 34 : 16, f.type === 'brute' ? 200 : 140);
+              if (f.type === 'brute' || Math.random() < 0.06) pickups.push({ x: f.x, y: f.y, t: 0 });
+              break;
+            }
+          }
+        }
+        // collision with ship
+        if (!f.dead && Math.abs(f.x - ship.x) < f.r + 12 && Math.abs(f.y - SHIP_Y) < f.r + 12) {
+          f.dead = true; burst(f.x, f.y, f.color, 18); hurt();
+        }
+      });
+      foes = foes.filter(f => !f.dead && f.y < H + 40);
+
+      bullets.forEach(b => {
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        if (Math.abs(b.x - ship.x) < 11 && Math.abs(b.y - SHIP_Y) < 14) { b.dead = true; hurt(); }
+      });
+      bullets = bullets.filter(b => !b.dead && b.y < H + 10 && b.x > -10 && b.x < W + 10);
+
+      pickups.forEach(p => {
+        p.t += dt; p.y += 90 * dt;
+        if (Math.abs(p.x - ship.x) < 24 && Math.abs(p.y - SHIP_Y) < 24) {
+          p.dead = true; G.sfx('score'); burst(p.x, p.y, '#5ce4ff', 20);
+          if (hp < 3 && Math.random() < 0.4) { hp++; G.toast('SHIELD +1'); }
+          else { power = Math.min(3, power + 1); powerT = 12; G.toast(power === 3 ? 'MAX POWER' : 'TRIPLE SHOT'); }
+          G.addScore(25);
+        }
+      });
+      pickups = pickups.filter(p => !p.dead && p.y < H + 20);
+
+      // survival points
+      scoreClock += dt;
+      if (scoreClock >= 1) { scoreClock -= 1; G.addScore(1); }
+
+      stars.forEach(s => { s.y += (30 + s.z * 120) * dt; if (s.y > H) { s.y = 0; s.x = Math.random() * W; } });
+      particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; });
+      particles = particles.filter(p => p.life > 0);
+      shake = Math.max(0, shake - dt);
+    });
+
+    function drawShip(x, y, t) {
+      ctx.save(); ctx.translate(x, y);
+      if (invul > 0 && Math.floor(t / 80) % 2) ctx.globalAlpha = 0.35;
+      // flame
+      ctx.shadowBlur = 16; ctx.shadowColor = '#fb9110'; ctx.fillStyle = '#fb9110';
+      const fl = 10 + Math.sin(t / 40) * 4;
+      ctx.beginPath(); ctx.moveTo(-6, 14); ctx.lineTo(0, 14 + fl); ctx.lineTo(6, 14); ctx.fill();
+      ctx.shadowColor = '#5ce4ff'; ctx.fillStyle = '#5ce4ff';
+      ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(8, -4); ctx.lineTo(20, 10); ctx.lineTo(18, 16); ctx.lineTo(6, 12); ctx.lineTo(-6, 12); ctx.lineTo(-18, 16); ctx.lineTo(-20, 10); ctx.lineTo(-8, -4); ctx.closePath(); ctx.fill();
+      ctx.shadowBlur = 0; ctx.fillStyle = '#0b0015';
+      ctx.beginPath(); ctx.ellipse(0, -4, 4, 8, 0, 0, 7); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFoe(f) {
+      ctx.save(); ctx.translate(f.x, f.y);
+      ctx.shadowBlur = 14; ctx.shadowColor = f.color; ctx.fillStyle = f.flash > 0 ? '#ffffff' : f.color;
+      if (f.type === 'drone') {
+        ctx.beginPath(); ctx.arc(0, 0, f.r * 0.7, 0, 7); ctx.fill();
+        ctx.fillRect(-f.r, -2, f.r * 2, 4);
+        ctx.beginPath(); ctx.moveTo(-f.r, -6); ctx.lineTo(-f.r - 4, 6); ctx.lineTo(-f.r + 4, 6); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(f.r, -6); ctx.lineTo(f.r + 4, 6); ctx.lineTo(f.r - 4, 6); ctx.fill();
+      } else if (f.type === 'dart') {
+        ctx.beginPath(); ctx.moveTo(0, f.r + 4); ctx.lineTo(f.r, -f.r); ctx.lineTo(0, -f.r * 0.4); ctx.lineTo(-f.r, -f.r); ctx.closePath(); ctx.fill();
+      } else {
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + Math.PI / 6; ctx.lineTo(Math.cos(a) * f.r, Math.sin(a) * f.r); }
+        ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0; ctx.fillStyle = '#0b0015';
+        ctx.beginPath(); ctx.arc(0, 2, f.r * 0.42, 0, 7); ctx.fill();
+        ctx.fillStyle = '#ff2ed9'; ctx.beginPath(); ctx.arc(0, 2, f.r * 0.2, 0, 7); ctx.fill();
+      }
+      if (f.type !== 'brute') { ctx.shadowBlur = 0; ctx.fillStyle = '#0b0015'; ctx.beginPath(); ctx.arc(0, 0, 3, 0, 7); ctx.fill(); }
+      ctx.restore();
+    }
+
+    function draw(t) {
+      ctx.save();
+      if (shake > 0) ctx.translate(G.rand(-1, 1) * shake * 12, G.rand(-1, 1) * shake * 12);
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#050a24'); bg.addColorStop(1, '#12062a');
+      ctx.fillStyle = bg; ctx.fillRect(-20, -20, W + 40, H + 40);
+      stars.forEach(s => { ctx.globalAlpha = 0.3 + s.z * 0.6; ctx.fillStyle = s.z > 0.8 ? '#5ce4ff' : '#eadaff'; ctx.fillRect(s.x, s.y, s.z * 2, s.z * 2 + (G.running ? s.z * 4 : 0)); });
+      ctx.globalAlpha = 1;
+
+      // player shots
+      ctx.shadowBlur = 10; ctx.shadowColor = '#5ce4ff'; ctx.fillStyle = '#c9f6ff';
+      shots.forEach(s => { ctx.beginPath(); ctx.roundRect(s.x - 2, s.y - 8, 4, 14, 2); ctx.fill(); });
+      foes.forEach(drawFoe);
+      // enemy bullets
+      ctx.shadowBlur = 12; ctx.shadowColor = '#ff2ed9'; ctx.fillStyle = '#ffb3f3';
+      bullets.forEach(b => { ctx.beginPath(); ctx.arc(b.x, b.y, 4.5, 0, 7); ctx.fill(); });
+      // pickups
+      pickups.forEach(p => {
+        const s = 1 + Math.sin(p.t * 8) * 0.12;
+        ctx.shadowBlur = 16; ctx.shadowColor = '#5ce4ff'; ctx.strokeStyle = '#5ce4ff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 11 * s, 0, 7); ctx.stroke();
+        ctx.fillStyle = '#5ce4ff'; ctx.font = '12px Anta, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('P', p.x, p.y + 1);
+      });
+      ctx.shadowBlur = 0;
+      if (hp > 0) drawShip(ship.x, SHIP_Y, t);
+      particles.forEach(p => { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.color; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); });
+      ctx.globalAlpha = 1;
+
+      // HUD: shield pips
+      ctx.font = '13px Anta, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#eadaff';
+      ctx.fillText('SHIELD', 12, 20);
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = i < hp ? '#5ce4ff' : 'rgba(92,228,255,0.18)';
+        ctx.shadowBlur = i < hp ? 8 : 0; ctx.shadowColor = '#5ce4ff';
+        ctx.beginPath(); ctx.roundRect(70 + i * 22, 14, 18, 12, 3); ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      if (power > 1) { ctx.fillStyle = '#fb9110'; ctx.textAlign = 'right'; ctx.fillText('POWER x' + power, W - 12, 20); }
+      ctx.restore();
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

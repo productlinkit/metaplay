@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#3a1408"/>
+      <stop offset="0.55" stop-color="#1c0820"/>
+      <stop offset="1" stop-color="#0b0015"/>
+    </linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a1670"/>
+      <stop offset="1" stop-color="#25094a"/>
+    </linearGradient>
+    <radialGradient id="flash" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fb9110" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#fb9110" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <!-- grid of cells -->
+  <g transform="translate(60 70)">
+    <g fill="url(#tile)" stroke="#b51bf9" stroke-opacity="0.6" stroke-width="2">
+      <rect x="0" y="0" width="76" height="76" rx="12"/><rect x="80" y="0" width="76" height="76" rx="12"/><rect x="160" y="0" width="76" height="76" rx="12"/><rect x="320" y="0" width="76" height="76" rx="12"/><rect x="400" y="0" width="76" height="76" rx="12"/>
+      <rect x="0" y="80" width="76" height="76" rx="12"/><rect x="400" y="80" width="76" height="76" rx="12"/>
+      <rect x="0" y="160" width="76" height="76" rx="12"/><rect x="400" y="160" width="76" height="76" rx="12"/>
+      <rect x="0" y="240" width="76" height="76" rx="12"/><rect x="80" y="240" width="76" height="76" rx="12"/><rect x="400" y="240" width="76" height="76" rx="12"/>
+      <rect x="0" y="320" width="76" height="76" rx="12"/><rect x="80" y="320" width="76" height="76" rx="12"/><rect x="160" y="320" width="76" height="76" rx="12"/><rect x="240" y="320" width="76" height="76" rx="12"/><rect x="320" y="320" width="76" height="76" rx="12"/><rect x="400" y="320" width="76" height="76" rx="12"/>
+      <rect x="240" y="0" width="76" height="76" rx="12"/>
+    </g>
+    <g fill="#5ce4ff" fill-opacity="0.06">
+      <rect x="80" y="80" width="316" height="236" rx="12"/>
+    </g>
+    <g font-family="Anta, Arial Black, sans-serif" font-size="46" text-anchor="middle" filter="url(#glow)">
+      <text x="118" y="135" fill="#5ce4ff">1</text>
+      <text x="198" y="135" fill="#b6ff3b">2</text>
+      <text x="358" y="135" fill="#5ce4ff">1</text>
+      <text x="118" y="215" fill="#b6ff3b">2</text>
+      <text x="358" y="215" fill="#fb9110">3</text>
+      <text x="198" y="295" fill="#5ce4ff">1</text>
+      <text x="278" y="295" fill="#ff2ed9">4</text>
+    </g>
+    <!-- flags -->
+    <g filter="url(#glow)">
+      <path d="M268 14v48" stroke="#eadaff" stroke-width="5" stroke-linecap="round"/>
+      <path d="M268 14l34 13-34 13z" fill="#fb9110"/>
+      <path d="M28 334v48" stroke="#eadaff" stroke-width="5" stroke-linecap="round"/>
+      <path d="M28 334l34 13-34 13z" fill="#fb9110"/>
+    </g>
+  </g>
+  <!-- the mine -->
+  <circle cx="300" cy="270" r="130" fill="url(#flash)"/>
+  <g transform="translate(300 270)" filter="url(#glow)">
+    <g stroke="#ff2ed9" stroke-width="12" stroke-linecap="round">
+      <path d="M-78 0H78M0 -78V78M-55 -55L55 55M55 -55L-55 55"/>
+    </g>
+    <circle r="50" fill="#ff2ed9"/>
+    <circle cx="-16" cy="-16" r="12" fill="#ffffff"/>
+  </g>
+  <text x="300" y="672" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="82" font-weight="700" fill="#eadaff" letter-spacing="6">MINE</text>
+  <text x="300" y="746" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="56" font-weight="700" fill="#fb9110" letter-spacing="16" filter="url(#glow)">GRID</text>
+</svg>

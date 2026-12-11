@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <title>Stack Tower | MetaPlay</title>
+  <link rel="icon" href="/metaplay/img/favicon-package/favicon-32x32.png">
+  <link rel="stylesheet" href="/h5games/_kit/kit.css">
+</head>
+<body>
+  <script src="/metaplay/h5/catalog.js"></script>
+  <script src="/h5games/_kit/kit.js"></script>
+  <script>
+    const G = MP.boot('stack-tower');
+    const { canvas, ctx, W, H } = G.canvas(360, 640);
+    const BH = 28, BASE_W = 200, BASE_Y = 560, PERFECT = 5;
+    const PALETTE = ['#b51bf9', '#ff2ed9', '#fb9110', '#5ce4ff'];
+
+    let startedAt = 0;
+    let tower, cur, chips, particles, cam, camT, floors, streak, dropping, flashT, ripple, labelT, label;
+
+    function colorAt(i) {
+      // smooth blend through the neon palette as the tower grows
+      const k = (i / 4) % PALETTE.length, a = Math.floor(k), f = k - a;
+      const c1 = hex(PALETTE[a]), c2 = hex(PALETTE[(a + 1) % PALETTE.length]);
+      return `rgb(${c1[0] + (c2[0] - c1[0]) * f | 0},${c1[1] + (c2[1] - c1[1]) * f | 0},${c1[2] + (c2[2] - c1[2]) * f | 0})`;
+    }
+    function hex(h) { return [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); }
+
+    function speedFor(n) { return Math.min(430, 150 + n * 9); }
+
+    function spawnBlock() {
+      const top = tower[tower.length - 1], n = tower.length;
+      const fromLeft = n % 2 === 1;
+      cur = { x: fromLeft ? -top.w + 20 : W - 20, w: top.w, dir: fromLeft ? 1 : -1, i: n, sp: speedFor(n) };
+    }
+
+    function reset() {
+      tower = [{ x: (W - BASE_W) / 2, w: BASE_W, i: 0 }];
+      startedAt = performance.now();
+      chips = []; particles = []; cam = 0; camT = 0; floors = 0; streak = 0; dropping = false; flashT = 0; ripple = null; labelT = 0;
+      spawnBlock();
+    }
+    reset();
+    G.onStart(reset);
+
+    function yOf(i) { return BASE_Y - i * BH + cam; }
+
+    function drop() {
+      if (!G.running || !cur || performance.now() - startedAt < 250) return;
+      const top = tower[tower.length - 1];
+      let x = cur.x, w = cur.w;
+      const diff = x - top.x;
+      if (Math.abs(diff) <= PERFECT) {
+        x = top.x; streak++;
+        // perfect streaks regrow the block a little
+        if (streak >= 3) { const grow = Math.min(10, BASE_W - w); x -= grow / 2; w += grow; }
+        G.sfx('score');
+        G.addScore(1 + Math.min(streak, 5));
+        label = streak > 1 ? 'PERFECT x' + streak : 'PERFECT'; labelT = 0.9;
+        ripple = { x, w, y: cur.i, t: 0 };
+        for (let i = 0; i < 18; i++) particles.push({ x: x + Math.random() * w, y: yOf(cur.i) + BH / 2, vx: G.rand(-90, 90), vy: G.rand(-140, -30), life: G.rand(0.4, 0.8), color: '#eadaff' });
+      } else {
+        const left = Math.max(x, top.x), right = Math.min(x + w, top.x + top.w);
+        const overlap = right - left;
+        if (overlap <= 0) {
+          chips.push({ x, w, i: cur.i, vy: 0, vx: cur.dir * 60, rot: 0, vr: cur.dir * 2, y: yOf(cur.i), color: colorAt(cur.i) });
+          cur = null; G.sfx('hit');
+          G.over({ text: 'Tower height: ' + floors + (floors === 1 ? ' floor' : ' floors') });
+          return;
+        }
+        // cut-off chip
+        const cx = x < top.x ? x : right, cw = w - overlap;
+        chips.push({ x: cx, w: cw, i: cur.i, vy: 0, vx: (x < top.x ? -1 : 1) * 40, rot: 0, vr: (x < top.x ? -1 : 1) * G.rand(1, 3), y: yOf(cur.i), color: colorAt(cur.i) });
+        x = left; w = overlap; streak = 0;
+        G.sfx('pop'); G.addScore(1);
+      }
+      tower.push({ x, w, i: cur.i });
+      floors++;
+      if (floors % 10 === 0) G.toast(floors + ' FLOORS!');
+      // camera keeps the top of the tower around the middle
+      camT = Math.max(0, (tower.length - 10) * BH);
+      spawnBlock();
+    }
+
+    G.pointer(canvas, { down: () => drop() });
+    window.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'ArrowDown' || e.key === 'Enter') && !e.repeat && G.running) drop(); });
+
+    G.loop(dt => {
+      if (cur) {
+        cur.x += cur.dir * cur.sp * dt;
+        const minX = -cur.w * 0.5 - 10, maxX = W - cur.w * 0.5 + 10;
+        if (cur.x > maxX) { cur.x = maxX; cur.dir = -1; }
+        if (cur.x < minX) { cur.x = minX; cur.dir = 1; }
+      }
+      cam += (camT - cam) * Math.min(1, dt * 6);
+      chips.forEach(c => { c.vy += 900 * dt; c.y += c.vy * dt; c.x += c.vx * dt; c.rot += c.vr * dt; });
+      chips = chips.filter(c => c.y < H + 200);
+      particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 200 * dt; p.life -= dt; });
+      particles = particles.filter(p => p.life > 0);
+      if (ripple && (ripple.t += dt) > 0.5) ripple = null;
+      labelT = Math.max(0, labelT - dt);
+    });
+
+    function block(x, y, w, color, alpha = 1) {
+      ctx.globalAlpha = alpha;
+      ctx.shadowBlur = 14; ctx.shadowColor = color; ctx.fillStyle = color;
+      ctx.beginPath(); ctx.roundRect(x, y, w, BH - 3, 5); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(x + 4, y + 3, Math.max(0, w - 8), 3);
+      ctx.fillStyle = 'rgba(11,0,21,0.25)'; ctx.fillRect(x + 2, y + BH - 8, Math.max(0, w - 4), 4);
+      ctx.globalAlpha = 1;
+    }
+
+    function draw(t) {
+      // background shifts slowly as you climb
+      const h = Math.min(1, (cam / BH) / 80);
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, h > 0.5 ? '#05020f' : '#0b0015'); bg.addColorStop(1, '#2a0b4a');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      // parallax stars / lines
+      ctx.fillStyle = 'rgba(234,218,255,0.35)';
+      for (let i = 0; i < 40; i++) {
+        const sy = ((i * 97 + cam * 0.3) % (H + 20)) - 10;
+        ctx.fillRect((i * 151) % W, sy, 2, 2);
+      }
+      ctx.strokeStyle = 'rgba(181,27,249,0.10)'; ctx.lineWidth = 1;
+      for (let y = (cam * 0.5) % 40; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+      // ground plinth
+      const gy = BASE_Y + BH + cam;
+      if (gy < H + 10) {
+        ctx.fillStyle = '#12062a'; ctx.fillRect(0, gy - 3, W, H - gy + 3);
+        ctx.shadowBlur = 12; ctx.shadowColor = '#b51bf9'; ctx.fillStyle = '#b51bf9'; ctx.fillRect(0, gy - 3, W, 2); ctx.shadowBlur = 0;
+      }
+
+      tower.forEach(b => { const y = yOf(b.i); if (y > -BH && y < H) block(b.x, y, b.w, colorAt(b.i)); });
+      if (ripple) {
+        const k = ripple.t / 0.5, y = yOf(ripple.y);
+        ctx.strokeStyle = 'rgba(234,218,255,' + (1 - k) + ')'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(ripple.x - k * 14, y - k * 8, ripple.w + k * 28, BH - 3 + k * 16, 7); ctx.stroke();
+      }
+      if (cur) {
+        const y = yOf(cur.i);
+        // drop guide
+        const top = tower[tower.length - 1];
+        ctx.fillStyle = 'rgba(234,218,255,0.05)'; ctx.fillRect(top.x, y, top.w, BH);
+        block(cur.x, y, cur.w, colorAt(cur.i));
+      }
+      chips.forEach(c => {
+        ctx.save(); ctx.translate(c.x + c.w / 2, c.y + BH / 2); ctx.rotate(c.rot);
+        block(-c.w / 2, -BH / 2, c.w, c.color, 0.85);
+        ctx.restore();
+      });
+      particles.forEach(p => { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.color; ctx.fillRect(p.x - 2, p.y - 2, 3, 3); });
+      ctx.globalAlpha = 1;
+
+      // height + labels
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '54px Anta, sans-serif'; ctx.fillStyle = 'rgba(234,218,255,0.9)';
+      ctx.shadowBlur = 18; ctx.shadowColor = '#b51bf9'; ctx.fillText(floors, W / 2, 80); ctx.shadowBlur = 0;
+      ctx.font = '12px Anta, sans-serif'; ctx.fillStyle = 'rgba(234,218,255,0.6)'; ctx.fillText('FLOORS', W / 2, 115);
+      if (labelT > 0) {
+        ctx.globalAlpha = Math.min(1, labelT * 2);
+        ctx.font = '22px Anta, sans-serif'; ctx.fillStyle = '#fb9110'; ctx.shadowBlur = 12; ctx.shadowColor = '#fb9110';
+        ctx.fillText(label, W / 2, 160 - (0.9 - labelT) * 20); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+      }
+      if (G.running && floors === 0) {
+        ctx.font = '15px Anta, sans-serif'; ctx.fillStyle = 'rgba(234,218,255,' + (0.6 + Math.sin(t / 200) * 0.3) + ')';
+        ctx.fillText('TAP TO DROP', W / 2, 600);
+      }
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

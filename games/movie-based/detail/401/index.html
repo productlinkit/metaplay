@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metaplay</title>
+    <meta name="description" content="Metaplay is a platform for seamless gaming experiences.">
+    <meta name="keywords" content="Metaplay, gaming, PWA, seamless gaming">
+    <meta name="author" content="Metaplay Team">
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32"
+        href="/metaplay/img/favicon-package/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16"
+        href="/metaplay/img/favicon-package/favicon-16x16.png">
+
+    <!-- PWA Metadata -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Metaplay">
+    <link rel="apple-touch-icon" sizes="180x180"
+        href="/metaplay/img/favicon-package/apple-touch-icon.png">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:title" content="Metaplay">
+    <meta property="og:description" content="Metaplay is a platform for seamless gaming experiences.">
+    <meta property="og:image" content="/metaplay/img/og-image.png">
+    <meta property="og:url" content="/games/movie-based/detail/401">
+    <meta property="og:type" content="website">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Metaplay">
+    <meta name="twitter:description" content="Metaplay is a platform for seamless gaming experiences.">
+    <meta name="twitter:image" content="/metaplay/img/og-image.png">
+
+    <!-- Stylesheets -->
+    <link rel="preload" href="/metaplay/css/bootstrap.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="/metaplay/uicons/css/uicons-regular-rounded.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="/metaplay/css/swiper-bundle.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="stylesheet" href="/metaplay/css/style.min.css">
+    <link rel="stylesheet" href="/metaplay/icons/css/fontello.css">
+
+    
+
+    
+
+    <!-- Critical CSS -->
+    <style>
+        /* Inline critical CSS to reduce render-blocking */
+        .loader {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+    </style>
+
+    </head>
+
+<body>
+    <div class="loader">
+        <img src="/metaplay/img/logo-2.webp" alt="Loader" loading="lazy">
+    </div>
+
+    <!-- Content -->
+        <div class="header-title header-title--white header-detail">
+        <div class="container-fluid box-wrapper bg-transparent">
+            <a href="/games/movie-based" class="btn header-title__back">
+                <span class="fi fi-rr-angle-left"></span>
+                BACK
+            </a>
+        </div>
+    </div>
+
+    <div class="game-pict">
+        <img id="gameImage" alt="Game">
+    </div>
+
+    <div class="content bg-mobile game-detail">
+        <div class="game-info">
+            <div class="box-wrapper bg-transparent mx-auto">
+                <div class="row mt-3">
+                    <div class="col-12 games-detail">
+                        <h3 id="gameTitle" class="game-info__title">title</h3>
+                        <div class="d-flex align-items-center mb-1">
+                            <span id="gameCategory" class="category"></span>
+                            <div class="coin d-flex align-items-center">
+                                <img src="/metaplay/img/icon-coin.svg" alt="">
+                                <span id="gameCoins"></span>
+                            </div>
+                        </div>
+                        
+                        <h5 class="title-rules">Description</h5>
+                        <div id="list-rules" class="list-rules">
+                            <!-- Rules content will be dynamically loaded here -->
+                        </div>
+                    </div>
+                </div>
+                <div class="items-winner mt-3">
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-12">
+                            <div class="d-flex align-items-center">
+                                <div class="title-section">
+                                    <span class="fs-16"> Winner List </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="list-leaderboard mt-3" id="leaderboardSection">
+                        <!-- Leaderboard content will be dynamically loaded here -->
+                    </ul>
+                </div>
+                <div class="row mt-4 mb-2 align-items-center">
+                    <div class="col-12">
+                        <div class="d-flex align-items-center">
+                            <div class="title-section">
+                                <span class="fs-16"> Other Game </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+
+                <div class="swiper swiper-hotgame">
+                    <div class="swiper-wrapper" id="similiarGamesSection">
+                        <!-- Similiar Games content will be dynamically loaded here -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div class="bottom-nav">
+        <div class="container-fluid box-wrapper p-4" style="border-radius: 10px 10px 0px 0px;">
+            
+            <button class="btn button-primary button-animation play w-100 playGame">
+                PLAY GAME
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </div>
+
+    <!-- popup topup modal -->
+    <div class="modal fade coin" id="gameModal" tabindex="-1" aria-labelledby="gameModalLabel" aria-hidden="true"
+        data-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body p-0">
+                    <!-- My modal topup content will be dynamically loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- popup trailer modal -->
+    
+
+    <audio id="audio" src="/metaplay/sound/audio_sound.wav" autostart="false"></audio>
+
+    
+    <!-- Scripts -->
+    <script src="/vendor/jquery-3.7.0.min.js" defer></script>
+    <script src="/metaplay/js/swiper-bundle.min.js?v=1796951923" defer></script>
+    <script src="/metaplay/js/bootstrap.min.js?v=1796951923" defer></script>
+    <script src="/metaplay/js/main.js?v=1796951923" defer></script>
+    <script src="/vendor/lottie.min.js" defer></script>
+
+    
+
+        <script>
+        const appUrl = "";
+        const baseUrl = "https://demo-cms.metaplay.id";
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            const gameId = 401;
+
+            async function fetchGameDetails() {
+                const url = `${baseUrl}/api/gameNewDetails`;
+                const options = {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        id: gameId
+                    }),
+                };
+
+                let response = await fetch(url, options);
+                let data = await response.json();
+
+                if (data && data.data && data.data[0]) {
+                    const gameData = data.data[0];
+                    document.getElementById('gameImage').src =
+                        `${baseUrl}/images/${gameData.image}`;
+                    document.getElementById('gameTitle').textContent = gameData.name;
+                    document.getElementById('gameCategory').textContent = gameData.categories;
+                    document.getElementById('gameCoins').textContent = gameData.coins;
+                    // document.getElementById('gameMaxWin').textContent =
+                    //     `Win Up to ${data.data.ticket[0].max_price}`;
+                    document.getElementById('list-rules').innerHTML =
+                        `<p>${gameData.rule.replace(/\n/g, '')}</p>`;
+
+                    // Add attributes to the playGame button
+                    const playGameButton = document.querySelector('.playGame');
+                    playGameButton.setAttribute('demovalues', gameData.DemoValues);
+                    playGameButton.setAttribute('gameid', gameData.id);
+                    playGameButton.setAttribute('gamingCoin', gameData.coins);
+                    playGameButton.setAttribute('gamingCode', gameData.gamefile);
+
+                    fetchSimilarGames(gameData.categories.replace(/ /g, '+'))
+                } else {
+                    console.log('No game details data available.');
+                }
+            }
+
+            async function fetchLeaderboard() {
+                console.log('ok');
+                const url = `${baseUrl}/gameWinnerTicketNew?id=${gameId}`;
+
+                try {
+                    let response = await fetch(url);
+                    let data = await response.json();
+
+                    if (data.data.length > 0) {
+                        const leaderboardHtml = data.data.map((item, index) => {
+                            let numberImage = '';
+                            if (index < 3) {
+                                numberImage =
+                                    `<img src="/metaplay/img/star-${index + 1}.svg" class="w-100" alt="">`;
+                            }
+                            const profileImage = item.userImage ?
+                                `<img src="${baseUrl}/img/users/profilePic/${item.userId}/${item.userImage}"
+                                    class="img-ava" alt="">` :
+                                `<img src="/metaplay/img/ava-placeholder.webp" class="img-ava" alt="">`;
+                            const maskedMsisdn = item.msisdn.slice(0, -3) + 'xxx';
+                            return `
+                                <li class="items-leaderboard">
+                                    <div class="d-flex align-items-center">
+                                        <div class="number">
+                                            ${numberImage}
+                                        </div>
+                                        ${profileImage}
+                                        <div class="name">
+                                            <h6 class="mb-0">${maskedMsisdn ?? '-'}</h6>
+                                        </div>
+                                    </div>
+                                    <span class="points">${item.points_earned} points</span>
+                                </li>`;
+                        }).join('');
+
+                        document.getElementById('leaderboardSection').innerHTML = leaderboardHtml;
+                    } else {
+                        const noDataMessage = `
+                            <li class="items-leaderboard">
+                                <div class="w-100 align-items-center justify-content-center">
+                                    <div class="content-empty text-center text-white">
+                                        <img src="/metaplay/img/empty/empty-leaderboard.svg" alt=""
+                                            class="img-empty w-25 mb-3">
+                                        <h5>No winner yet</h5>
+                                        <p class="fs-14">Play the game and be a winner</p>
+                                    </div>
+                                </div>
+                            </li>`;
+                        document.getElementById('leaderboardSection').innerHTML = noDataMessage;
+                    }
+                } catch (error) {
+                    const errorMessage = `
+                        <li class="items-leaderboard">
+                            <div class="w-100 align-items-center justify-content-center">
+                                <div class="content-empty text-center text-white">
+                                    <img src="/metaplay/img/empty/empty-leaderboard.svg" alt=""
+                                        class="img-empty w-25 mb-3">
+                                    <h5>No winner yet</h5>
+                                    <p class="fs-14">Play the game and be a winner</p>
+                                </div>
+                            </div>
+                        </li>`;
+                    document.getElementById('leaderboardSection').innerHTML = errorMessage;
+                }
+            }
+
+            async function fetchSimilarGames(category) {
+                const url = `${baseUrl}/randomDataNew?id=${gameId}&catagory=${category}`;
+
+                try {
+                    let response = await fetch(url);
+                    let data = await response.json();
+
+                    if (data && data.data) {
+                        document.getElementById('similiarGamesSection').innerHTML = data.data.map(
+                            item => `
+
+                            <!-- <div class="col-6">
+                                <a href="/games/movie-based/detail/${item.id}" class="game-box more games">
+                                    <img src="${baseUrl}/images/${item.image}" alt="${item.name}"
+                                        class="img-fluid">
+                                    <div class="game-box__info">
+                                        <div class="game-box__meta">
+                                            <h5 class="game-box__title">${item.name}</h5>
+                                            <div class="d-flex align-items-center mb-1">
+                                                <span class="category">${item.categories}</span>
+                                                <div class="coin d-flex align-items-center">
+                                                    <img src="/metaplay/img/icon-coin.svg"
+                                                        alt="">
+                                                    <span>${item.coins}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div> -->
+
+                            <div class="swiper-slide">
+                                <a href="/games/movie-based/detail/${item.id}" class="game-box more">
+                                    <img src="${baseUrl}/images/${item.image}" alt="${item.name}">
+                                    <h5 class="game-box__title">${item.name}</h5>
+                                    <div class="d-flex align-items-center">
+                                        <span class="category">${item.categories}</span>
+                                        <div class="coin d-flex align-items-center">
+                                            <img src="/metaplay/img/icon-coin.svg" alt="">
+                                            <span>${item.coins}</span>
+                                        </div>
+                                    </div>
+                                    <!--
+                                        <div class="d-flex align-items-center ticket">
+                                            <i class="icon-ticket-percent-outline"></i>
+                                            <span>Win Up to ${item.max_price}</span>
+                                        </div>
+                                    -->
+                                </a>
+                            </div>
+                        `).join('');
+                    }
+                } catch (error) {
+                    console.error('Error fetching similar games:', error);
+                }
+            }
+
+            await fetchGameDetails();
+            await fetchLeaderboard();
+        });
+
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('playGame')) {
+                event.preventDefault();
+
+                // Play audio at button click
+                var sound = document.getElementById("audio");
+                sound.play();
+
+                if ("") {
+
+                    if (parseInt(event.target.getAttribute('demovalues')) === 1) {
+
+                        var gameid = event.target.getAttribute('gameid');
+                        var userID = "";
+                        var gameCoins = event.target.getAttribute('gamingCoin');
+                        var gameingcode = event.target.getAttribute('gamingCode');
+                        var totalCoin =
+                            "";
+
+                        // Save gameid and userID to local storage
+                        localStorage.setItem('gameId', gameid);
+                        localStorage.setItem('userId', userID);
+                        localStorage.setItem('baseUrlPortal', appUrl);
+                        localStorage.setItem('baseUrlCMS', baseUrl);
+
+                        if (parseInt(gameCoins) <= parseInt(totalCoin)) {
+                            insertHistory(gameid, userID);
+
+                            fetch(baseUrl + "/api/poinNewDeduct", {
+                                    method: "POST",
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+                                            .getAttribute('content')
+                                    },
+                                    body: JSON.stringify({
+                                        gameCoins: gameCoins,
+                                        totalCoin: totalCoin,
+                                        userid: userID
+                                    })
+                                })
+                                .then(response => response.json())
+                                .then(response => {
+                                    if (response.data !== 'false' || gameCoins === '0') {
+                                        return fetch("/session_game_store", {
+                                            method: "POST",
+                                            headers: {
+                                                'Content-Type': 'application/json',
+                                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+                                                    .getAttribute('content')
+                                            },
+                                            body: JSON.stringify({
+                                                gameId: gameid,
+                                                userId: userID
+                                            })
+                                        });
+                                    }
+                                })
+                                .then(() => {
+                                    var urldata = baseUrl + "/gamesOnly/" + gameingcode + "/index.htm?gameId=" + gameid + "&userid=" + userID;
+                                    window.location.href = urldata;
+                                })
+                                .catch(error => {
+                                    alert("An error occurred while processing your request. Please try again.");
+                                    console.error(error);
+                                });
+                        } else {
+                            var topUpUrl = "/topup?redirect=%2Fgames%2Fdetail%2F__GAMEID__"
+                                .replace(
+                                    '__GAMEID__', gameid);
+
+                            var modalBody = document.querySelector('#gameModal .modal-body');
+                            modalBody.innerHTML = `
+                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                        <div class="d-flex justify-content-center mt-4 mb-4">
+                            <img src="/metaplay/img/icon-condition/success.svg"
+                                alt="success" width="20%">
+                        </div>
+                        <div class="px-3 text text-center">
+                            <p class="text-center fw-bold mb-2">Sorry you don't have sufficient coins.</p>
+                            <p class="text-center fw-bold mb-2">Top Up to earn more coins!</p>
+                            <a href="${topUpUrl}" class="btn button-primary mb-4">TOP UP</a>
+                        </div>
+                    `;
+
+                            // Show the modal
+                            new bootstrap.Modal(document.getElementById('gameModal')).show();
+                        }
+                    } else {
+                        var modalBody = document.querySelector('#gameModal .modal-body');
+                        modalBody.innerHTML = `
+                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                        <div class="d-flex justify-content-center mt-4 mb-4">
+                            <img src="/metaplay/img/icon-condition/success.svg"
+                                alt="success" width="20%">
+                        </div>
+                        <div class="px-3 text text-center">
+                            <p class="text-center fw-bold mb-2">This game can\'t be played in demo version.</p>
+                            <button class="btn button-primary mb-4" id="return-myreward">OK</button>
+                        </div>
+                    `;
+
+                        // Show the modal
+                        new bootstrap.Modal(document.getElementById('gameModal')).show();
+                    }
+                } else {
+                    window.location.href = '/register';
+                }
+            }
+        });
+
+        function insertHistory(gameID, userId) {
+            $.ajax({
+                url: baseUrl + "/usernewhistory",
+                type: 'get',
+                datatype: 'JSON',
+                data: {
+                    gameID: gameID,
+                    userid: userId
+                },
+                async: false,
+                success: function(response) {
+                    $('.loader').hide();
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <title>Number Fusion | MetaPlay</title>
+  <link rel="icon" href="/metaplay/img/favicon-package/favicon-32x32.png">
+  <link rel="stylesheet" href="/h5games/_kit/kit.css">
+</head>
+<body>
+  <script src="/metaplay/h5/catalog.js"></script>
+  <script src="/h5games/_kit/kit.js"></script>
+  <script>
+    const G = MP.boot('number-fusion');
+    const { canvas, ctx, W, H } = G.canvas(360, 600);
+
+    const N = 4, TS = 76, GAP = 9;
+    const BOARD = N * TS + (N + 1) * GAP;
+    const BX = (W - BOARD) / 2, BY = 160;
+    const ANIM = 0.11;
+    const GOAL = 2048;
+
+    // Neon-sign palette: each value has its own tube colour
+    const COLORS = {
+      2: '#5ce4ff', 4: '#39ffb0', 8: '#b6ff3b', 16: '#ffe83b', 32: '#fb9110', 64: '#ff4d6d',
+      128: '#ff2ed9', 256: '#b51bf9', 512: '#7a6bff', 1024: '#3bb0ff', 2048: '#ffffff'
+    };
+    const colorOf = v => COLORS[v] || '#ffffff';
+    const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
+    const now = () => performance.now() / 1000;
+
+    let grid, ghosts, particles, uid, moves, animT, topTile, shake, ending;
+
+    function emptyCells() {
+      const out = [];
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!grid[r][c]) out.push([r, c]);
+      return out;
+    }
+
+    function spawn(initial) {
+      const cells = emptyCells();
+      if (!cells.length) return;
+      const [r, c] = cells[G.randInt(0, cells.length - 1)];
+      const p4 = 0.1 + Math.min(0.12, topTile / GOAL * 0.4);
+      grid[r][c] = { id: ++uid, v: Math.random() < p4 ? 4 : 2, r, c, fr: r, fc: c, kind: initial ? 'init' : 'new' };
+    }
+
+    G.onStart(() => {
+      grid = Array.from({ length: N }, () => Array(N).fill(null));
+      ghosts = []; particles = []; uid = 0; moves = 0; topTile = 2; shake = 0; ending = false;
+      animT = now() - 1;
+      spawn(true); spawn(true);
+      grid.flat().forEach(t => { if (t) { t.kind = 'new'; topTile = Math.max(topTile, t.v); } });
+      animT = now() - ANIM;
+    });
+
+    function cellXY(r, c) { return [BX + GAP + c * (TS + GAP), BY + GAP + r * (TS + GAP)]; }
+
+    function burst(x, y, color, n = 16) {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, s = G.rand(60, 190);
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: G.rand(0.35, 0.6), color, size: G.rand(2, 4) });
+      }
+    }
+
+    function canMove() {
+      if (emptyCells().length) return true;
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        const v = grid[r][c].v;
+        if (c + 1 < N && grid[r][c + 1].v === v) return true;
+        if (r + 1 < N && grid[r + 1][c].v === v) return true;
+      }
+      return false;
+    }
+
+    function lineCells(d, i) {
+      const cells = [];
+      for (let j = 0; j < N; j++) {
+        if (d === 'left') cells.push([i, j]);
+        else if (d === 'right') cells.push([i, N - 1 - j]);
+        else if (d === 'up') cells.push([j, i]);
+        else cells.push([N - 1 - j, i]);
+      }
+      return cells;
+    }
+
+    function move(d) {
+      if (!G.running || ending) return;
+      let moved = false, gained = 0;
+      const merges = [];
+      ghosts = [];
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        const t = grid[r][c];
+        if (t) { t.fr = t.r; t.fc = t.c; t.kind = null; }
+      }
+      for (let i = 0; i < N; i++) {
+        const cells = lineCells(d, i);
+        const tiles = cells.map(([r, c]) => grid[r][c]).filter(Boolean);
+        const out = [];
+        for (let k = 0; k < tiles.length; k++) {
+          const a = tiles[k], b = tiles[k + 1];
+          if (b && a.v === b.v) { out.push({ v: a.v * 2, from: [a, b] }); k++; }
+          else out.push({ tile: a });
+        }
+        cells.forEach(([r, c]) => grid[r][c] = null);
+        out.forEach((o, k) => {
+          const [r, c] = cells[k];
+          if (o.from) {
+            o.from.forEach(t => ghosts.push({ v: t.v, fr: t.fr, fc: t.fc, tr: r, tc: c }));
+            grid[r][c] = { id: ++uid, v: o.v, r, c, fr: r, fc: c, kind: 'merge' };
+            gained += o.v; moved = true;
+            merges.push([r, c, o.v]);
+          } else {
+            const t = o.tile;
+            if (t.r !== r || t.c !== c) moved = true;
+            t.r = r; t.c = c; grid[r][c] = t;
+          }
+        });
+      }
+      if (!moved) { shake = 0.18; return; }
+      moves++;
+      animT = now();
+      if (gained) {
+        G.addScore(gained);
+        const best = Math.max(...merges.map(m => m[2]));
+        G.sfx(best >= 128 ? 'score' : 'pop');
+        setTimeout(() => merges.forEach(([r, c, v]) => {
+          const [x, y] = cellXY(r, c);
+          burst(x + TS / 2, y + TS / 2, colorOf(v), v >= 128 ? 24 : 12);
+        }), ANIM * 1000);
+        if (best > topTile) {
+          topTile = best;
+          if (best >= 128 && best < GOAL) G.toast(best + ' FUSED!');
+        }
+      } else G.sfx('move');
+      spawn(false);
+
+      if (topTile >= GOAL) {
+        ending = true;
+        setTimeout(() => G.over({ win: true, score: G.getScore() + 5000, title: 'Fusion complete!', text: `You reached ${GOAL} in ${moves} moves (+5000 bonus)` }), 600);
+      } else if (!canMove()) {
+        ending = true;
+        G.sfx('hit');
+        setTimeout(() => G.over({ title: 'Board locked', text: `Top tile: ${topTile} · ${moves} moves` }), 700);
+      }
+    }
+
+    G.swipe(G.stage, d => { if (G.running) move(d); });
+
+    G.loop(dt => {
+      particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; p.life -= dt; });
+      particles = particles.filter(p => p.life > 0);
+      if (shake > 0) shake -= dt;
+    });
+
+    // ---------- drawing ----------
+    function drawTile(x, y, s, v, glow) {
+      const col = colorOf(v);
+      const sz = TS * s, ox = x + (TS - sz) / 2, oy = y + (TS - sz) / 2;
+      const lvl = Math.log2(v);
+      ctx.save();
+      ctx.shadowBlur = 12 + Math.min(lvl, 11) * 1.6 + glow; ctx.shadowColor = col;
+      ctx.fillStyle = rgba(col, 0.08 + Math.min(lvl, 11) * 0.025);
+      ctx.beginPath(); ctx.roundRect(ox, oy, sz, sz, 14 * s); ctx.fill();
+      ctx.lineWidth = 2.6; ctx.strokeStyle = col;
+      ctx.beginPath(); ctx.roundRect(ox + 1.3, oy + 1.3, sz - 2.6, sz - 2.6, 13 * s); ctx.stroke();
+      // inner tube line
+      ctx.shadowBlur = 0; ctx.lineWidth = 1; ctx.strokeStyle = rgba(col, 0.35);
+      ctx.beginPath(); ctx.roundRect(ox + 6 * s, oy + 6 * s, sz - 12 * s, sz - 12 * s, 9 * s); ctx.stroke();
+      const digits = String(v).length;
+      const fs = [0, 38, 34, 28, 22][digits] * s;
+      ctx.font = `${fs}px Anta, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.shadowBlur = 14; ctx.shadowColor = col;
+      ctx.fillStyle = v >= 1024 ? '#ffffff' : col;
+      ctx.fillText(v, x + TS / 2, y + TS / 2 + 2);
+      ctx.restore();
+    }
+
+    function drawBackground(t) {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#070320'); g.addColorStop(1, '#12062a');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      // synthwave floor below the board
+      const hy = BY + BOARD + 18;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, hy, W, H - hy); ctx.clip();
+      ctx.strokeStyle = 'rgba(92,228,255,0.22)'; ctx.lineWidth = 1;
+      const off = (t * 18) % 14;
+      for (let i = 0; i < 10; i++) {
+        const y = hy + Math.pow(i / 9, 1.8) * (H - hy) + off * (i / 9);
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+      for (let i = -8; i <= 8; i++) {
+        ctx.beginPath(); ctx.moveTo(W / 2 + i * 14, hy); ctx.lineTo(W / 2 + i * 70, H); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(255,46,217,0.6)'; ctx.lineWidth = 2; ctx.shadowBlur = 10; ctx.shadowColor = '#ff2ed9';
+      ctx.beginPath(); ctx.moveTo(0, hy); ctx.lineTo(W, hy); ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    function pill(x, y, w, label, value, col) {
+      ctx.fillStyle = 'rgba(2,24,56,0.85)'; ctx.strokeStyle = rgba(col, 0.5); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(x, y, w, 50, 12); ctx.fill(); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#a99bc0'; ctx.font = '10px Inter, sans-serif'; ctx.fillText(label, x + w / 2, y + 14);
+      ctx.fillStyle = col; ctx.font = '20px Anta, sans-serif'; ctx.shadowBlur = 8; ctx.shadowColor = col;
+      ctx.fillText(value, x + w / 2, y + 34); ctx.shadowBlur = 0;
+    }
+
+    function drawHud(t) {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '26px Anta, sans-serif'; ctx.fillStyle = '#eadaff';
+      ctx.shadowBlur = 14; ctx.shadowColor = '#5ce4ff';
+      ctx.fillText('NUMBER FUSION', W / 2, 26); ctx.shadowBlur = 0;
+      const tt = grid ? topTile : 2;
+      pill(12, 50, 104, 'MOVES', grid ? moves : 0, '#5ce4ff');
+      pill(128, 50, 104, 'TOP TILE', tt, colorOf(tt));
+      pill(244, 50, 104, 'GOAL', GOAL, '#ff2ed9');
+      // progress to goal
+      const p = Math.log2(tt) / Math.log2(GOAL);
+      ctx.fillStyle = 'rgba(234,218,255,0.08)';
+      ctx.beginPath(); ctx.roundRect(12, 116, W - 24, 10, 5); ctx.fill();
+      const g = ctx.createLinearGradient(12, 0, W - 12, 0);
+      g.addColorStop(0, '#5ce4ff'); g.addColorStop(0.5, '#ffe83b'); g.addColorStop(1, '#ff2ed9');
+      ctx.fillStyle = g; ctx.shadowBlur = 10; ctx.shadowColor = '#5ce4ff';
+      ctx.beginPath(); ctx.roundRect(12, 116, Math.max(10, (W - 24) * p), 10, 5); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#a99bc0'; ctx.font = '10px Inter, sans-serif';
+      ctx.fillText('FUSION PROGRESS', W / 2, 140);
+    }
+
+    function draw(ms) {
+      const t = ms / 1000;
+      drawBackground(t);
+      drawHud(t);
+      ctx.save();
+      if (shake > 0) ctx.translate(Math.sin(t * 90) * shake * 20, 0);
+      // board frame
+      ctx.fillStyle = 'rgba(11,0,21,0.85)'; ctx.strokeStyle = 'rgba(92,228,255,0.55)'; ctx.lineWidth = 2;
+      ctx.shadowBlur = 18; ctx.shadowColor = '#5ce4ff';
+      ctx.beginPath(); ctx.roundRect(BX, BY, BOARD, BOARD, 18); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0;
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        const [x, y] = cellXY(r, c);
+        ctx.fillStyle = 'rgba(181,27,249,0.08)'; ctx.strokeStyle = 'rgba(181,27,249,0.22)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(x, y, TS, TS, 14); ctx.fill(); ctx.stroke();
+      }
+      if (grid) {
+        const el = t - animT;
+        const p = Math.min(1, el / ANIM), e = 1 - Math.pow(1 - p, 3);
+        if (p < 1) ghosts.forEach(g => {
+          const [x0, y0] = cellXY(g.fr, g.fc), [x1, y1] = cellXY(g.tr, g.tc);
+          drawTile(x0 + (x1 - x0) * e, y0 + (y1 - y0) * e, 1, g.v, 0);
+        });
+        for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+          const tl = grid[r][c]; if (!tl) continue;
+          if ((tl.kind === 'merge' || tl.kind === 'new') && p < 1) continue;
+          const [x0, y0] = cellXY(tl.fr, tl.fc), [x1, y1] = cellXY(tl.r, tl.c);
+          let s = 1, glow = 0;
+          const after = el - ANIM;
+          if (tl.kind === 'merge' && after < 0.18) { s = 1 + 0.16 * Math.sin(Math.PI * after / 0.18); glow = 14; }
+          if (tl.kind === 'new' && after < 0.14) s = 0.2 + 0.8 * (after / 0.14);
+          drawTile(x0 + (x1 - x0) * e, y0 + (y1 - y0) * e, s, tl.v, glow);
+        }
+      } else {
+        // idle preview tiles
+        drawTile(...cellXY(1, 1), 1, 2, 0);
+        drawTile(...cellXY(1, 2), 1, 2, 0);
+        drawTile(...cellXY(2, 2), 1, 4, 0);
+      }
+      ctx.restore();
+      particles && particles.forEach(p => {
+        ctx.globalAlpha = Math.min(1, p.life * 2.2); ctx.fillStyle = p.color;
+        ctx.shadowBlur = 8; ctx.shadowColor = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 7); ctx.fill();
+      });
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+      ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(234,218,255,0.55)'; ctx.font = '12px Inter, sans-serif';
+      ctx.fillText('Swipe or use arrow keys', W / 2, H - 18);
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

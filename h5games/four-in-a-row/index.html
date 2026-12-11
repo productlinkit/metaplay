@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <title>Four in a Row | MetaPlay</title>
+  <link rel="icon" href="/metaplay/img/favicon-package/favicon-32x32.png">
+  <link rel="stylesheet" href="/h5games/_kit/kit.css">
+</head>
+<body>
+  <script src="/metaplay/h5/catalog.js"></script>
+  <script src="/h5games/_kit/kit.js"></script>
+  <script>
+    const G = MP.boot('four-in-a-row');
+    const { canvas, ctx, W, H } = G.canvas(360, 600);
+    const FONT = '"Anta", sans-serif';
+    const COLS = 7, ROWS = 6, CS = 46;
+    const BX = (360 - COLS * CS) / 2, BY = 170;
+    const ME = 1, CPU = 2;
+    const COLOR = { 1: '#fb9110', 2: '#5ce4ff' };
+    const LEVELS = [
+      { name: 'ROOKIE', depth: 2, blunder: 0.35 },
+      { name: 'CADET', depth: 3, blunder: 0.15 },
+      { name: 'PRO', depth: 4, blunder: 0.06 },
+      { name: 'EXPERT', depth: 6, blunder: 0 },
+      { name: 'MASTER', depth: 8, blunder: 0 },
+      { name: 'GRANDMASTER', depth: 12, blunder: 0 },
+    ];
+    const ORDER = [3, 2, 4, 1, 5, 0, 6];
+
+    // ---------- engine ----------
+    // b[c * ROWS + r], r = 0 is the bottom row; h[c] = discs in column c
+    const WINDOWS = [];
+    (function () {
+      const dirs = [[1, 0], [0, 1], [1, 1], [1, -1]];
+      for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) for (const [dc, dr] of dirs) {
+        const ec = c + dc * 3, er = r + dr * 3;
+        if (ec < 0 || ec >= COLS || er < 0 || er >= ROWS) continue;
+        WINDOWS.push([0, 1, 2, 3].map(k => (c + dc * k) * ROWS + (r + dr * k)));
+      }
+    })();
+
+    function lineAt(b, c, r, p) {
+      for (const [dc, dr] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+        const cells = [[c, r]];
+        for (const s of [1, -1]) {
+          let x = c + dc * s, y = r + dr * s;
+          while (x >= 0 && x < COLS && y >= 0 && y < ROWS && b[x * ROWS + y] === p) { cells.push([x, y]); x += dc * s; y += dr * s; }
+        }
+        if (cells.length >= 4) return cells;
+      }
+      return null;
+    }
+
+    function evaluate(b, p) {
+      const o = 3 - p; let s = 0;
+      for (const w of WINDOWS) {
+        let mine = 0, theirs = 0;
+        for (let k = 0; k < 4; k++) { const v = b[w[k]]; if (v === p) mine++; else if (v === o) theirs++; }
+        if (mine && theirs) continue;
+        if (mine === 3) s += 6; else if (mine === 2) s += 2;
+        else if (theirs === 3) s -= 6; else if (theirs === 2) s -= 2;
+      }
+      for (let r = 0; r < ROWS; r++) { const v = b[3 * ROWS + r]; if (v === p) s += 3; else if (v === o) s -= 3; }
+      return s;
+    }
+
+    const STOP = {};
+    let deadline = 0, nodes = 0;
+    function negamax(b, h, depth, alpha, beta, p, ply, filled) {
+      if ((++nodes & 1023) === 0 && performance.now() > deadline) throw STOP;
+      if (filled === COLS * ROWS) return 0;
+      if (depth === 0) return evaluate(b, p);
+      let best = -Infinity;
+      for (const c of ORDER) {
+        if (h[c] >= ROWS) continue;
+        const r = h[c], i = c * ROWS + r;
+        b[i] = p; h[c]++;
+        let sc;
+        if (lineAt(b, c, r, p)) sc = 100000 - ply;
+        else sc = -negamax(b, h, depth - 1, -beta, -alpha, 3 - p, ply + 1, filled + 1);
+        b[i] = 0; h[c]--;
+        if (sc > best) best = sc;
+        if (best > alpha) alpha = best;
+        if (alpha >= beta) break;
+      }
+      return best;
+    }
+
+    function legal(h) { return ORDER.filter(c => h[c] < ROWS); }
+    function winningMove(b, h, p) {
+      for (const c of legal(h)) { const r = h[c]; b[c * ROWS + r] = p; const w = lineAt(b, c, r, p); b[c * ROWS + r] = 0; if (w) return c; }
+      return -1;
+    }
+
+    function cpuChoose(b, h, lvl) {
+      b = b.slice(); h = h.slice(); // search on copies: a timeout can abort mid-move
+      const moves = legal(h);
+      const filled = h.reduce((a, v) => a + v, 0);
+      const win = winningMove(b, h, CPU);
+      if (win >= 0 && (lvl.blunder < 0.3 || Math.random() < 0.6)) return win;
+      if (Math.random() < lvl.blunder) {
+        const block = winningMove(b, h, ME);
+        if (block >= 0 && Math.random() < 0.5) return block;
+        return moves[Math.floor(Math.random() * moves.length)];
+      }
+      deadline = performance.now() + 260; nodes = 0;
+      let bestMove = moves[0];
+      let rootOrder = moves.slice();
+      for (let d = 1; d <= lvl.depth; d++) {
+        try {
+          let bestScore = -Infinity, cands = [];
+          const scores = {};
+          for (const c of rootOrder) {
+            const r = h[c]; b[c * ROWS + r] = CPU; h[c]++;
+            let sc = lineAt(b, c, r, CPU) ? 100000 : -negamax(b, h, d - 1, -Infinity, Infinity, ME, 1, filled + 1);
+            b[c * ROWS + r] = 0; h[c]--;
+            scores[c] = sc;
+            if (sc > bestScore) { bestScore = sc; cands = [c]; } else if (sc === bestScore) cands.push(c);
+          }
+          bestMove = cands[Math.floor(Math.random() * cands.length)];
+          rootOrder = moves.slice().sort((a, z) => scores[z] - scores[a]);
+          if (bestScore > 90000) break; // forced win found
+        } catch (e) { if (e !== STOP) throw e; break; }
+      }
+      return bestMove;
+    }
+
+    // ---------- game ----------
+    let board, heights, level, phase, phaseT, hoverCol, falling, winCells, particles, myMoves, status, kb = false, startedAt = 0, pulse = 0;
+
+    function newGame() {
+      board = new Array(COLS * ROWS).fill(0); heights = new Array(COLS).fill(0);
+      phase = 'me'; phaseT = 0; falling = null; winCells = null; myMoves = 0; hoverCol = 3;
+      status = 'Your move: tap a column';
+    }
+    G.onStart(() => { startedAt = performance.now(); level = 0; particles = []; newGame(); });
+
+    function burst(x, y, color, k = 14) {
+      for (let i = 0; i < k; i++) {
+        const a = Math.random() * Math.PI * 2, s = G.rand(40, 200);
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: G.rand(0.3, 0.7), color });
+      }
+    }
+    const cellXY = (c, r) => [BX + (c + 0.5) * CS, BY + (ROWS - 1 - r + 0.5) * CS];
+
+    function drop(c, p) {
+      const r = heights[c];
+      board[c * ROWS + r] = p; heights[c]++;
+      const [x, ty] = cellXY(c, r);
+      falling = { c, r, p, x, y: BY - CS * 0.6, vy: 0, ty, bounced: 0 };
+      phase = 'fall';
+      G.sfx('move');
+    }
+
+    function landed() {
+      const { c, r, p, x, ty } = falling;
+      falling = null;
+      G.sfx('tap');
+      burst(x, ty, COLOR[p], 6);
+      const line = lineAt(board, c, r, p);
+      const filled = heights.reduce((a, v) => a + v, 0);
+      if (line) {
+        winCells = line;
+        line.forEach(([cc, rr]) => { const [px, py] = cellXY(cc, rr); burst(px, py, COLOR[p], 12); });
+        if (p === ME) {
+          const lv = LEVELS[level];
+          const pts = 100 * (level + 1) + Math.max(0, 21 - myMoves) * 10;
+          G.addScore(pts); G.sfx('score');
+          status = 'You connected four! +' + pts;
+          phase = 'won'; phaseT = 2;
+        } else {
+          G.sfx('hit');
+          status = LEVELS[level].name + ' connected four';
+          phase = 'lost'; phaseT = 1.6;
+        }
+        return;
+      }
+      if (filled === COLS * ROWS) {
+        G.addScore(50); status = 'Board full: draw +50, rematch';
+        phase = 'draw'; phaseT = 1.8; G.sfx('pop');
+        return;
+      }
+      if (p === ME) { phase = 'cpu'; phaseT = 0.35; status = LEVELS[level].name + ' is thinking...'; }
+      else { phase = 'me'; status = 'Your move'; }
+    }
+
+    function playerDrop(c) {
+      if (!G.running || phase !== 'me' || c < 0 || c >= COLS || heights[c] >= ROWS) return;
+      myMoves++;
+      drop(c, ME);
+    }
+
+    G.pointer(canvas, {
+      down(x) { if (!board) return; kb = false; const c = Math.floor((x - BX) / CS); if (c >= 0 && c < COLS) { hoverCol = c; playerDrop(c); } },
+      move(x) { if (!board) return; const c = Math.floor((x - BX) / CS); if (c >= 0 && c < COLS) hoverCol = c; },
+    });
+    window.addEventListener('keydown', e => {
+      if (!G.running || !board || performance.now() - startedAt < 200) return;
+      const k = e.key;
+      if (k === 'ArrowLeft' || k === 'a') hoverCol = Math.max(0, hoverCol - 1);
+      else if (k === 'ArrowRight' || k === 'd') hoverCol = Math.min(COLS - 1, hoverCol + 1);
+      else if (k === ' ' || k === 'Enter' || k === 'ArrowDown' || k === 's') playerDrop(hoverCol);
+      else if (/^[1-7]$/.test(k)) { hoverCol = Number(k) - 1; playerDrop(hoverCol); }
+      else return;
+      kb = true; e.preventDefault();
+    });
+
+    G.loop(dt => {
+      pulse += dt;
+      if (falling) {
+        falling.vy += 2600 * dt; falling.y += falling.vy * dt;
+        if (falling.y >= falling.ty) {
+          falling.y = falling.ty;
+          if (falling.bounced < 1 && falling.vy > 300) { falling.vy *= -0.25; falling.bounced++; }
+          else landed();
+        }
+      } else if (phase === 'cpu') {
+        if ((phaseT -= dt) <= 0) drop(cpuChoose(board, heights, LEVELS[level]), CPU);
+      } else if (phase === 'won') {
+        if ((phaseT -= dt) <= 0) {
+          if (level >= LEVELS.length - 1) { G.over({ win: true, title: 'Grandmaster beaten!', text: 'You beat all ' + LEVELS.length + ' CPU levels.' }); return; }
+          level++; newGame(); G.toast('LEVEL ' + (level + 1) + ': ' + LEVELS[level].name, 1400);
+        }
+      } else if (phase === 'draw') {
+        if ((phaseT -= dt) <= 0) newGame();
+      } else if (phase === 'lost') {
+        if ((phaseT -= dt) <= 0) G.over({ title: 'Connected by the CPU', text: 'Reached level ' + (level + 1) + ' (' + LEVELS[level].name + ').' });
+      }
+      particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.95; p.vy *= 0.95; p.life -= dt; });
+      particles = particles.filter(p => p.life > 0);
+    });
+
+    function disc(x, y, p, alpha = 1, glow = 14) {
+      ctx.save(); ctx.globalAlpha = alpha;
+      ctx.shadowBlur = glow; ctx.shadowColor = COLOR[p];
+      const g = ctx.createRadialGradient(x - 6, y - 7, 2, x, y, CS * 0.42);
+      g.addColorStop(0, p === ME ? '#ffd9a1' : '#d6f8ff'); g.addColorStop(1, COLOR[p]);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, CS * 0.4, 0, 7); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(11,0,21,0.35)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, CS * 0.27, 0, 7); ctx.stroke();
+      ctx.restore();
+    }
+
+    function draw(t) {
+      ctx.fillStyle = '#12062a'; ctx.fillRect(0, 0, W, H);
+      const bg = ctx.createRadialGradient(W / 2, 300, 10, W / 2, 300, 300);
+      bg.addColorStop(0, 'rgba(92,228,255,0.08)'); bg.addColorStop(1, 'rgba(18,6,42,0)');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+      const lvl = LEVELS[level || 0];
+      ctx.font = '12px ' + FONT; ctx.fillStyle = '#a99bc0';
+      ctx.fillText('YOU', 60, 30); ctx.fillText(board ? 'LEVEL ' + (level + 1) + '/' + LEVELS.length : 'BEAT 6 LEVELS', 180, 30); ctx.fillText('CPU', 300, 30);
+      disc(60, 62, ME, 1, 10); disc(300, 62, CPU, 1, 10);
+      ctx.font = '20px ' + FONT; ctx.fillStyle = '#eadaff'; ctx.fillText(lvl.name, 180, 62);
+      for (let i = 0; i < LEVELS.length; i++) {
+        ctx.fillStyle = board && i < level ? '#fb9110' : board && i === level ? 'rgba(251,145,16,0.5)' : 'rgba(234,218,255,0.18)';
+        ctx.beginPath(); ctx.arc(180 + (i - 2.5) * 18, 90, 5, 0, 7); ctx.fill();
+      }
+
+      // hover marker / preview
+      if (board && phase === 'me' && G.running) {
+        const [x] = cellXY(hoverCol, 0);
+        disc(x, BY - 28, ME, 0.55 + Math.sin(t / 200) * 0.2, 8);
+        ctx.fillStyle = 'rgba(251,145,16,0.07)';
+        ctx.fillRect(BX + hoverCol * CS, BY, CS, ROWS * CS);
+      }
+
+      // falling disc goes behind the board face
+      if (falling) disc(falling.x, falling.y, falling.p);
+
+      // board face with holes (even-odd)
+      ctx.save();
+      ctx.shadowBlur = 20; ctx.shadowColor = '#b51bf9';
+      ctx.beginPath();
+      ctx.roundRect(BX - 8, BY - 8, COLS * CS + 16, ROWS * CS + 16, 16);
+      for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
+        const [x, y] = cellXY(c, r);
+        ctx.moveTo(x + CS * 0.41, y); ctx.arc(x, y, CS * 0.41, 0, Math.PI * 2, true);
+      }
+      const bf = ctx.createLinearGradient(0, BY, 0, BY + ROWS * CS);
+      bf.addColorStop(0, '#3a1670'); bf.addColorStop(1, '#25104a');
+      ctx.fillStyle = bf; ctx.fill('evenodd');
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(181,27,249,0.8)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(BX - 8, BY - 8, COLS * CS + 16, ROWS * CS + 16, 16); ctx.stroke();
+
+      if (board) {
+        for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
+          const v = board[c * ROWS + r];
+          if (!v || (falling && falling.c === c && falling.r === r)) continue;
+          const [x, y] = cellXY(c, r);
+          const isWin = winCells && winCells.some(([a, b]) => a === c && b === r);
+          disc(x, y, v, winCells && !isWin ? 0.45 : 1, isWin ? 22 + Math.sin(t / 120) * 8 : 12);
+          if (isWin) { ctx.strokeStyle = '#eadaff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, CS * 0.44, 0, 7); ctx.stroke(); }
+        }
+        if (kb && phase === 'me') {
+          ctx.fillStyle = '#fb9110'; ctx.font = '12px ' + FONT;
+          ctx.fillText('▼', BX + (hoverCol + 0.5) * CS, BY - 52);
+        }
+      } else {
+        [[3, 0, 1], [3, 1, 2], [2, 0, 2], [4, 0, 1], [4, 1, 1], [2, 1, 1], [5, 0, 2]].forEach(([c, r, p]) => { const [x, y] = cellXY(c, r); disc(x, y, p); });
+      }
+
+      ctx.font = '15px ' + FONT;
+      ctx.fillStyle = phase === 'cpu' ? '#5ce4ff' : '#eadaff';
+      ctx.fillText(board ? status : 'Connect four to beat each level', W / 2, BY + ROWS * CS + 44);
+      ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = 'rgba(234,218,255,0.55)';
+      ctx.fillText('Win fast for bonus points · a loss ends the run', W / 2, BY + ROWS * CS + 74);
+
+      particles && particles.forEach(p => { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.color; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); });
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

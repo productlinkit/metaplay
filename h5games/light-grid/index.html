@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <title>Light Grid | MetaPlay</title>
+  <link rel="icon" href="/metaplay/img/favicon-package/favicon-32x32.png">
+  <link rel="stylesheet" href="/h5games/_kit/kit.css">
+</head>
+<body>
+  <script src="/metaplay/h5/catalog.js"></script>
+  <script src="/h5games/_kit/kit.js"></script>
+  <script>
+    const G = MP.boot('light-grid');
+    const { canvas, ctx, W, H } = G.canvas(360, 600);
+    const FONT = '"Anta", sans-serif';
+    const LEVELS = 20;
+    const GRID_TOP = 118, GRID_SIZE = 324;
+    const RESET = { x: 110, y: 486, w: 140, h: 44 };
+
+    let startedAt = 0;
+    let level, n, board, anim, par, limit, taps, startBoard, particles, cleared, clearT, cursor, flash;
+
+    // Level n: grid size and number of random presses used to scramble a solved board.
+    function levelSpec(l) {
+      if (l <= 3) return { size: 3, presses: 1 + l };          // 2..4
+      if (l <= 8) return { size: 4, presses: l - 1 };          // 3..7
+      if (l <= 14) return { size: 5, presses: l - 4 };         // 5..10
+      return { size: 6, presses: l - 7 };                      // 8..13
+    }
+
+    function press(b, sz, x, y) {
+      [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+        const cx = x + dx, cy = y + dy;
+        if (cx >= 0 && cy >= 0 && cx < sz && cy < sz) b[cy * sz + cx] ^= 1;
+      });
+    }
+
+    // Always solvable: start from an all-off board and apply distinct random presses.
+    function makeLevel(l) {
+      const spec = levelSpec(l);
+      n = spec.size;
+      let b;
+      do {
+        b = new Array(n * n).fill(0);
+        const cells = [...Array(n * n).keys()].sort(() => Math.random() - 0.5).slice(0, spec.presses);
+        cells.forEach(c => press(b, n, c % n, (c / n) | 0));
+      } while (b.every(v => v === 0));
+      board = b; startBoard = b.slice();
+      anim = b.map(v => v);
+      par = spec.presses;
+      limit = par * 2 + 2;
+      taps = 0; cleared = false; clearT = 0;
+      cursor = { x: (n / 2) | 0, y: (n / 2) | 0 };
+    }
+
+    G.onStart(() => {
+      level = 1; particles = []; flash = 0; startedAt = performance.now();
+      makeLevel(level);
+    });
+
+    const cellSize = () => GRID_SIZE / n;
+    const gridLeft = () => (W - GRID_SIZE) / 2;
+
+    function burst(x, y, color, k = 10) {
+      for (let i = 0; i < k; i++) {
+        const a = Math.random() * Math.PI * 2, s = G.rand(40, 140);
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: G.rand(0.3, 0.6), color });
+      }
+    }
+
+    function tapCell(cx, cy) {
+      if (!G.running || cleared) return;
+      press(board, n, cx, cy);
+      taps++;
+      G.sfx('tap');
+      const cs = cellSize();
+      burst(gridLeft() + (cx + 0.5) * cs, GRID_TOP + (cy + 0.5) * cs, '#5ce4ff', 8);
+      if (board.every(v => v === 0)) {
+        cleared = true; clearT = 0;
+        const perfect = taps <= par;
+        const pts = 50 + level * 20 + (limit - taps) * 15 + (perfect ? 100 : 0);
+        G.addScore(pts);
+        G.sfx('score');
+        G.toast(perfect ? 'PERFECT! +' + pts : 'CLEARED +' + pts, 1100);
+        for (let i = 0; i < 6; i++) burst(G.rand(40, 320), G.rand(GRID_TOP, GRID_TOP + GRID_SIZE), i % 2 ? '#fb9110' : '#ff2ed9', 10);
+        flash = 1;
+      } else if (taps >= limit) {
+        G.sfx('hit');
+        G.over({ text: 'Out of taps on level ' + level + '. Lights left: ' + board.filter(v => v).length });
+      }
+    }
+
+    function resetLevel() {
+      if (!G.running || cleared) return;
+      board = startBoard.slice();
+      G.sfx('move');
+      G.toast('Board reset (taps still count)', 1000);
+    }
+
+    G.pointer(canvas, {
+      down(x, y) {
+        if (!G.running) return;
+        if (x >= RESET.x && x <= RESET.x + RESET.w && y >= RESET.y && y <= RESET.y + RESET.h) { resetLevel(); return; }
+        const cs = cellSize();
+        const cx = Math.floor((x - gridLeft()) / cs), cy = Math.floor((y - GRID_TOP) / cs);
+        if (cx >= 0 && cy >= 0 && cx < n && cy < n) { cursor = { x: cx, y: cy }; tapCell(cx, cy); }
+      }
+    });
+
+    // Keyboard: arrows move the cursor, space / enter presses, R resets.
+    window.addEventListener('keydown', e => {
+      if (!G.running || !board || performance.now() - startedAt < 200) return;
+      const k = e.key;
+      if (k === 'ArrowLeft' || k === 'a' || k === 'A') cursor.x = Math.max(0, cursor.x - 1);
+      else if (k === 'ArrowRight' || k === 'd' || k === 'D') cursor.x = Math.min(n - 1, cursor.x + 1);
+      else if (k === 'ArrowUp' || k === 'w' || k === 'W') cursor.y = Math.max(0, cursor.y - 1);
+      else if (k === 'ArrowDown' || k === 's' || k === 'S') cursor.y = Math.min(n - 1, cursor.y + 1);
+      else if (k === ' ' || k === 'Enter') tapCell(cursor.x, cursor.y);
+      else if (k === 'r' || k === 'R') resetLevel();
+      else return;
+      e.preventDefault();
+    });
+
+    G.loop(dt => {
+      if (cleared) {
+        clearT += dt;
+        if (clearT > 1.1) {
+          if (level >= LEVELS) {
+            G.over({ win: true, title: 'Grid master!', text: 'All ' + LEVELS + ' levels cleared.' });
+            return;
+          }
+          level++;
+          makeLevel(level);
+          G.toast('LEVEL ' + level, 900);
+        }
+      }
+      for (let i = 0; i < anim.length; i++) anim[i] += (board[i] - anim[i]) * Math.min(1, dt * 14);
+      particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96; p.life -= dt; });
+      particles = particles.filter(p => p.life > 0);
+      flash = Math.max(0, flash - dt * 1.5);
+    });
+
+    function drawDemo(t) {
+      // Idle animated grid before the first run.
+      const sz = 5, cs = GRID_SIZE / sz;
+      for (let y = 0; y < sz; y++) for (let x = 0; x < sz; x++) {
+        const v = (Math.sin(t / 500 + x * 0.9 + y * 1.3) + 1) / 2;
+        drawCell(gridLeft() + x * cs, GRID_TOP + y * cs, cs, v > 0.6 ? 1 : 0.05, false);
+      }
+    }
+
+    function drawCell(x, y, cs, v, sel) {
+      const pad = Math.max(4, cs * 0.08);
+      ctx.save();
+      ctx.shadowBlur = 22 * v; ctx.shadowColor = '#5ce4ff';
+      const g = ctx.createLinearGradient(x, y, x + cs, y + cs);
+      g.addColorStop(0, `rgba(${92 + 120 * (1 - v) | 0},${228 * v + 30 | 0},255,${0.25 + 0.75 * v})`);
+      g.addColorStop(1, `rgba(${181 * (1 - v) + 40 | 0},${120 * v + 20 | 0},${249},${0.25 + 0.6 * v})`);
+      ctx.fillStyle = v > 0.05 ? g : '#1d0b3a';
+      ctx.beginPath(); ctx.roundRect(x + pad, y + pad, cs - pad * 2, cs - pad * 2, cs * 0.18); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = sel ? '#fb9110' : 'rgba(181,27,249,0.45)'; ctx.lineWidth = sel ? 3 : 1.5;
+      ctx.stroke();
+      if (v > 0.5) {
+        ctx.fillStyle = `rgba(255,255,255,${0.35 * v})`;
+        ctx.beginPath(); ctx.roundRect(x + pad + cs * 0.12, y + pad + cs * 0.1, cs * 0.3, cs * 0.08, 4); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function draw(t) {
+      ctx.fillStyle = '#12062a'; ctx.fillRect(0, 0, W, H);
+      const bg = ctx.createRadialGradient(W / 2, GRID_TOP + GRID_SIZE / 2, 20, W / 2, GRID_TOP + GRID_SIZE / 2, 300);
+      bg.addColorStop(0, 'rgba(92,228,255,0.10)'); bg.addColorStop(1, 'rgba(11,0,21,0)');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (!board) {
+        drawDemo(t);
+        ctx.fillStyle = '#eadaff'; ctx.font = '26px ' + FONT;
+        ctx.fillText('LIGHT GRID', W / 2, 60);
+        requestAnimationFrame(draw); return;
+      }
+
+      // HUD
+      ctx.fillStyle = '#eadaff'; ctx.font = '13px ' + FONT;
+      ctx.fillText('LEVEL', 60, 34); ctx.fillText('TAPS', 180, 34); ctx.fillText('PAR', 300, 34);
+      ctx.font = '28px ' + FONT;
+      ctx.fillStyle = '#5ce4ff'; ctx.fillText(level + '/' + LEVELS, 60, 66);
+      const left = limit - taps;
+      ctx.fillStyle = left <= 2 ? '#ff2ed9' : '#fb9110'; ctx.fillText(taps + '/' + limit, 180, 66);
+      ctx.fillStyle = '#b51bf9'; ctx.fillText(par, 300, 66);
+      // taps bar
+      ctx.fillStyle = 'rgba(181,27,249,0.25)'; ctx.beginPath(); ctx.roundRect(30, 92, 300, 6, 3); ctx.fill();
+      ctx.fillStyle = left <= 2 ? '#ff2ed9' : '#fb9110';
+      ctx.beginPath(); ctx.roundRect(30, 92, 300 * Math.max(0, left / limit), 6, 3); ctx.fill();
+
+      const cs = cellSize(), gl = gridLeft();
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        drawCell(gl + x * cs, GRID_TOP + y * cs, cs, anim[y * n + x], kbUsed && cursor.x === x && cursor.y === y);
+      }
+      if (flash > 0) {
+        ctx.fillStyle = `rgba(92,228,255,${flash * 0.25})`;
+        ctx.beginPath(); ctx.roundRect(gl - 6, GRID_TOP - 6, GRID_SIZE + 12, GRID_SIZE + 12, 18); ctx.fill();
+      }
+
+      const lit = board.filter(v => v).length;
+      ctx.font = '14px ' + FONT; ctx.fillStyle = '#eadaff';
+      ctx.fillText(cleared ? 'ALL DARK!' : lit + (lit === 1 ? ' light on' : ' lights on'), W / 2, 466);
+
+      // reset button
+      ctx.save();
+      ctx.strokeStyle = '#fb9110'; ctx.lineWidth = 1.5; ctx.fillStyle = 'rgba(32,14,50,0.9)';
+      ctx.shadowBlur = 10; ctx.shadowColor = '#b51bf9';
+      ctx.beginPath(); ctx.roundRect(RESET.x, RESET.y, RESET.w, RESET.h, 22); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#eadaff'; ctx.font = '15px ' + FONT; ctx.fillText('RESET', W / 2, RESET.y + RESET.h / 2 + 1);
+
+      ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = 'rgba(234,218,255,0.55)';
+      ctx.fillText('Clear in par taps for a +100 perfect bonus', W / 2, 560);
+
+      particles.forEach(p => { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.color; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); });
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(draw);
+    }
+    let kbUsed = false;
+    window.addEventListener('keydown', e => { if (/^Arrow/.test(e.key)) kbUsed = true; });
+    canvas.addEventListener('pointerdown', () => { kbUsed = false; });
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

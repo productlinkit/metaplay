@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metaplay</title>
+    <meta name="description" content="Metaplay is a platform for seamless gaming experiences.">
+    <meta name="keywords" content="Metaplay, gaming, PWA, seamless gaming">
+    <meta name="author" content="Metaplay Team">
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32"
+        href="/metaplay/img/favicon-package/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16"
+        href="/metaplay/img/favicon-package/favicon-16x16.png">
+
+    <!-- PWA Metadata -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Metaplay">
+    <link rel="apple-touch-icon" sizes="180x180"
+        href="/metaplay/img/favicon-package/apple-touch-icon.png">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:title" content="Metaplay">
+    <meta property="og:description" content="Metaplay is a platform for seamless gaming experiences.">
+    <meta property="og:image" content="/metaplay/img/og-image.png">
+    <meta property="og:url" content="">
+    <meta property="og:type" content="website">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Metaplay">
+    <meta name="twitter:description" content="Metaplay is a platform for seamless gaming experiences.">
+    <meta name="twitter:image" content="/metaplay/img/og-image.png">
+
+    <!-- Stylesheets -->
+    <link rel="preload" href="/metaplay/css/bootstrap.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="/metaplay/uicons/css/uicons-regular-rounded.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="/metaplay/css/swiper-bundle.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="stylesheet" href="/metaplay/css/style.min.css">
+    <link rel="stylesheet" href="/metaplay/icons/css/fontello.css">
+
+    
+
+    
+
+    <!-- Critical CSS -->
+    <style>
+        /* Inline critical CSS to reduce render-blocking */
+        .loader {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+    </style>
+
+    </head>
+
+<body>
+    <div class="loader">
+        <img src="/metaplay/img/logo-2.webp" alt="Loader" loading="lazy">
+    </div>
+
+    <!-- Content -->
+        <div class="container-fluid box-wrapper bg-mobile">
+        <div class="content">
+            <div class="header-logo">
+                <img src="/metaplay/img/logo-2.webp" class="logo" alt="">
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="container">
+                <div class="swiper swiper-onboard mb-5">
+                    <div class="swiper-wrapper">
+                        <div class="swiper-slide">
+                            <img src="/metaplay/img/onboard01.webp" class="img-onboard" alt="onboard" />
+                            <h5>Welcome to MetaPlay</h5>
+                            <p>
+                                Enjoy a world full of fun with exciting games, easy top-ups,
+                                escape room challenges that test your wits, and the chance to
+                                earn tickets exchangeable for amazing rewards!
+                            </p>
+                        </div>
+                        <div class="swiper-slide">
+                            <img src="/metaplay/img/onboard02.webp" class="img-onboard" alt="onboard" />
+                            <h5>Explore & Play</h5>
+                            <p>
+                                Play games based on your favorite movies, experience immersive
+                                gameplay that feels like the real world, and collect tickets
+                                for awesome prizes
+                            </p>
+                        </div>
+                        <div class="swiper-slide">
+                            <img src="/metaplay/img/onboard03.webp" class="img-onboard" alt="onboard" />
+                            <h5>Your Gaming Hub</h5>
+                            <p>
+                                Top up, collect tickets, and redeem them for cool rewards.
+                                Discover a gaming experience that merges with the real world,
+                                only on MetaPlay
+                            </p>
+                        </div>
+                    </div>
+                    <div class="swiper-pagination"></div>
+                </div>
+                <a href="/home" class="btn button-primary button-animation play w-100">
+                    GET STARTED
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    
+    <!-- Scripts -->
+    <script src="/vendor/jquery-3.7.0.min.js" defer></script>
+    <script src="/metaplay/js/swiper-bundle.min.js?v=1796951920" defer></script>
+    <script src="/metaplay/js/bootstrap.min.js?v=1796951920" defer></script>
+    <script src="/metaplay/js/main.js?v=1796951920" defer></script>
+    <script src="/vendor/lottie.min.js" defer></script>
+
+    
+
+    </body>
+
+</html>

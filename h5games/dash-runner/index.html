@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <title>Dash Runner | MetaPlay</title>
+  <link rel="icon" href="/metaplay/img/favicon-package/favicon-32x32.png">
+  <link rel="stylesheet" href="/h5games/_kit/kit.css">
+</head>
+<body>
+  <script src="/metaplay/h5/catalog.js"></script>
+  <script src="/h5games/_kit/kit.js"></script>
+  <script>
+    const G = MP.boot('dash-runner');
+    const { canvas, ctx, W, H } = G.canvas(360, 640);
+    const GROUND = 470, PX = 84, GRAV = 2100, JUMP = -720, JUMP2 = -640, STAND_H = 44, SLIDE_H = 22, BAR_GAP = 28;
+
+    // parallax skyline (generated once)
+    const far = Array.from({ length: 16 }, (_, i) => ({ x: i * 34, w: G.rand(24, 34), h: G.rand(80, 200) }));
+    const mid = Array.from({ length: 10 }, (_, i) => ({ x: i * 56, w: G.rand(36, 52), h: G.rand(60, 140), lit: Math.random() }));
+
+    let p, plats, obs, orbs, particles, speed, dist, time, scroll, lastEnd, press, shake, dead, pts;
+
+    function reset() {
+      p = { y: GROUND, vy: 0, onGround: true, jumps: 0, slideT: 0, wantSlide: false, airT: 0, run: 0 };
+      plats = [{ x: -40, w: 760 }]; obs = []; orbs = []; particles = [];
+      speed = 270; dist = 0; time = 0; scroll = 0; lastEnd = 720; press = null; shake = 0; dead = false; pts = 0;
+      generate();
+    }
+
+    function generate() {
+      while (lastEnd < W + 400) {
+        const k = speed / 270;
+        const gap = G.clamp(G.rand(70, 115 + time * 0.8) * k, 70, 230);
+        const w = G.rand(340, 680);
+        const x = lastEnd + gap;
+        plats.push({ x, w });
+        // obstacles on this rooftop
+        let ox = x + G.rand(110, 170);
+        const minSpace = 210 * k;
+        while (ox < x + w - 90) {
+          if (Math.random() < 0.55 + Math.min(0.3, time * 0.005)) {
+            const high = time > 6 && Math.random() < 0.45;
+            obs.push({ x: ox, type: high ? 'high' : 'low', w: high ? 30 : 26 });
+          } else if (Math.random() < 0.6) {
+            for (let i = 0; i < 4; i++) orbs.push({ x: ox + i * 30, y: GROUND - 60 - Math.sin(i / 3 * Math.PI) * 50 });
+          }
+          ox += minSpace + G.rand(0, 160);
+        }
+        // orbs arcing over the gap
+        if (Math.random() < 0.5) for (let i = 0; i < 3; i++) orbs.push({ x: lastEnd + gap * (i + 1) / 4, y: GROUND - 90 - Math.sin((i + 1) / 4 * Math.PI) * 50 });
+        lastEnd = x + w;
+      }
+    }
+    reset();
+    G.onStart(reset);
+
+    function jump() {
+      if (!G.running || dead) return;
+      if (p.onGround || p.airT < 0.09 && p.jumps === 0) {
+        p.vy = JUMP; p.onGround = false; p.jumps = 1; p.slideT = 0; p.wantSlide = false;
+        G.sfx('move'); dust(6);
+      } else if (p.jumps < 2) {
+        p.vy = JUMP2; p.jumps = 2; p.slideT = 0; p.wantSlide = false;
+        G.sfx('tap');
+        for (let i = 0; i < 10; i++) particles.push({ x: PX, y: p.y, vx: G.rand(-80, 80), vy: G.rand(40, 140), life: 0.4, color: '#5ce4ff' });
+      }
+    }
+    function slide() {
+      if (!G.running || dead) return;
+      if (p.onGround) { if (p.slideT <= 0) G.sfx('move'); p.slideT = 0.62; dust(8); }
+      else { p.vy = Math.max(p.vy, 820); p.wantSlide = true; }
+    }
+    function dust(n) { for (let i = 0; i < n; i++) particles.push({ x: PX - 8, y: GROUND - 2, vx: G.rand(-160, -40), vy: G.rand(-60, -10), life: 0.35, color: '#b51bf9' }); }
+
+    // touch: tap = jump, swipe down = slide
+    G.pointer(canvas, {
+      down: (x, y) => { press = { x, y, t: 0 }; },
+      move: (x, y, e, down) => {
+        if (!press || !down) return;
+        const dy = y - press.y, dx = x - press.x;
+        if (dy > 22 && dy > Math.abs(dx)) { slide(); press = null; }
+        else if (dy < -22 && -dy > Math.abs(dx)) { jump(); press = null; }
+      },
+      up: () => { if (press) { jump(); press = null; } },
+    });
+    window.addEventListener('keydown', e => {
+      if (e.repeat) return;
+      if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') jump();
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') slide();
+    });
+
+    function onPlat() {
+      return plats.some(pl => PX + 9 > pl.x && PX - 9 < pl.x + pl.w);
+    }
+
+    function die(why) {
+      if (dead) return;
+      dead = true; shake = 0.45; G.sfx('hit');
+      for (let i = 0; i < 30; i++) particles.push({ x: PX, y: p.y - 20, vx: G.rand(-220, 220), vy: G.rand(-260, 60), life: G.rand(0.4, 0.9), color: i % 2 ? '#fb9110' : '#ff2ed9' });
+      setTimeout(() => G.over({ text: why + ' · ' + Math.floor(dist / 10) + ' m' }), 250);
+    }
+
+    G.loop(dt => {
+      if (press && (press.t += dt) > 0.13) { jump(); press = null; }
+      if (dead) {
+        particles.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 500 * dt; q.life -= dt; });
+        particles = particles.filter(q => q.life > 0); shake = Math.max(0, shake - dt);
+        return;
+      }
+      time += dt;
+      speed = Math.min(560, 270 + time * 5.5);
+      const dx = speed * dt;
+      dist += dx; scroll += dx;
+      plats.forEach(pl => pl.x -= dx); obs.forEach(o => o.x -= dx); orbs.forEach(o => o.x -= dx); lastEnd -= dx;
+      plats = plats.filter(pl => pl.x + pl.w > -60); obs = obs.filter(o => o.x > -60); orbs = orbs.filter(o => o.x > -30 && !o.taken);
+      generate();
+
+      // vertical physics
+      const over = onPlat();
+      if (p.onGround && !over) { p.onGround = false; p.airT = 0; }
+      if (!p.onGround) {
+        p.airT += dt;
+        p.vy += GRAV * dt;
+        const ny = p.y + p.vy * dt;
+        if (p.vy >= 0 && p.y <= GROUND + 1 && ny >= GROUND && over) {
+          p.y = GROUND; p.vy = 0; p.onGround = true; p.jumps = 0; dust(5);
+          if (p.wantSlide) { p.wantSlide = false; p.slideT = 0.62; }
+        } else p.y = ny;
+        // ran into the side of a rooftop
+        if (p.y > GROUND + 6 && over) { die('Hit a wall'); return; }
+        if (p.y > H + 40) { die('Fell off the roof'); return; }
+      }
+      if (G.keys.has('down') && p.onGround) p.slideT = Math.max(p.slideT, 0.12);
+      p.slideT = Math.max(0, p.slideT - dt);
+      p.run += dt * speed / 22;
+
+      // obstacles
+      const sliding = p.slideT > 0 && p.onGround;
+      const ph = sliding ? SLIDE_H : STAND_H, pw = sliding ? 30 : 20;
+      const top = p.y - ph, l = PX - pw / 2, r = PX + pw / 2;
+      for (const o of obs) {
+        if (r > o.x + 3 && l < o.x + o.w - 3) {
+          if (o.type === 'low' && p.y > GROUND - 30) { die('Tripped on a crate'); return; }
+          if (o.type === 'high' && top < GROUND - BAR_GAP) { die('Hit a barrier'); return; }
+        }
+        if (!o.passed && o.x + o.w < l) { o.passed = true; G.addScore(5); }
+      }
+      for (const o of orbs) {
+        if (Math.abs(o.x - PX) < 18 && o.y > top - 12 && o.y < p.y + 6) {
+          o.taken = true; G.addScore(10); G.sfx('pop');
+          for (let i = 0; i < 8; i++) particles.push({ x: o.x, y: o.y, vx: G.rand(-90, 90), vy: G.rand(-90, 90), life: 0.4, color: '#fb9110' });
+        }
+      }
+      // distance points
+      const m = Math.floor(dist / 25);
+      if (m > pts) { G.addScore(m - pts); pts = m; }
+      if (Math.floor(time) > 0 && Math.floor(time) % 20 === 0 && Math.floor(time - dt) % 20 === 19) G.toast('SPEED UP!');
+
+      particles.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 300 * dt; q.life -= dt; });
+      particles = particles.filter(q => q.life > 0);
+      shake = Math.max(0, shake - dt);
+    });
+
+    function drawRunner(t) {
+      const sliding = p.slideT > 0 && p.onGround;
+      ctx.save(); ctx.translate(PX, p.y);
+      ctx.shadowBlur = 16; ctx.shadowColor = '#fb9110';
+      // speed streaks
+      ctx.strokeStyle = 'rgba(251,145,16,0.35)'; ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-16 - i * 6, -10 - i * 10); ctx.lineTo(-34 - i * 8 - speed / 30, -10 - i * 10); ctx.stroke(); }
+      ctx.fillStyle = '#fb9110'; ctx.strokeStyle = '#fb9110'; ctx.lineCap = 'round';
+      if (sliding) {
+        ctx.beginPath(); ctx.roundRect(-16, -18, 30, 12, 6); ctx.fill();
+        ctx.beginPath(); ctx.arc(14, -16, 7, 0, 7); ctx.fill();
+        ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-14, -8); ctx.lineTo(-24, -2); ctx.stroke();
+      } else {
+        const s = p.onGround ? Math.sin(p.run) : 0.6;
+        ctx.lineWidth = 6;
+        // legs
+        ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(s * 9, -6); ctx.lineTo(s * 9 + 3, 0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(-s * 9, -6); ctx.lineTo(-s * 9 - 3, 0); ctx.stroke();
+        // body
+        ctx.beginPath(); ctx.roundRect(-7, -38, 14, 22, 6); ctx.fill();
+        // arms
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(-s * 10, -22); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(s * 10, -22); ctx.stroke();
+        // head
+        ctx.beginPath(); ctx.arc(2, -46, 8, 0, 7); ctx.fill();
+        ctx.shadowBlur = 0; ctx.fillStyle = '#5ce4ff'; ctx.fillRect(3, -49, 7, 3);
+      }
+      ctx.restore();
+    }
+
+    function draw(t) {
+      ctx.save();
+      if (shake > 0) ctx.translate(G.rand(-1, 1) * shake * 12, G.rand(-1, 1) * shake * 12);
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#0b0015'); sky.addColorStop(0.6, '#2a0b4a'); sky.addColorStop(1, '#4a0f4a');
+      ctx.fillStyle = sky; ctx.fillRect(-20, -20, W + 40, H + 40);
+      // moon
+      ctx.shadowBlur = 30; ctx.shadowColor = '#ff2ed9'; ctx.fillStyle = '#ff6be6';
+      ctx.beginPath(); ctx.arc(270, 120, 36, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = '#2a0b4a'; ctx.fillRect(230, 112, 80, 4); ctx.fillRect(230, 126, 80, 5);
+      // far skyline
+      ctx.fillStyle = '#1c0838';
+      far.forEach(b => { const x = ((b.x - scroll * 0.12) % 544 + 544) % 544 - 40; ctx.fillRect(x, GROUND - 40 - b.h, b.w, b.h + 60); });
+      // mid skyline with windows
+      mid.forEach(b => {
+        const x = ((b.x - scroll * 0.3) % 560 + 560) % 560 - 60;
+        ctx.fillStyle = '#250a45'; ctx.fillRect(x, GROUND + 10 - b.h, b.w, b.h + 40);
+        ctx.fillStyle = b.lit > 0.5 ? 'rgba(92,228,255,0.35)' : 'rgba(251,145,16,0.3)';
+        for (let wy = GROUND + 20 - b.h; wy < GROUND; wy += 14) for (let wx = x + 6; wx < x + b.w - 6; wx += 10) if ((wx * 7 + wy) % 3 > 0.8) ctx.fillRect(wx, wy, 4, 6);
+      });
+
+      // rooftops
+      plats.forEach(pl => {
+        ctx.fillStyle = '#12062a'; ctx.fillRect(pl.x, GROUND, pl.w, H - GROUND + 20);
+        ctx.fillStyle = 'rgba(181,27,249,0.12)';
+        for (let wy = GROUND + 30; wy < H; wy += 26) for (let wx = pl.x + 18; wx < pl.x + pl.w - 18; wx += 28) ctx.fillRect(wx, wy, 10, 12);
+        ctx.shadowBlur = 12; ctx.shadowColor = '#ff2ed9'; ctx.fillStyle = '#ff2ed9';
+        ctx.fillRect(pl.x, GROUND, pl.w, 3); ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(255,46,217,0.5)'; ctx.fillRect(pl.x, GROUND, 3, H - GROUND); ctx.fillRect(pl.x + pl.w - 3, GROUND, 3, H - GROUND);
+      });
+
+      // obstacles
+      obs.forEach(o => {
+        if (o.type === 'low') {
+          ctx.shadowBlur = 12; ctx.shadowColor = '#b51bf9'; ctx.fillStyle = '#b51bf9';
+          ctx.beginPath(); ctx.roundRect(o.x, GROUND - 30, o.w, 30, 4); ctx.fill(); ctx.shadowBlur = 0;
+          ctx.strokeStyle = 'rgba(11,0,21,0.6)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(o.x + 4, GROUND - 26); ctx.lineTo(o.x + o.w - 4, GROUND - 4); ctx.moveTo(o.x + o.w - 4, GROUND - 26); ctx.lineTo(o.x + 4, GROUND - 4); ctx.stroke();
+        } else {
+          const by = GROUND - BAR_GAP;
+          ctx.fillStyle = 'rgba(92,228,255,0.18)'; ctx.fillRect(o.x + 6, 0, o.w - 12, by);
+          ctx.shadowBlur = 16; ctx.shadowColor = '#5ce4ff'; ctx.fillStyle = '#5ce4ff';
+          ctx.fillRect(o.x, 0, 4, by); ctx.fillRect(o.x + o.w - 4, 0, 4, by);
+          ctx.beginPath(); ctx.roundRect(o.x - 4, by - 12, o.w + 8, 12, 4); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#0b0015'; ctx.font = '9px Anta, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('▼', o.x + o.w / 2, by - 6);
+        }
+      });
+      // orbs
+      orbs.forEach(o => {
+        const s = 1 + Math.sin(t / 150 + o.x / 40) * 0.15;
+        ctx.shadowBlur = 12; ctx.shadowColor = '#fb9110'; ctx.fillStyle = '#fb9110';
+        ctx.beginPath(); ctx.arc(o.x, o.y, 6 * s, 0, 7); ctx.fill();
+      });
+      ctx.shadowBlur = 0;
+
+      if (!dead) drawRunner(t);
+      particles.forEach(q => { ctx.globalAlpha = Math.min(1, q.life * 2.5); ctx.fillStyle = q.color; ctx.fillRect(q.x - 2, q.y - 2, 4, 4); });
+      ctx.globalAlpha = 1;
+
+      // HUD
+      ctx.font = '14px Anta, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#eadaff';
+      ctx.fillText(Math.floor(dist / 10) + ' m', 12, 20);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#5ce4ff';
+      ctx.fillText('SPEED ' + (speed / 270).toFixed(1) + 'x', W - 12, 20);
+      if (G.running && time < 3) {
+        ctx.textAlign = 'center'; ctx.font = '14px Anta, sans-serif'; ctx.fillStyle = 'rgba(234,218,255,' + (1 - time / 3) + ')';
+        ctx.fillText('TAP = JUMP  ·  TAP TWICE = DOUBLE', W / 2, 560);
+        ctx.fillText('SWIPE DOWN = SLIDE', W / 2, 584);
+      }
+      ctx.restore();
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

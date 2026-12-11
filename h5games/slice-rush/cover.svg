@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#123a1c"/>
+      <stop offset="0.5" stop-color="#1a0838"/>
+      <stop offset="1" stop-color="#0b0015"/>
+    </linearGradient>
+    <radialGradient id="lime" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#e4ffd9"/>
+      <stop offset="1" stop-color="#3fd62a"/>
+    </radialGradient>
+    <radialGradient id="berry" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#ffc2f5"/>
+      <stop offset="1" stop-color="#ff2ed9"/>
+    </radialGradient>
+    <radialGradient id="orange" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#ffd08a"/>
+      <stop offset="1" stop-color="#fb9110"/>
+    </radialGradient>
+    <linearGradient id="blade" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.6" stop-color="#eadaff"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <g stroke="#7dff6a" stroke-opacity="0.07" stroke-width="3">
+    <path d="M0 0 L120 800 M120 0 L240 800 M240 0 L360 800 M360 0 L480 800 M480 0 L600 800"/>
+  </g>
+  <g filter="url(#glow)">
+    <!-- big lime sliced in two -->
+    <g transform="translate(300 330) rotate(-35)">
+      <path d="M-120 -14 A120 120 0 0 1 120 -14 Z" fill="url(#lime)" transform="translate(-14 -30)"/>
+      <path d="M-104 -14 A104 104 0 0 1 104 -14 Z" fill="#e4ffd9" transform="translate(-14 -30)" opacity="0.9"/>
+      <path d="M-120 14 A120 120 0 0 0 120 14 Z" fill="url(#lime)" transform="translate(14 30)"/>
+      <path d="M-104 14 A104 104 0 0 0 104 14 Z" fill="#e4ffd9" transform="translate(14 30)" opacity="0.9"/>
+      <g stroke="#7dff6a" stroke-width="5" stroke-opacity="0.8" fill="none" transform="translate(14 30)">
+        <path d="M0 14 L0 104 M0 14 L-70 80 M0 14 L70 80"/>
+      </g>
+      <g stroke="#7dff6a" stroke-width="5" stroke-opacity="0.8" fill="none" transform="translate(-14 -30)">
+        <path d="M0 -14 L0 -104 M0 -14 L-70 -80 M0 -14 L70 -80"/>
+      </g>
+    </g>
+    <circle cx="120" cy="150" r="46" fill="url(#berry)"/>
+    <circle cx="490" cy="520" r="56" fill="url(#orange)"/>
+    <ellipse cx="480" cy="462" rx="20" ry="9" fill="#7dff6a" transform="rotate(-25 480 462)"/>
+    <!-- blade swoosh -->
+    <path d="M70 560 Q300 360 540 110" fill="none" stroke="url(#blade)" stroke-width="12" stroke-linecap="round"/>
+    <g fill="#7dff6a">
+      <circle cx="210" cy="250" r="7"/><circle cx="420" cy="300" r="6"/><circle cx="390" cy="420" r="9"/><circle cx="180" cy="420" r="6"/>
+    </g>
+    <g fill="#ff2ed9"><circle cx="80" cy="230" r="6"/><circle cx="160" cy="90" r="5"/></g>
+  </g>
+  <text x="300" y="690" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="74" font-weight="700" fill="#eadaff" letter-spacing="6">SLICE</text>
+  <text x="300" y="756" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="54" font-weight="700" fill="#7dff6a" letter-spacing="14">RUSH</text>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#0d2a5c"/>
+      <stop offset="1" stop-color="#0b0015"/>
+    </linearGradient>
+    <linearGradient id="ok" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#11406b"/>
+      <stop offset="1" stop-color="#08203d"/>
+    </linearGradient>
+    <linearGradient id="off" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b1470"/>
+      <stop offset="1" stop-color="#200a42"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <rect x="80" y="80" width="440" height="440" rx="34" fill="#0b0015" fill-opacity="0.8" stroke="#5ce4ff" stroke-width="4" filter="url(#glow)"/>
+  <g font-family="Anta, Arial Black, sans-serif" font-size="50" text-anchor="middle" fill="#eaffff" stroke-width="4" filter="url(#glow)">
+    <rect x="96" y="96" width="96" height="96" rx="18" fill="url(#ok)" stroke="#5ce4ff"/><text x="144" y="162">1</text>
+    <rect x="200" y="96" width="96" height="96" rx="18" fill="url(#ok)" stroke="#5ce4ff"/><text x="248" y="162">2</text>
+    <rect x="304" y="96" width="96" height="96" rx="18" fill="url(#ok)" stroke="#5ce4ff"/><text x="352" y="162">3</text>
+    <rect x="408" y="96" width="96" height="96" rx="18" fill="url(#ok)" stroke="#5ce4ff"/><text x="456" y="162">4</text>
+    <rect x="96" y="200" width="96" height="96" rx="18" fill="url(#ok)" stroke="#5ce4ff"/><text x="144" y="266">5</text>
+    <rect x="200" y="200" width="96" height="96" rx="18" fill="url(#ok)" stroke="#5ce4ff"/><text x="248" y="266">6</text>
+    <rect x="304" y="200" width="96" height="96" rx="18" fill="url(#off)" stroke="#b51bf9"/><text x="352" y="266" fill="#eadaff">11</text>
+    <rect x="408" y="200" width="96" height="96" rx="18" fill="url(#off)" stroke="#b51bf9"/><text x="456" y="266" fill="#eadaff">8</text>
+    <rect x="96" y="304" width="96" height="96" rx="18" fill="url(#off)" stroke="#b51bf9"/><text x="144" y="370" fill="#eadaff">9</text>
+    <rect x="200" y="304" width="96" height="96" rx="18" fill="url(#off)" stroke="#b51bf9"/><text x="248" y="370" fill="#eadaff">14</text>
+    <rect x="408" y="304" width="96" height="96" rx="18" fill="url(#off)" stroke="#b51bf9"/><text x="456" y="370" fill="#eadaff">7</text>
+    <rect x="96" y="408" width="96" height="96" rx="18" fill="url(#off)" stroke="#b51bf9"/><text x="144" y="474" fill="#eadaff">13</text>
+    <rect x="200" y="408" width="96" height="96" rx="18" fill="url(#off)" stroke="#b51bf9"/><text x="248" y="474" fill="#eadaff">10</text>
+    <rect x="304" y="408" width="96" height="96" rx="18" fill="url(#off)" stroke="#b51bf9"/><text x="352" y="474" fill="#eadaff">15</text>
+    <rect x="408" y="408" width="96" height="96" rx="18" fill="url(#ok)" stroke="#5ce4ff"/><text x="456" y="474">12</text>
+  </g>
+  <!-- the gap and a sliding tile -->
+  <rect x="310" y="310" width="84" height="84" rx="14" fill="none" stroke="#5ce4ff" stroke-opacity="0.5" stroke-width="3" stroke-dasharray="10 8"/>
+  <g stroke="#fb9110" stroke-width="6" stroke-linecap="round" filter="url(#glow)">
+    <path d="M334 352h46"/><path d="M364 336l18 16-18 16" fill="none" stroke-linejoin="round"/>
+  </g>
+  <text x="300" y="670" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="84" font-weight="700" fill="#eadaff" letter-spacing="6">SLIDE</text>
+  <text x="300" y="752" text-anchor="middle" font-family="Anta, Arial Black, sans-serif" font-size="72" font-weight="700" fill="#5ce4ff" letter-spacing="10" filter="url(#glow)">15</text>
+</svg>
