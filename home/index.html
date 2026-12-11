@@ -84,10 +84,11 @@
             </header>
         </div>
 
-        <div class="content">
+        <main class="content" id="main">
+            <h1 class="visually-hidden">MetaPlay games</h1>
             <div class="h5-section continue-sec" id="continueSec" hidden>
                 <div class="section-head">
-                    <div class="title-section" role="heading" aria-level="2"><span class="fs-16">Continue playing</span></div>
+                    <h2 class="title-section"><span class="fs-16">Continue playing</span></h2>
                     <a href="/profile" class="see-all">History <i class="fi fi-rr-angle-small-right"></i></a>
                 </div>
                 <div class="swiper swiper-h5"><div class="swiper-wrapper" id="continueRow"></div></div>
@@ -108,11 +109,11 @@
             <!-- Free to play: open to everyone, no login or subscription -->
             <div class="free-zone" id="freeZone">
                 <div class="section-head">
-                    <div class="title-section" role="heading" aria-level="2">
+                    <h2 class="title-section">
                         
                         <span class="fs-16">Free to play
                             <span class="sub">Play these 5 games free, no subscription needed</span></span>
-                    </div>
+                    </h2>
                     <span id="freeSeeAll"></span>
                 </div>
                 <div id="freeBento"></div>
@@ -122,7 +123,7 @@
             <div class="section section--no-space-bottom">
                 <div class="bg-transparent">
                     <div class="section-head">
-                        <div class="title-section" role="heading" aria-level="2"><span class="fs-16">Movie based games</span></div>
+                        <h2 class="title-section"><span class="fs-16">Movie based games</span></h2>
                         <a href="/games/movie-based" class="see-all">See all <i class="fi fi-rr-angle-small-right"></i></a>
                     </div>
                     <div class="swiper swiper-h5">
@@ -135,9 +136,7 @@
 
             <!-- HTML5 games by category -->
             <div id="h5Sections"></div>
-
-
-        </div>
+        </main>
     </div>
 
     <!-- Modal -->
@@ -207,8 +206,8 @@
             const prizeSection = `
                 <div class="h5-section home-prizes">
                     <div class="section-head">
-                        <div class="title-section" role="heading" aria-level="2"><span class="fs-16">Grand prizes
-                            <span class="sub">Redeem your game tickets for prizes</span></span></div>
+                        <h2 class="title-section"><span class="fs-16">Grand prizes
+                            <span class="sub">Redeem your game tickets for prizes</span></span></h2>
                         ${P.seeAll('/reward?show=reward')}
                     </div>
                     <div class="swiper swiper-prizes"><div class="swiper-wrapper">
@@ -219,14 +218,14 @@
             const section = (c, body) => `
                 <div class="h5-section">
                     <div class="section-head">
-                        <div class="title-section" role="heading" aria-level="2"><span class="fs-16">${c.name} games</span></div>
+                        <h2 class="title-section"><span class="fs-16">${c.name} games</span></h2>
                         ${P.seeAll('/games?cat=' + c.key, H5.games.filter(g => g.category === c.key).length)}
                     </div>${body}</div>`;
             const list = key => H5.games.filter(g => g.category === key);
             const [first, second, ...rest] = H5.categories.filter(c => list(c.key).length);
             const tiles = `
                 <div class="h5-section">
-                    <div class="section-head"><div class="title-section" role="heading" aria-level="2"><span class="fs-16">More categories</span></div>
+                    <div class="section-head"><h2 class="title-section"><span class="fs-16">More categories</span></h2>
                         ${P.seeAll('/games', H5.games.length)}</div>
                     <div class="cat-tiles">${rest.map(c => `<a class="cat-tile" href="/games?cat=${c.key}"><img src="/metaplay/h5/ill/cat-${c.key}.svg" alt=""><b>${c.name}</b><span>${list(c.key).length} games</span></a>`).join('')}</div>
                 </div>`;

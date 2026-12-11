@@ -51,7 +51,7 @@
 
             <div class="acc-sec">
                 <div class="section-head">
-                    <div class="title-section" role="heading" aria-level="2"><span class="fs-16">Help &amp; FAQ</span></div>
+                    <h2 class="title-section"><span class="fs-16">Help &amp; FAQ</span></h2>
                 </div>
                 <div class="panel plain faq">
                     <details>
@@ -183,7 +183,7 @@
             if (!A.loggedIn()) { el.innerHTML = ''; return; }
             const n = A.redeemed().length, ci = A.checkinState();
             el.innerHTML = `<div class="acc-sec">
-                <div class="section-head"><div class="title-section" role="heading" aria-level="2"><span class="fs-16">Account</span></div></div>
+                <div class="section-head"><h2 class="title-section"><span class="fs-16">Account</span></h2></div>
                 <div class="panel plain">
                     ${row('/reward?show=reward', 'calendar-check', 'Daily check-in', ci.claimedToday ? 'Done for today' : 'Ready to claim today')}
                     ${row('/reward?show=reward#my', 'gift', 'My rewards', n ? `${n} prize${n > 1 ? 's' : ''} redeemed` : 'No prizes yet')}

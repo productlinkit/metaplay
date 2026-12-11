@@ -557,3 +557,8 @@ body.theme-v2 .auth-field:focus-within { border-color: var(--orange); }
 .hero-pause { position: absolute; right: 10px; bottom: 2px; z-index: 5; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--glass-2); color: var(--text); cursor: pointer; }
 body.light .hero-pause { background: #e9e2d6; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+/* section titles are real h2 elements */
+h2.title-section { margin: 0; line-height: 1.3; font-family: inherit; }
+body.light h2.title-section { color: var(--ink); }
+/* hero titles: two lines before truncating */
+.hero-info h3 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
