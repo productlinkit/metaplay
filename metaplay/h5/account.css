@@ -208,7 +208,7 @@ a.list-row:hover { color: var(--white); }
 .id-stats a:hover { color: var(--orange); }
 .id-tabs { display: flex; gap: 6px; padding: 8px; border-radius: 0 0 29px 29px; background: rgba(255, 255, 255, .04); border-top: 1px solid var(--line); }
 .id-tabs button { flex: 1; padding: 12px; border: 0; border-radius: 20px; background: none; color: var(--muted); font-size: 15px; font-weight: 600; cursor: pointer; }
-.id-tabs button[aria-selected="true"] { background: var(--glass-2); color: var(--white); }
+.id-tabs button[aria-pressed="true"] { background: var(--glass-2); color: var(--white); }
 .id-tabs button:focus-visible, .id-btn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .id-card .benefits { margin: 0 16px; padding-top: 6px; border-top: 1px solid var(--line); }
 .id-foot.guest { padding: 10px 16px 14px; }
@@ -243,7 +243,7 @@ body.light .id-name h2, body.light .binder-head h2, body.light .id-btn { color: 
 body.light .id-card, body.light .streak-card, body.light .binder { background: #fff; box-shadow: 0 8px 24px rgba(60, 40, 20, .07); }
 body.light .id-btn, body.light .streak-card .chev { background: #f3efe8; }
 body.light .id-tabs { background: #faf7f1; }
-body.light .id-tabs button[aria-selected="true"] { background: #f1ebdf; color: var(--ink); }
+body.light .id-tabs button[aria-pressed="true"] { background: #f1ebdf; color: var(--ink); }
 body.light .id-ava { background: #efe6ff; }
 body.light .tile { border-color: #f3efe8; }
 @media (min-width: 768px) { .tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
@@ -254,3 +254,15 @@ body.light .tile { border-color: #f3efe8; }
 .wallet .w-goal b { color: #fff; }
 .wallet .w-bar { height: 8px; border-radius: 8px; background: rgba(255, 255, 255, .2); overflow: hidden; }
 .wallet .w-bar i { display: block; height: 100%; border-radius: 8px; background: #fff; }
+
+/* ===== WCAG 1.4.3 contrast fixes (axe scan) ===== */
+/* account.css loads after theme.css: restate the deeper orange for filled buttons here */
+.btn-mp { background: var(--orange-btn, #c2500a); }
+.btn-mp:hover { background: var(--orange-btn-hover, #ad4608); }
+.btn-mp.ghost { background: var(--white); color: var(--ink); }
+.btn-mp:disabled, .btn-mp.off { background: var(--glass-2); color: var(--muted); }
+/* Ticket wallet: a deeper vivid purple so white and translucent-white text pass 4.5:1 */
+.wallet { background: #7329e6; }
+.wallet .w-lbl, .wallet .acc-muted, .wallet .w-goal { color: rgba(255, 255, 255, .88); }
+.demo-foot { color: var(--muted); }
+body.light .kv-row .ok, body.light .ok { color: #0b7a4f; }

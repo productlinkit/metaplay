@@ -96,3 +96,11 @@ body.theme-v2.ob-page .swiper-pagination-bullet-active { background: var(--orang
 .auth-field input:autofill { background: transparent; }
 .auth-renew { margin: 10px 4px 0; font-size: 13px; line-height: 1.5; color: var(--muted); text-align: center; }
 .auth-renew b { color: var(--text); font-weight: 600; }
+/* inline field error */
+.auth-error { margin: -10px 2px 16px; font-size: 13px; font-weight: 600; color: #ff9b9b; }
+.auth-error:empty { display: none; }
+.auth-field.bad { border-color: #ff6b6b !important; }
+body.light .auth-error { color: #b3261e; }
+body.light .auth-field.bad { border-color: #b3261e !important; }
+.pack-help { margin: 0 2px 12px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.pack-coins { white-space: nowrap; }

@@ -27,3 +27,8 @@
 @keyframes ob-twinkle { 0%, 100% { transform: scale(1) rotate(0); opacity: 1; } 50% { transform: scale(.72) rotate(18deg); opacity: .75; } }
 @keyframes ob-float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-8%) rotate(-3deg); } }
 @media (prefers-reduced-motion: reduce) { .ob-stage *, .ob-stage .ob-base { animation: none !important; } }
+
+/* WCAG 2.2.2: decorative motion must stop within 5 seconds */
+.ob-l img { animation-iteration-count: 1 !important; }
+.ob-l.planet img { animation-duration: 3.6s !important; }
+.ob-l.cardR img { animation-delay: 1.3s !important; }

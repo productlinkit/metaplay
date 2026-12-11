@@ -44,7 +44,7 @@
             <!-- Daily check-in -->
             <div class="acc-sec">
                 <div class="section-head">
-                    <div class="title-section"><span class="fs-16">Daily check-in
+                    <div class="title-section" role="heading" aria-level="2"><span class="fs-16">Daily check-in
                         <span class="sub">Check in every day. Day 7 pays the most.</span></span></div>
                 </div>
                 <div class="panel plain" id="checkin"></div>
@@ -53,7 +53,7 @@
             <!-- Missions -->
             <div class="acc-sec" id="earn">
                 <div class="section-head">
-                    <div class="title-section"><span class="fs-16">Daily missions
+                    <div class="title-section" role="heading" aria-level="2"><span class="fs-16">Daily missions
                         <span class="sub">Missions reset at midnight.</span></span></div>
                 </div>
                 <div class="panel plain" id="missions"></div>
@@ -62,13 +62,13 @@
             <!-- Prizes / My rewards / History -->
             <div class="acc-sec" id="prizesSec">
                 <div class="section-head">
-                    <div class="title-section"><span class="fs-16">Prizes
+                    <div class="title-section" role="heading" aria-level="2"><span class="fs-16">Prizes
                         <span class="sub">Exchange your tickets for real prizes.</span></span></div>
                 </div>
-                <div class="seg" role="tablist" id="seg">
-                    <button role="tab" data-tab="prizes" class="on">Prizes</button>
-                    <button role="tab" data-tab="my">My rewards<span class="n" id="myCount">0</span></button>
-                    <button role="tab" data-tab="history">History</button>
+                <div class="seg" role="group" aria-label="Reward views" id="seg">
+                    <button type="button" data-tab="prizes" class="on" aria-pressed="true" aria-controls="tabBody">Prizes</button>
+                    <button type="button" data-tab="my" aria-pressed="false" aria-controls="tabBody">My rewards<span class="n" id="myCount">0</span></button>
+                    <button type="button" data-tab="history" aria-pressed="false" aria-controls="tabBody">History</button>
                 </div>
                 <div id="tabBody"></div>
             </div>
@@ -76,7 +76,7 @@
             <!-- Rules -->
             <div class="acc-sec">
                 <div class="section-head">
-                    <div class="title-section"><span class="fs-16">How tickets work</span></div>
+                    <div class="title-section" role="heading" aria-level="2"><span class="fs-16">How tickets work</span></div>
                 </div>
                 <div class="panel plain faq">
                     <details open>
@@ -189,7 +189,7 @@
                 else if (m.done) act = `<button class="btn-mp sm" data-claim="${m.id}">Claim +${m.reward}</button>`;
                 else act = `<a class="btn-mp sm ghost" href="/games">Play</a>`;
                 return `<div class="mission"><div class="m-ico"><img src="/metaplay/h5/ill/${M_ICON[m.id]}.svg" alt=""></div>
-                    <div class="m-body"><p class="m-t">${esc(m.title)}</p><span class="acc-muted">${A.loggedIn() ? m.p : 0}/${m.goal} · ${tk(m.reward)}</span>
+                    <div class="m-body"><p class="m-t">${esc(m.title)}</p><span class="acc-muted">${A.loggedIn() ? m.p : 0} of ${m.goal} done, reward ${tk(m.reward)}</span>
                     <div class="bar"><i style="width:${A.loggedIn() ? (m.p / m.goal) * 100 : 0}%"></i></div></div>${act}</div>`;
             }).join('');
         }
@@ -199,14 +199,14 @@
             const foot = A.loggedIn()
                 ? `<div class="p-prog"><div class="bar"><i style="width:${pct}%"></i></div><span class="p-left${left <= 0 ? ' ok' : ''}">${left <= 0 ? 'You can redeem this' : fmt(left) + ' more tickets needed'}</span></div>
                    <span class="btn-mp sm${left <= 0 ? '' : ' ghost'}">${left <= 0 ? 'Redeem' : 'Details'}</span>`
-                : `<span class="acc-muted">${tk(p.price_point)} · Subscribe to redeem</span><span class="btn-mp sm ghost">Details</span>`;
-            return `<button class="prize-ban" data-prize="${i}" aria-label="${esc(p.name)}, ${fmt(p.price_point)} tickets">
+                : `<span class="acc-muted">${tk(p.price_point)}. Subscribe to redeem.</span><span class="btn-mp sm ghost">Details</span>`;
+            return `<button class="prize-ban" data-prize="${i}">
                 <img class="${p.banner ? '' : 'cms'}" src="${p.img}" alt="${esc(p.name)}" loading="lazy">
                 <div class="p-foot">${foot}</div>
             </button>`;
         }
         function renderTab() {
-            document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+            document.querySelectorAll('#seg button').forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             document.getElementById('myCount').textContent = A.redeemed().length;
             const body = document.getElementById('tabBody');
             if (tab === 'prizes') {
@@ -217,8 +217,8 @@
                 const list = A.redeemed();
                 body.innerHTML = `<div class="panel plain">${list.length ? list.map(r => `
                     <div class="list-row"><div class="l-img${r.img.includes('/h5/rewards/') ? ' ban' : ''}"><img src="${r.img}" alt=""></div>
-                    <div class="l-body"><p class="l-t">${esc(r.name)}</p><p class="l-s">${A.fmtDate(r.at)} · <span style="white-space:nowrap">Code ${esc(r.code)}</span></p></div>
-                    <span class="status">${esc(r.status.toUpperCase())}</span></div>`).join('')
+                    <div class="l-body"><p class="l-t">${esc(r.name)}</p><p class="l-s">${A.fmtDate(r.at)}<br><span style="white-space:nowrap">Code ${esc(r.code)}</span></p></div>
+                    <span class="status">${esc(r.status.charAt(0).toUpperCase() + r.status.slice(1))}</span></div>`).join('')
                     : `<div class="empty-box"><img src="/metaplay/img/empty/empty-game.svg" alt=""><p>No prizes redeemed yet.</p><button class="btn-mp sm" data-go="prizes">See prizes</button></div>`}</div>`;
             } else {
                 const log = A.loggedIn() ? A.ticketLog() : [];

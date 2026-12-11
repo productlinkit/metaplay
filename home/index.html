@@ -87,7 +87,7 @@
         <div class="content">
             <div class="h5-section continue-sec" id="continueSec" hidden>
                 <div class="section-head">
-                    <div class="title-section"><span class="fs-16">Continue playing</span></div>
+                    <div class="title-section" role="heading" aria-level="2"><span class="fs-16">Continue playing</span></div>
                     <a href="/profile" class="see-all">History <i class="fi fi-rr-angle-small-right"></i></a>
                 </div>
                 <div class="swiper swiper-h5"><div class="swiper-wrapper" id="continueRow"></div></div>
@@ -100,6 +100,7 @@
                             <!-- Banner content will be dynamically loaded here -->
                         </div>
                         <div class="swiper-pagination"></div>
+                        <button type="button" class="hero-pause" id="heroPause" aria-label="Pause slideshow" hidden><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></button>
                     </div>
                 </div>
             </div>
@@ -107,7 +108,7 @@
             <!-- Free to play: open to everyone, no login or subscription -->
             <div class="free-zone" id="freeZone">
                 <div class="section-head">
-                    <div class="title-section">
+                    <div class="title-section" role="heading" aria-level="2">
                         
                         <span class="fs-16">Free to play
                             <span class="sub">Play these 5 games free, no subscription needed</span></span>
@@ -121,7 +122,7 @@
             <div class="section section--no-space-bottom">
                 <div class="bg-transparent">
                     <div class="section-head">
-                        <div class="title-section"><span class="fs-16">Movie based games</span></div>
+                        <div class="title-section" role="heading" aria-level="2"><span class="fs-16">Movie based games</span></div>
                         <a href="/games/movie-based" class="see-all">See all <i class="fi fi-rr-angle-small-right"></i></a>
                     </div>
                     <div class="swiper swiper-h5">
@@ -206,7 +207,7 @@
             const prizeSection = `
                 <div class="h5-section home-prizes">
                     <div class="section-head">
-                        <div class="title-section"><span class="fs-16">Grand prizes
+                        <div class="title-section" role="heading" aria-level="2"><span class="fs-16">Grand prizes
                             <span class="sub">Redeem your game tickets for prizes</span></span></div>
                         ${P.seeAll('/reward?show=reward')}
                     </div>
@@ -218,14 +219,14 @@
             const section = (c, body) => `
                 <div class="h5-section">
                     <div class="section-head">
-                        <div class="title-section"><span class="fs-16">${c.name} games</span></div>
+                        <div class="title-section" role="heading" aria-level="2"><span class="fs-16">${c.name} games</span></div>
                         ${P.seeAll('/games?cat=' + c.key, H5.games.filter(g => g.category === c.key).length)}
                     </div>${body}</div>`;
             const list = key => H5.games.filter(g => g.category === key);
             const [first, second, ...rest] = H5.categories.filter(c => list(c.key).length);
             const tiles = `
                 <div class="h5-section">
-                    <div class="section-head"><div class="title-section"><span class="fs-16">More categories</span></div>
+                    <div class="section-head"><div class="title-section" role="heading" aria-level="2"><span class="fs-16">More categories</span></div>
                         ${P.seeAll('/games', H5.games.length)}</div>
                     <div class="cat-tiles">${rest.map(c => `<a class="cat-tile" href="/games?cat=${c.key}"><img src="/metaplay/h5/ill/cat-${c.key}.svg" alt=""><b>${c.name}</b><span>${list(c.key).length} games</span></a>`).join('')}</div>
                 </div>`;
@@ -285,7 +286,7 @@
                         <a href="/games/movie-based/detail/${item.game_id}" class="hero-card">
                             <img src="${baseUrl}/banner_images/${item.banner_image}" alt="">
                             <div class="hero-info">
-                                <div><h3>${item.name}</h3><p>${item.categories} · <img src="/metaplay/img/icon-coin.svg" alt="">${item.coins}<span class="visually-hidden"> coins</span></p></div>
+                                <div><h3>${item.name}</h3><p><span>${item.categories}</span><span class="hero-coin"><img src="/metaplay/img/icon-coin.svg" alt=""><span aria-hidden="true">${item.coins}/play</span><span class="visually-hidden">${item.coins} coin${item.coins == 1 ? '' : 's'} per play</span></span></p></div>
                                 <span class="hero-play" aria-hidden="true">Play</span>
                             </div>
                         </a>
@@ -293,7 +294,7 @@
                 `).join('');
 
                 // Initialize Swiper after content is loaded
-                new Swiper('.swiper-banner', {
+                const heroSw = new Swiper('.swiper-banner', {
                     loop: true,
                     slidesPerView: 2.15,
                     breakpoints: { 700: { slidesPerView: 3.2 }, 1000: { slidesPerView: 4.2 } },
@@ -310,6 +311,18 @@
                         clickable: true, // 'true' should be without quotes
                     },
                 });
+                // Pause / play control for the moving banner
+                const pb = document.getElementById('heroPause');
+                if (heroSw.autoplay && heroSw.params.autoplay) {
+                    pb.hidden = false;
+                    const PAUSE = pb.innerHTML, PLAY = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+                    pb.addEventListener('click', () => {
+                        const run = heroSw.autoplay.running;
+                        run ? heroSw.autoplay.stop() : heroSw.autoplay.start();
+                        pb.innerHTML = run ? PLAY : PAUSE;
+                        pb.setAttribute('aria-label', run ? 'Play slideshow' : 'Pause slideshow');
+                    });
+                }
             }
         }
 

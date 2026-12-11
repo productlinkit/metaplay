@@ -51,7 +51,7 @@
 
             <div class="acc-sec">
                 <div class="section-head">
-                    <div class="title-section"><span class="fs-16">Help &amp; FAQ</span></div>
+                    <div class="title-section" role="heading" aria-level="2"><span class="fs-16">Help &amp; FAQ</span></div>
                 </div>
                 <div class="panel plain faq">
                     <details>
@@ -83,7 +83,7 @@
             </div>
 
             <div id="logoutSec"></div>
-            <p class="demo-foot">MetaPlay demo · Account data is saved in this browser only.</p>
+            <p class="demo-foot">Demo account. Your data stays in this browser.</p>
         </div>
     </div>
 
@@ -145,7 +145,7 @@
                     <div class="id-ava"><img src="${ill(a.avatar || 'cat-arcade')}" alt=""></div>
                     <div class="id-name">
                         <h2>${esc(a.name || 'Player')}</h2>
-                        <p>${esc(pk.name)} package · ${played} game${played === 1 ? '' : 's'} played</p>
+                        <p>${esc(pk.name)} package, ${played} game${played === 1 ? '' : 's'} played</p>
                     </div>
                     <button class="id-btn" id="editBtn" aria-label="Edit profile"><i class="fi fi-rr-pencil"></i></button>
                 </div>
@@ -154,9 +154,9 @@
                     <span><img src="/metaplay/img/icon-coin.svg" alt="">${fmt(a.coins)} coins</span>
                     <a href="/reward?show=reward"><img src="${ill('cat-free')}" alt="">${fmt(A.tickets())} tickets</a>
                 </div>
-                <div class="id-tabs" role="tablist">
-                    <button role="tab" data-tab="account" aria-selected="${tab === 'account'}">Account</button>
-                    <button role="tab" data-tab="package" aria-selected="${tab === 'package'}">Package</button>
+                <div class="id-tabs" role="group" aria-label="Card view">
+                    <button type="button" data-tab="account" aria-pressed="${tab === 'account'}">Account</button>
+                    <button type="button" data-tab="package" aria-pressed="${tab === 'package'}">Package</button>
                 </div>`;
         }
 
@@ -174,7 +174,7 @@
             const games = A.recentSlugs(9).map(s => H5.bySlug[s]).filter(Boolean);
             const el = document.getElementById('recent');
             el.innerHTML = games.length
-                ? `<div class="tiles">${games.map((g, i) => `<a class="tile" href="${g.detailUrl}"><img src="${g.cover}" alt="" loading="lazy"><span class="tile-n">#${i + 1}</span><span class="tile-name">${esc(g.name)}</span></a>`).join('')}</div>`
+                ? `<div class="tiles">${games.map((g, i) => `<a class="tile" href="${g.detailUrl}"><img src="${g.cover}" alt="" loading="lazy"><span class="tile-name">${esc(g.name)}</span></a>`).join('')}</div>`
                 : `<div class="empty-box"><img src="/metaplay/img/empty/empty-game.svg" alt=""><p>Games you play will show up here.</p><a class="btn-mp sm" href="/games">Find a game</a></div>`;
         }
 
@@ -183,7 +183,7 @@
             if (!A.loggedIn()) { el.innerHTML = ''; return; }
             const n = A.redeemed().length, ci = A.checkinState();
             el.innerHTML = `<div class="acc-sec">
-                <div class="section-head"><div class="title-section"><span class="fs-16">Account</span></div></div>
+                <div class="section-head"><div class="title-section" role="heading" aria-level="2"><span class="fs-16">Account</span></div></div>
                 <div class="panel plain">
                     ${row('/reward?show=reward', 'calendar-check', 'Daily check-in', ci.claimedToday ? 'Done for today' : 'Ready to claim today')}
                     ${row('/reward?show=reward#my', 'gift', 'My rewards', n ? `${n} prize${n > 1 ? 's' : ''} redeemed` : 'No prizes yet')}

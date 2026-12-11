@@ -53,3 +53,4 @@ body.light.movie-detail .modal-content { background: #fff; }
 body.light.movie-detail .items-leaderboard:nth-child(3) .number { color: #fff !important; }
 .movie-detail .items-leaderboard .name h6 { color: var(--text) !important; }
 .movie-detail .games-detail .coin span, .movie-detail .games-detail .category { color: var(--text) !important; }
+.movie-detail .items-leaderboard .points { color: var(--orange) !important; }

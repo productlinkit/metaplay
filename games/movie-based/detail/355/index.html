@@ -92,7 +92,7 @@
             <div class="box-wrapper bg-transparent mx-auto">
                 <div class="row mt-3">
                     <div class="col-12 games-detail">
-                        <h3 id="gameTitle" class="game-info__title">title</h3>
+                        <h1 id="gameTitle" class="game-info__title">title</h1>
                         <div class="d-flex align-items-center mb-1">
                             <span id="gameCategory" class="category"></span>
                             <div class="coin d-flex align-items-center">
@@ -101,7 +101,7 @@
                             </div>
                         </div>
                         
-                        <h5 class="title-rules">Description</h5>
+                        <h2 class="title-rules">Description</h2>
                         <div id="list-rules" class="list-rules">
                             <!-- Rules content will be dynamically loaded here -->
                         </div>
@@ -111,7 +111,7 @@
                     <div class="row mb-3 align-items-center">
                         <div class="col-12">
                             <div class="d-flex align-items-center">
-                                <div class="title-section">
+                                <div class="title-section" role="heading" aria-level="2">
                                     <span class="fs-16">Winner list</span>
                                 </div>
                             </div>
@@ -124,7 +124,7 @@
                 <div class="row mt-4 mb-2 align-items-center">
                     <div class="col-12">
                         <div class="d-flex align-items-center">
-                            <div class="title-section">
+                            <div class="title-section" role="heading" aria-level="2">
                                 <span class="fs-16">More movie games</span>
                             </div>
                         </div>
@@ -205,7 +205,7 @@
                         `${baseUrl}/images/${gameData.image}`;
                     document.getElementById('gameTitle').textContent = gameData.name;
                     document.getElementById('gameCategory').textContent = gameData.categories;
-                    document.getElementById('gameCoins').textContent = gameData.coins;
+                    document.getElementById('gameCoins').textContent = gameData.coins + (gameData.coins == 1 ? ' coin' : ' coins') + ' per play';
                     // document.getElementById('gameMaxWin').textContent =
                     //     `Win Up to ${data.data.ticket[0].max_price}`;
                     document.getElementById('list-rules').innerHTML =

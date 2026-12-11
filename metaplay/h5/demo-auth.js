@@ -26,11 +26,27 @@
   note.textContent = 'Demo clone: sign-up is simulated in this browser only. No data is sent anywhere.';
   form.appendChild(note);
 
+  // Inline error under the phone field (WCAG 3.3.1), announced by screen readers
+  const input = form.querySelector('[name=phone_no]');
+  const err = document.createElement('p');
+  err.className = 'auth-error'; err.id = 'phoneError'; err.setAttribute('role', 'alert');
+  input.closest('.auth-field').insertAdjacentElement('afterend', err);
+  const setErr = msg => {
+    err.textContent = msg || '';
+    msg ? input.setAttribute('aria-invalid', 'true') : input.removeAttribute('aria-invalid');
+    msg ? input.setAttribute('aria-describedby', 'phoneError') : input.removeAttribute('aria-describedby');
+    input.closest('.auth-field').classList.toggle('bad', !!msg);
+  };
+  input.addEventListener('input', () => { if (err.textContent) setErr(''); });
+
   form.addEventListener('submit', e => {
     e.preventDefault();
-    const phone = (form.querySelector('[name=phone_no]').value || '').trim();
-    if (phone.replace(/\D/g, '').length < 8) { alert('Please enter a valid phone number.'); return; }
-    if (isRegister && !form.querySelector('[name=package]:checked')) { alert('Please select a package.'); return; }
+    const phone = (input.value || '').trim();
+    if (phone.replace(/\D/g, '').length < 8) {
+      setErr(phone ? 'Enter at least 8 digits, for example 0812 3456 7890.' : 'Enter your phone number.');
+      input.focus(); return;
+    }
+    setErr('');
     const pk = form.querySelector('[name=package]:checked');
     if (window.MP_ACC) MP_ACC.signIn(phone, pk && pk.value);
     else { localStorage.setItem('mp_subscribed', '1'); localStorage.setItem('mp_phone', phone); }

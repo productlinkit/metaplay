@@ -19,9 +19,9 @@ window.MP_PORTAL = (function () {
     return `
       <a href="${href}" class="gcard" data-slug="${g.slug}">
         <div class="gc-media">
-          <img class="cover" src="${g.cover}" alt="${esc(g.name)}" loading="lazy">
+          <img class="cover" src="${g.cover}" alt="" loading="lazy">
           ${g.free ? `<span class="gc-pill">${fi('gift')}Free</span>` : ''}
-          ${locked ? `<span class="gc-lock" title="Subscribers only">${LOCK}</span>` : ''}
+          ${locked ? `<span class="gc-lock">${LOCK}<span class="visually-hidden">Subscribers only</span></span>` : ''}
         </div>
         <div class="gc-body">
           <div class="gc-text"><h5>${esc(g.name)}</h5><p>${esc(g.categoryName)}</p></div>
@@ -35,8 +35,8 @@ window.MP_PORTAL = (function () {
     return `
       <a href="/games/movie-based/detail/${item.id}" class="gcard">
         <div class="gc-media tall">
-          <img class="cover" src="${CMS}/images/${item.image}" alt="${esc(item.name)}" loading="lazy">
-          <span class="gc-pill">${COIN}${esc(item.coins)}</span>
+          <img class="cover" src="${CMS}/images/${item.image}" alt="" loading="lazy">
+          <span class="gc-pill" title="Coins per play">${COIN}<span aria-hidden="true">${esc(item.coins)}/play</span><span class="visually-hidden">${esc(item.coins)} coin${item.coins == 1 ? '' : 's'} per play</span></span>
         </div>
         <div class="gc-body">
           <div class="gc-text"><h5>${esc(item.name)}</h5><p>${esc(item.categories)}</p></div>
@@ -73,9 +73,9 @@ window.MP_PORTAL = (function () {
     if (!hero) return '';
     const tile = (it, cls) => `
       <a href="${it.href}" class="bento-card ${cls}">
-        <img src="${it.img}" alt="${esc(it.name)}" loading="lazy">
+        <img src="${it.img}" alt="" loading="lazy">
         ${it.pill ? `<span class="gc-pill">${it.pill}</span>` : ''}
-        ${it.locked ? `<span class="gc-lock" title="Subscribers only">${LOCK}</span>` : ''}
+        ${it.locked ? `<span class="gc-lock">${LOCK}<span class="visually-hidden">Subscribers only</span></span>` : ''}
         <div class="bento-cap"><div><h5>${esc(it.name)}</h5><p>${esc(it.sub)}</p></div>${GO}</div>
       </a>`;
     return `<div class="bento${opts.flip ? ' flip' : ''}${opts.top ? ' top' : ''}">${tile(hero, 'hero')}${minis.slice(0, 2).map(m => tile(m, 'mini')).join('')}</div>`;
@@ -128,7 +128,7 @@ window.MP_PORTAL = (function () {
     setTimeout(() => m.querySelector('.sub-cta').focus(), 30);
   }
 
-  const seeAll = (href, n) => `<a href="${href}" class="see-all">See all${n ? `<span class="n">${n}</span>` : ''} ${fi('angle-small-right')}</a>`;
+  const seeAll = (href, n, what) => `<a href="${href}" class="see-all">See all${what ? `<span class="visually-hidden"> ${esc(what)}</span>` : ''}${n ? `<span class="n">${n}<span class="visually-hidden"> games</span></span>` : ''} ${fi('angle-small-right')}</a>`;
 
   const ill = (src, cls = 'ill') => `<img class="${cls}" src="${src}" alt="" aria-hidden="true">`;
   return { ill, card, movieCard, folderCard, bento, gameItem, movieItem, movies, initSwipers, subscribeModal, esc, fi, seeAll, CMS };

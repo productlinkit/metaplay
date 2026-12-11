@@ -135,23 +135,38 @@ window.MP_ACC = (() => {
 // Small UI helpers shared by the Reward and Profile pages.
 window.MP_UI = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  let wrap;
+  let wrap, opener = null;
+  // Keep Tab inside the open sheet (WCAG 2.4.3 / 2.1.2)
+  function trap(e) {
+    if (e.key !== 'Tab' || !wrap || !wrap.classList.contains('show')) return;
+    const f = [...wrap.querySelectorAll('a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
   function open(html, { center = false } = {}) {
+    opener = document.activeElement;
     if (!wrap) {
       wrap = document.createElement('div');
       wrap.className = 'sheet-wrap';
       wrap.addEventListener('click', e => { if (e.target === wrap || e.target.closest('[data-close]')) close(); });
-      document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && wrap.classList.contains('show')) close(); trap(e); });
       document.body.appendChild(wrap);
     }
     wrap.classList.toggle('center', center);
-    wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${center ? '' : '<div class="grab"></div>'}${html}</div>`;
+    wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">${center ? '' : '<div class="grab" aria-hidden="true"></div>'}${html}</div>`;
+    const h = wrap.querySelector('h3'); if (h) h.id = 'sheetTitle'; else wrap.firstElementChild.removeAttribute('aria-labelledby');
     wrap.classList.add('show');
     document.body.style.overflow = 'hidden';
     const f = wrap.querySelector('input, button:not([data-close])'); if (f) f.focus({ preventScroll: true });
     return wrap.firstElementChild;
   }
-  function close() { if (wrap) { wrap.classList.remove('show'); document.body.style.overflow = ''; } }
+  function close() {
+    if (!wrap || !wrap.classList.contains('show')) return;
+    wrap.classList.remove('show'); document.body.style.overflow = '';
+    if (opener && document.contains(opener) && opener.focus) opener.focus({ preventScroll: true });
+  }
   function confirm({ icon, title, text, ok = 'Confirm', danger = false }) {
     return new Promise(res => {
       const el = open(`${icon ? `<img class="big-ico" src="${icon}" alt="">` : ''}<h3>${esc(title)}</h3><p class="note">${text}</p>
