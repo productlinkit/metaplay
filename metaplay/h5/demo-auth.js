@@ -63,6 +63,15 @@
   // Indonesian mobile numbers: 08 + 8 to 11 more digits (10 to 13 in total). Spaces and dashes are fine.
   const PHONE_RE = /^08\d{8,11}$/;
   const PHONE_MSG = 'Number must start with 08 and have 10 to 13 digits, for example 0812 3456 7890.';
+  // Check the number as soon as the user leaves the field (an empty field is only flagged on submit).
+  // Not when the user is tapping the submit button: the error would push the button down and the tap would miss it.
+  let tappingSubmit = false;
+  form.querySelectorAll('[type=submit]').forEach(btn => btn.addEventListener('pointerdown', () => { tappingSubmit = true; setTimeout(() => { tappingSubmit = false; }, 600); }));
+  input.addEventListener('blur', () => {
+    if (tappingSubmit) return;
+    const d = (input.value || '').replace(/[\s-]/g, '');
+    if (d && !PHONE_RE.test(d)) setPhoneErr(PHONE_MSG);
+  });
 
   form.addEventListener('submit', e => {
     e.preventDefault();

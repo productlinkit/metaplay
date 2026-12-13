@@ -267,3 +267,4 @@ body.light .tile { border-color: #f3efe8; }
 .demo-foot { color: var(--muted); }
 body.light .kv-row .ok, body.light .ok { color: #0b7a4f; }
 .wallet .w-goal-scale { display: flex; justify-content: space-between; margin: 6px 0 0 !important; font-size: 12px; color: rgba(255, 255, 255, .8); }
+.demo-foot .demo-topup { display: inline; width: auto; padding: 4px 6px; color: var(--orange); font-weight: 600; font-size: inherit; }

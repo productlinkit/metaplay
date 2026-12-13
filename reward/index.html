@@ -104,7 +104,8 @@
                 </div>
             </div>
 
-            <p class="demo-foot">Demo clone: tickets and redemptions are saved in this browser only.</p>
+            <p class="demo-foot">Demo clone: tickets and redemptions are saved in this browser only.
+                <button type="button" class="btn-link demo-topup" id="demoTopup" hidden>Demo: add 10,000 tickets</button></p>
         </main>
     </div>
 
@@ -143,6 +144,7 @@
                 el.innerHTML = `<div class="w-row"><img class="w-ico" src="${TICKET}" alt="">
                     <div><p class="w-lbl">Your tickets</p><p class="w-num">0</p></div></div>
                     <p class="acc-muted mt-2 mb-0" style="position:relative;z-index:1">Subscribe to collect tickets and redeem prizes. New subscribers get 1,000 tickets.</p>
+                    ${goalHtml()}
                     <div class="w-actions"><a class="btn-mp" href="/register?next=/reward">Subscribe</a><a class="btn-mp ghost" href="/login?next=/reward">Log in</a></div>`;
                 return;
             }
@@ -154,7 +156,7 @@
         // Progress to the next prize the player can't afford yet
         function goalHtml() {
             if (!prizes || !prizes.length) return '';
-            const bal = A.tickets(), goal = prizes.find(p => p.price_point > bal);
+            const bal = A.loggedIn() ? A.tickets() : 0, goal = prizes.find(p => p.price_point > bal);
             if (!goal) return `<p class="w-goal">You have enough tickets for every prize.</p>`;
             const pct = Math.max(2, Math.min(100, Math.round(bal / goal.price_point * 100)));
             return `<div class="w-goal"><p id="goalTxt"><b>${fmt(goal.price_point - bal)}</b> more tickets to the <b>${esc(goal.name)}</b></p>
@@ -259,7 +261,9 @@
             };
         }
 
-        function refresh() { renderWallet(); renderCheckin(); renderMissions(); renderTab(); }
+        function refresh() { renderWallet(); renderCheckin(); renderMissions(); renderTab(); document.getElementById('demoTopup').hidden = !A.loggedIn(); }
+        // Demo only: enough tickets to try the redeem flow right away
+        document.getElementById('demoTopup').addEventListener('click', () => { A.addTickets(10000, 'Demo top-up'); U.toast('+10,000 demo tickets'); refresh(); bump(); });
 
         document.addEventListener('click', e => {
             const t = e.target.closest('[data-guest],[data-claim],#doCheckin,[data-tab],[data-go],[data-prize]');
