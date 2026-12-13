@@ -8,7 +8,7 @@ window.MP_PORTAL = (function () {
   const LOCK = fi('lock');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  const COIN = '<img src="/metaplay/img/icon-coin.svg" alt="">';
+  const COIN = '<img src="/metaplay/img/icon-coin.svg" alt="" width="43" height="43">';
 
   const storyImg = m => `${CMS}/images/${m.image}`;
 
@@ -44,13 +44,13 @@ window.MP_PORTAL = (function () {
 
   // Glass game card. The title link covers the whole card; the heart button sits above it.
   // Free games link straight into the game; others go to the detail page.
-  function card(g) {
+  function card(g, opts = {}) {
     const locked = !H5.canPlay(g);
     const href = g.free ? g.url : g.detailUrl;
     return `
       <div class="gcard" data-slug="${g.slug}">
         <div class="gc-media">
-          <img class="cover" src="${g.cover}" alt="" loading="lazy">
+          <img class="cover" src="${g.cover}" alt="" width="320" height="320"${opts.eager ? '' : ' loading="lazy"'}>
           ${g.free ? `<span class="gc-pill">${fi('gift')}Free</span>` : ''}
           ${locked ? `<span class="gc-lock">${LOCK}<span class="visually-hidden">Subscribers only</span></span>` : ''}
         </div>
@@ -66,7 +66,7 @@ window.MP_PORTAL = (function () {
     return `
       <div class="gcard">
         <div class="gc-media tall">
-          <img class="cover" src="${storyImg(m)}" alt="" loading="lazy">
+          <img class="cover" src="${storyImg(m)}" alt="" width="532" height="664" loading="lazy">
           <span class="gc-pill" title="Coins per play">${COIN}<span aria-hidden="true">${esc(m.coins)}/play</span><span class="visually-hidden">${esc(m.coins)} coin${m.coins == 1 ? '' : 's'} per play</span></span>
         </div>
         <div class="gc-body">
@@ -77,7 +77,7 @@ window.MP_PORTAL = (function () {
   }
 
   function folderCard(movies) {
-    const thumbs = movies.slice(0, 4).map(m => `<img src="${storyImg(m)}" alt="" loading="lazy">`);
+    const thumbs = movies.slice(0, 4).map(m => `<img src="${storyImg(m)}" alt="" width="532" height="664" loading="lazy">`);
     while (thumbs.length < 4) thumbs.push('<span></span>');
     return `
       <a href="/games/movie-based" class="folder-glass">
@@ -91,13 +91,13 @@ window.MP_PORTAL = (function () {
   }
 
   // Bento items: one shape for HTML5 games and CMS story games.
-  const gameItem = g => ({ href: g.free ? g.url : g.detailUrl, img: g.cover, name: g.name, sub: g.categoryName, fav: 'h5:' + g.slug,
+  const gameItem = g => ({ href: g.free ? g.url : g.detailUrl, img: g.cover, w: 320, h: 320, name: g.name, sub: g.categoryName, fav: 'h5:' + g.slug,
     pill: g.free ? fi('gift') + 'Free' : '', locked: !H5.canPlay(g) });
-  const movieItem = m => ({ href: '/games/movie-based/detail/' + m.id, img: storyImg(m), name: m.name, fav: 'm:' + m.id,
+  const movieItem = m => ({ href: '/games/movie-based/detail/' + m.id, img: storyImg(m), w: 532, h: 664, name: m.name, fav: 'm:' + m.id,
     sub: m.categories, pill: COIN + esc(m.coins), locked: false });
 
   // Bento block: one large game card and two small game cards beside it.
-  // opts: { flip } puts the large card on the right.
+  // opts: { flip } puts the large card on the right; { eager } for a block that is on screen at load.
   function bento(items, opts = {}) {
     const [hero, ...minis] = items;
     if (!hero) return '';
@@ -105,7 +105,7 @@ window.MP_PORTAL = (function () {
     const tile = (it, cls) => `
       <div class="bento-card ${cls}">
         <a class="bento-hit" href="${it.href}">
-          <img src="${it.img}" alt="" loading="lazy">
+          <img src="${it.img}" alt="" width="${it.w}" height="${it.h}"${opts.eager ? '' : ' loading="lazy"'}>
           ${it.pill ? `<span class="gc-pill">${it.pill}</span>` : ''}
           ${it.locked ? `<span class="gc-lock">${LOCK}<span class="visually-hidden">Subscribers only</span></span>` : ''}
           <div class="bento-cap"><div><h3>${esc(it.name)}</h3><p>${esc(it.sub)}</p></div></div>
@@ -204,7 +204,7 @@ window.MP_PORTAL = (function () {
 
   const seeAll = (href, n, what) => `<a href="${href}" class="see-all">See all${what ? `<span class="visually-hidden"> ${esc(what)}</span>` : ''}${n ? `<span class="n">${n}<span class="visually-hidden"> games</span></span>` : ''} ${fi('angle-small-right')}</a>`;
 
-  const ill = (src, cls = 'ill') => `<img class="${cls}" src="${src}" alt="" aria-hidden="true">`;
+  const ill = (src, cls = 'ill') => `<img class="${cls}" src="${src}" alt="" aria-hidden="true" width="64" height="64">`;
   return { ill, card, movieCard, folderCard, bento, gameItem, movieItem, movies, favs, isFav, toggleFav,
     initSwipers, keyRow, trapTab, subscribeModal, esc, fi, seeAll, CMS };
 })();

@@ -9,24 +9,47 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/metaplay/img/favicon-package/favicon-32x32.png">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#12052b">
-    <link rel="stylesheet" href="/metaplay/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/metaplay/uicons/css/uicons-regular-rounded.min.css">
-    <link rel="stylesheet" href="/metaplay/css/style.min.css">
-    <link rel="stylesheet" href="/metaplay/h5/h5.css">
-    <link rel="stylesheet" href="/metaplay/h5/theme.css">
-    <link rel="stylesheet" href="/metaplay/h5/account.css">
-    <link rel="stylesheet" href="/metaplay/h5/auth.css">
+    <link rel="preload" href="/metaplay/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/metaplay/css/base.min.css">
+    <link rel="stylesheet" href="/metaplay/css/auth.min.css">
 </head>
 
 <body class="theme-v2 auth-page">
-    <script src="/metaplay/h5/mode.js"></script>
+    <script data-inline="mode.js">
+(function () {
+const KEY = 'mp_mode';
+const get = () => (localStorage.getItem(KEY) === 'light' ? 'light' : 'dark');
+const apply = m => {
+document.body.classList.toggle('light', m === 'light');
+const meta = document.querySelector('meta[name="theme-color"]');
+if (meta) meta.setAttribute('content', m === 'light' ? '#f6f3ee' : '#12052b');
+document.querySelectorAll('[data-mode-toggle]').forEach(b => {
+b.setAttribute('aria-label', m === 'light' ? 'Switch to dark mode' : 'Switch to day mode');
+});
+document.querySelectorAll('[data-mode-set]').forEach(b => b.classList.toggle('active', b.dataset.modeSet === m));
+};
+const set = m => { localStorage.setItem(KEY, m); apply(m); };
+apply(get());
+document.addEventListener('DOMContentLoaded', () => {
+apply(get());
+if (!document.querySelector('main, [role="main"]')) { const c = document.querySelector('.bg-mobile'); if (c) c.setAttribute('role', 'main'); }
+});
+document.addEventListener('click', e => {
+const t = e.target.closest('[data-mode-toggle],[data-mode-set]');
+if (!t) return;
+e.preventDefault();
+set(t.dataset.modeSet || (get() === 'light' ? 'dark' : 'light'));
+});
+window.MP_MODE = { get, set, apply };
+})();
+</script>
     <main class="container-fluid box-wrapper bg-mobile auth-wrap">
         <div class="auth-top">
             <a href="/home" class="auth-back" aria-label="Back to home"><span class="fi fi-rr-angle-small-left"></span></a>
             <button type="button" class="auth-back mode-btn" data-mode-toggle aria-label="Switch to day mode"><span class="fi fi-rr-sun"></span><span class="fi fi-rr-moon"></span></button>
         </div>
 
-        <img src="/metaplay/img/logo-2.webp" class="logo auth-logo" alt="MetaPlay">
+        <img src="/metaplay/img/logo-2.webp" class="logo auth-logo" alt="MetaPlay" width="689" height="113">
 
         <h1 class="auth-title">Log in</h1>
         <p class="auth-sub">Use the phone number you subscribed with.</p>

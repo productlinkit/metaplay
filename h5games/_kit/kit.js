@@ -29,7 +29,7 @@
   document.head.appendChild(fontLink);
   const iconLink = document.createElement('link');
   iconLink.rel = 'stylesheet';
-  iconLink.href = '/metaplay/uicons/css/uicons-regular-rounded.min.css';
+  iconLink.href = '/metaplay/uicons/css/uicons-rr-subset.css';
   document.head.appendChild(iconLink);
   const fi = n => '<i class="fi fi-rr-' + n + '"></i>';
 

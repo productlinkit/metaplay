@@ -56,3 +56,5 @@ body.light.movie-detail .items-leaderboard:nth-child(3) .number { color: #fff !i
 .movie-detail .items-leaderboard .points { color: var(--orange) !important; }
 .movie-detail .items-leaderboard .name .lb-msisdn { margin: 0; }
 .movie-detail .content-empty h3 { font-size: 16px; margin: 0 0 4px; }
+/* Description space while the CMS answers (shortest description is two lines) */
+.movie-detail .list-rules { min-height: 48px; }

@@ -92,7 +92,7 @@
 /* ===== Icon + layout polish (Uicons set, same as the portal) ===== */
 .fi { display: inline-flex; line-height: 1; }
 
-/* Genre tabs: Uicons glyphs sized like the fontello ones */
+/* Genre tabs: Uicons glyphs sized like the old icon font */
 .button-genre i.fi { font-size: 17px; }
 
 /* Section title icons */

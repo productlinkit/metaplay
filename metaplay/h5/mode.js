@@ -1,4 +1,4 @@
-/* Dark / Day mode. Loaded right after <body> so the page never flashes the wrong colours.
+/* Dark / Day mode. Inlined right after <body> by tools/build-css.mjs so the page never flashes the wrong colours.
    The choice is kept in localStorage ('mp_mode' = 'light' | 'dark'); default is dark. */
 (function () {
   const KEY = 'mp_mode';

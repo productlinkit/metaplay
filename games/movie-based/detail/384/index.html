@@ -38,17 +38,9 @@
     <meta name="twitter:image" content="/metaplay/img/og-image.png">
 
     <!-- Stylesheets -->
-    <link rel="preload" href="/metaplay/css/bootstrap.min.css" as="style"
-        onload="this.onload=null;this.rel='stylesheet'">
-    <link rel="preload" href="/metaplay/uicons/css/uicons-regular-rounded.min.css" as="style"
-        onload="this.onload=null;this.rel='stylesheet'">
-    <link rel="preload" href="/metaplay/css/swiper-bundle.min.css" as="style"
-        onload="this.onload=null;this.rel='stylesheet'">
-    <link rel="stylesheet" href="/metaplay/css/style.min.css">
-    <link rel="stylesheet" href="/metaplay/icons/css/fontello.css">
-    <link rel="stylesheet" href="/metaplay/h5/h5.css">
-    <link rel="stylesheet" href="/metaplay/h5/theme.css">
-    <link rel="stylesheet" href="/metaplay/h5/movie.css">
+    <link rel="preload" href="/metaplay/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/metaplay/css/base.min.css">
+    <link rel="stylesheet" href="/metaplay/css/portal.min.css">
 
     
 
@@ -68,9 +60,36 @@
     </head>
 
 <body class="theme-v2 movie-detail">
-    <script src="/metaplay/h5/mode.js"></script>
+    <script data-inline="mode.js">
+(function () {
+const KEY = 'mp_mode';
+const get = () => (localStorage.getItem(KEY) === 'light' ? 'light' : 'dark');
+const apply = m => {
+document.body.classList.toggle('light', m === 'light');
+const meta = document.querySelector('meta[name="theme-color"]');
+if (meta) meta.setAttribute('content', m === 'light' ? '#f6f3ee' : '#12052b');
+document.querySelectorAll('[data-mode-toggle]').forEach(b => {
+b.setAttribute('aria-label', m === 'light' ? 'Switch to dark mode' : 'Switch to day mode');
+});
+document.querySelectorAll('[data-mode-set]').forEach(b => b.classList.toggle('active', b.dataset.modeSet === m));
+};
+const set = m => { localStorage.setItem(KEY, m); apply(m); };
+apply(get());
+document.addEventListener('DOMContentLoaded', () => {
+apply(get());
+if (!document.querySelector('main, [role="main"]')) { const c = document.querySelector('.bg-mobile'); if (c) c.setAttribute('role', 'main'); }
+});
+document.addEventListener('click', e => {
+const t = e.target.closest('[data-mode-toggle],[data-mode-set]');
+if (!t) return;
+e.preventDefault();
+set(t.dataset.modeSet || (get() === 'light' ? 'dark' : 'light'));
+});
+window.MP_MODE = { get, set, apply };
+})();
+</script>
     <div class="loader">
-        <img src="/metaplay/img/logo-2.webp" alt="Loader" loading="lazy">
+        <img src="/metaplay/img/logo-2.webp" alt="Loader" width="689" height="113">
     </div>
 
     <!-- Content -->
@@ -85,7 +104,7 @@
     </div>
 
     <div class="game-pict">
-        <img id="gameImage" alt="">
+        <img id="gameImage" alt="" width="532" height="664" fetchpriority="high">
     </div>
 
     <div class="content bg-mobile game-detail">
@@ -97,7 +116,7 @@
                         <div class="d-flex align-items-center mb-1">
                             <span id="gameCategory" class="category"></span>
                             <div class="coin d-flex align-items-center">
-                                <img src="/metaplay/img/icon-coin.svg" alt="">
+                                <img src="/metaplay/img/icon-coin.svg" alt="" width="43" height="43">
                                 <span id="gameCoins"></span>
                             </div>
                         </div>
@@ -243,8 +262,8 @@
                             }
                             const profileImage = item.userImage ?
                                 `<img src="${baseUrl}/img/users/profilePic/${item.userId}/${item.userImage}"
-                                    class="img-ava" alt="">` :
-                                `<img src="/metaplay/img/ava-placeholder.webp" class="img-ava" alt="">`;
+                                    class="img-ava" alt="" width="36" height="36">` :
+                                `<img src="/metaplay/img/ava-placeholder.webp" class="img-ava" alt="" width="502" height="501">`;
                             const maskedMsisdn = item.msisdn.slice(0, -3) + 'xxx';
                             return `
                                 <li class="items-leaderboard">
@@ -268,7 +287,7 @@
                                 <div class="w-100 align-items-center justify-content-center">
                                     <div class="content-empty text-center">
                                         <img src="/metaplay/img/empty/empty-leaderboard.svg" alt=""
-                                            class="img-empty w-25 mb-3">
+                                            class="img-empty w-25 mb-3" width="59" height="58">
                                         <h3>No winner yet</h3>
                                         <p class="fs-14">Play the game and be a winner</p>
                                     </div>
@@ -282,7 +301,7 @@
                             <div class="w-100 align-items-center justify-content-center">
                                 <div class="content-empty text-center">
                                     <img src="/metaplay/img/empty/empty-leaderboard.svg" alt=""
-                                        class="img-empty w-25 mb-3">
+                                        class="img-empty w-25 mb-3" width="59" height="58">
                                     <h3>No winner yet</h3>
                                     <p class="fs-14">Play the game and be a winner</p>
                                 </div>
@@ -390,7 +409,7 @@
                         </button>
                         <div class="d-flex justify-content-center mt-4 mb-4">
                             <img src="/metaplay/img/icon-condition/success.svg"
-                                alt="success" width="20%">
+                                alt="success" width="20%" width="512" height="512">
                         </div>
                         <div class="px-3 text text-center">
                             <p class="text-center fw-bold mb-2">Sorry you don't have sufficient coins.</p>
@@ -410,7 +429,7 @@
                         </button>
                         <div class="d-flex justify-content-center mt-4 mb-4">
                             <img src="/metaplay/img/icon-condition/success.svg"
-                                alt="success" width="20%">
+                                alt="success" width="20%" width="512" height="512">
                         </div>
                         <div class="px-3 text text-center">
                             <p class="text-center fw-bold mb-2">This game can\'t be played in demo version.</p>

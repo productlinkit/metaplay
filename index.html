@@ -37,20 +37,12 @@
     <meta name="twitter:description" content="Metaplay is a platform for seamless gaming experiences.">
     <meta name="twitter:image" content="/metaplay/img/og-image.png">
 
+    <!-- LCP image: the onboarding picture (same candidates as its srcset) -->
+    <link rel="preload" as="image" href="/metaplay/img/onboard/base-470.webp" imagesrcset="/metaplay/img/onboard/base-470.webp 470w, /metaplay/img/onboard/base.webp 673w" imagesizes="(min-width: 555px) 330px, 60vw" fetchpriority="high">
     <!-- Stylesheets -->
-    <link rel="preload" href="/metaplay/css/bootstrap.min.css" as="style"
-        onload="this.onload=null;this.rel='stylesheet'">
-    <link rel="preload" href="/metaplay/uicons/css/uicons-regular-rounded.min.css" as="style"
-        onload="this.onload=null;this.rel='stylesheet'">
-    <link rel="preload" href="/metaplay/css/swiper-bundle.min.css" as="style"
-        onload="this.onload=null;this.rel='stylesheet'">
-    <link rel="stylesheet" href="/metaplay/css/style.min.css">
-    <link rel="stylesheet" href="/metaplay/h5/onboard.css">
-    <link rel="stylesheet" href="/metaplay/h5/h5.css">
-    <link rel="stylesheet" href="/metaplay/h5/theme.css">
-    <link rel="stylesheet" href="/metaplay/h5/account.css">
-    <link rel="stylesheet" href="/metaplay/h5/auth.css">
-    <link rel="stylesheet" href="/metaplay/icons/css/fontello.css">
+    <link rel="preload" href="/metaplay/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/metaplay/css/base.min.css">
+    <link rel="stylesheet" href="/metaplay/css/onboard.min.css">
 
     
 
@@ -70,16 +62,43 @@
     </head>
 
 <body class="theme-v2 ob-page">
-    <script src="/metaplay/h5/mode.js"></script>
+    <script data-inline="mode.js">
+(function () {
+const KEY = 'mp_mode';
+const get = () => (localStorage.getItem(KEY) === 'light' ? 'light' : 'dark');
+const apply = m => {
+document.body.classList.toggle('light', m === 'light');
+const meta = document.querySelector('meta[name="theme-color"]');
+if (meta) meta.setAttribute('content', m === 'light' ? '#f6f3ee' : '#12052b');
+document.querySelectorAll('[data-mode-toggle]').forEach(b => {
+b.setAttribute('aria-label', m === 'light' ? 'Switch to dark mode' : 'Switch to day mode');
+});
+document.querySelectorAll('[data-mode-set]').forEach(b => b.classList.toggle('active', b.dataset.modeSet === m));
+};
+const set = m => { localStorage.setItem(KEY, m); apply(m); };
+apply(get());
+document.addEventListener('DOMContentLoaded', () => {
+apply(get());
+if (!document.querySelector('main, [role="main"]')) { const c = document.querySelector('.bg-mobile'); if (c) c.setAttribute('role', 'main'); }
+});
+document.addEventListener('click', e => {
+const t = e.target.closest('[data-mode-toggle],[data-mode-set]');
+if (!t) return;
+e.preventDefault();
+set(t.dataset.modeSet || (get() === 'light' ? 'dark' : 'light'));
+});
+window.MP_MODE = { get, set, apply };
+})();
+</script>
     <div class="loader">
-        <img src="/metaplay/img/logo-2.webp" alt="Loader" loading="lazy">
+        <img src="/metaplay/img/logo-2.webp" alt="Loader" width="689" height="113">
     </div>
 
     <!-- Content -->
         <div class="container-fluid box-wrapper bg-mobile">
         <div class="content">
             <div class="header-logo">
-                <img src="/metaplay/img/logo-2.webp" class="logo" alt="">
+                <img src="/metaplay/img/logo-2.webp" class="logo" alt="" width="689" height="113">
             </div>
         </div>
 
@@ -89,16 +108,16 @@
                     <div class="swiper-wrapper">
                         <div class="swiper-slide">
                             <div class="ob-stage" role="img" aria-label="A kid playing with a VR headset and controllers, surrounded by a UFO, a planet and game cards">
-                                <img class="ob-base" src="/metaplay/img/onboard/base.webp" alt="">
-                                <span class="ob-l ufo"><img src="/metaplay/img/onboard/ufo.webp" alt=""></span>
-                                <span class="ob-l planet"><img src="/metaplay/img/onboard/planet.webp" alt=""></span>
-                                <span class="ob-l bubble"><img src="/metaplay/img/onboard/bubble.webp" alt=""></span>
-                                <span class="ob-l starL"><img src="/metaplay/img/onboard/starL.webp" alt=""></span>
-                                <span class="ob-l starR"><img src="/metaplay/img/onboard/starR.webp" alt=""></span>
-                                <span class="ob-l cardL"><img src="/metaplay/img/onboard/cardL.webp" alt=""></span>
-                                <span class="ob-l cardR"><img src="/metaplay/img/onboard/cardR.webp" alt=""></span>
+                                <img class="ob-base" src="/metaplay/img/onboard/base-470.webp" srcset="/metaplay/img/onboard/base-470.webp 470w, /metaplay/img/onboard/base.webp 673w" sizes="(min-width: 555px) 330px, 60vw" alt="" width="673" height="841" fetchpriority="high">
+                                <span class="ob-l ufo"><img src="/metaplay/img/onboard/ufo.webp" alt="" width="198" height="197"></span>
+                                <span class="ob-l planet"><img src="/metaplay/img/onboard/planet.webp" alt="" width="242" height="153"></span>
+                                <span class="ob-l bubble"><img src="/metaplay/img/onboard/bubble.webp" alt="" width="148" height="81"></span>
+                                <span class="ob-l starL"><img src="/metaplay/img/onboard/starL.webp" alt="" width="78" height="77"></span>
+                                <span class="ob-l starR"><img src="/metaplay/img/onboard/starR.webp" alt="" width="78" height="76"></span>
+                                <span class="ob-l cardL"><img src="/metaplay/img/onboard/cardL.webp" alt="" width="144" height="145"></span>
+                                <span class="ob-l cardR"><img src="/metaplay/img/onboard/cardR.webp" alt="" width="141" height="151"></span>
                             </div>
-                            <h5>Welcome to MetaPlay</h5>
+                            <h1 class="ob-title">Welcome to MetaPlay</h1>
                             <p>
                                 Enjoy a world full of fun with exciting games, easy top-ups,
                                 escape room challenges that test your wits, and the chance to
@@ -106,8 +125,8 @@
                             </p>
                         </div>
                         <div class="swiper-slide">
-                            <img src="/metaplay/img/onboard02.webp" class="img-onboard" alt="" />
-                            <h5>Explore & Play</h5>
+                            <img src="/metaplay/img/onboard02.webp" class="img-onboard" alt="" width="480" height="419">
+                            <h2 class="ob-title">Explore &amp; Play</h2>
                             <p>
                                 Play games based on your favorite movies, experience immersive
                                 gameplay that feels like the real world, and collect tickets
@@ -115,8 +134,8 @@
                             </p>
                         </div>
                         <div class="swiper-slide">
-                            <img src="/metaplay/img/onboard03.webp" class="img-onboard" alt="" />
-                            <h5>Your Gaming Hub</h5>
+                            <img src="/metaplay/img/onboard03.webp" class="img-onboard" alt="" width="480" height="419">
+                            <h2 class="ob-title">Your Gaming Hub</h2>
                             <p>
                                 Top up, collect tickets, and redeem them for cool rewards.
                                 Discover a gaming experience that merges with the real world,

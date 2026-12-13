@@ -69,22 +69,22 @@ body.light .auth-page .demo-status button, body.light.auth-page .demo-status but
 /* ===== Onboarding (/) ===== */
 .ob-page .header-logo { justify-content: center; }
 .ob-page .swiper-onboard .swiper-slide { text-align: center; }
-.ob-page .swiper-onboard h5 { margin: 18px 0 8px; font-size: 26px; font-weight: 700; letter-spacing: -.3px; color: var(--white); text-transform: none; }
+.ob-page .swiper-onboard .ob-title { margin: 18px 0 8px; font-size: 26px; font-weight: 700; letter-spacing: -.3px; color: var(--white); text-transform: none; }
 .ob-page .swiper-onboard p { max-width: 340px; margin: 0 auto; font-size: 15px; line-height: 1.55; color: var(--muted); }
 .ob-page .img-onboard { width: 74%; max-width: 330px; margin: 0 auto; display: block; }
 .ob-page .swiper-onboard .swiper-pagination { position: static; margin-top: 22px; }
 .ob-page .swiper-onboard { padding-bottom: 4px; }
 .ob-page .ob-cta { padding: 15px 20px; font-size: 16px; }
 .ob-page .ob-skip { display: block; margin-top: 8px; }
-body.light .ob-page .swiper-onboard h5, body.light.ob-page .swiper-onboard h5 { color: var(--ink); }
+body.light .ob-page .swiper-onboard .ob-title, body.light.ob-page .swiper-onboard .ob-title { color: var(--ink); }
 /* Mode toggle: show one icon at a time */
 .auth-back.mode-btn .fi-rr-moon { display: none; }
 body.light .auth-back.mode-btn .fi-rr-sun { display: none; }
 body.light .auth-back.mode-btn .fi-rr-moon { display: flex; }
 /* Onboarding text over the old style.min.css colours */
-body.theme-v2.ob-page .swiper-onboard h5 { color: var(--white) !important; }
+body.theme-v2.ob-page .swiper-onboard .ob-title { color: var(--white) !important; }
 body.theme-v2.ob-page .swiper-onboard p { color: var(--muted) !important; }
-body.theme-v2.light.ob-page .swiper-onboard h5 { color: var(--ink) !important; }
+body.theme-v2.light.ob-page .swiper-onboard .ob-title { color: var(--ink) !important; }
 body.theme-v2.ob-page .swiper-pagination-bullet-active { background: var(--orange); }
 .auth-page .demo-status > span { flex: 1; min-width: 0; line-height: 1.45; }
 

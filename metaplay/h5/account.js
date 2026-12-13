@@ -174,7 +174,7 @@ window.MP_UI = (() => {
   }
   function confirm({ icon, title, text, ok = 'Confirm', danger = false }) {
     return new Promise(res => {
-      const el = open(`${icon ? `<img class="big-ico" src="${icon}" alt="">` : ''}<h3>${esc(title)}</h3><p class="note">${text}</p>
+      const el = open(`${icon ? `<img class="big-ico" src="${icon}" alt="" width="64" height="64">` : ''}<h3>${esc(title)}</h3><p class="note">${text}</p>
         <button class="btn-mp block${danger ? ' ghost' : ''}" data-ok>${esc(ok)}</button>
         <button class="btn-link" data-close>Cancel</button>`, { center: true });
       el.querySelector('[data-ok]').onclick = () => { close(); res(true); };
@@ -195,8 +195,8 @@ window.MP_UI = (() => {
     w.innerHTML = `
       <div class="cur-card">
         <h4 id="curTitle">Coins and tickets</h4>
-        <div class="cur-row"><img src="/metaplay/img/icon-coin.svg" alt=""><p><b>Coins</b> come with your package and are used for story games. HTML5 games are included in the subscription.</p></div>
-        <div class="cur-row"><img src="/metaplay/h5/ill/cat-free.svg" alt=""><p><b>Tickets</b> are earned from daily check-ins and missions, and exchanged for prizes on Reward.</p></div>
+        <div class="cur-row"><img src="/metaplay/img/icon-coin.svg" alt="" width="43" height="43"><p><b>Coins</b> come with your package and are used for story games. HTML5 games are included in the subscription.</p></div>
+        <div class="cur-row"><img src="/metaplay/h5/ill/cat-free.svg" alt="" width="64" height="64"><p><b>Tickets</b> are earned from daily check-ins and missions, and exchanged for prizes on Reward.</p></div>
         <button type="button" class="cur-ok">Got it</button>
       </div>`;
     const opener = document.activeElement;
@@ -213,7 +213,7 @@ window.MP_UI = (() => {
     if (!ends) return '';
     const when = ends === MP_ACC.day() ? 'today' : new Date(ends + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
     return `<div class="trial-note" role="note">
-        <img src="/metaplay/h5/ill/cat-free.svg" alt="">
+        <img src="/metaplay/h5/ill/cat-free.svg" alt="" width="64" height="64">
         <div><p class="t-title">Your free trial ends ${when === 'today' ? 'today' : 'on ' + esc(when)}</p>
         <p class="t-text">After that, <b>${esc(MP_ACC.PACKS['50'].price.replace(' / day', ''))} is charged every day</b> until you cancel. You can cancel anytime before then.</p>
         <a class="btn-link" href="/profile#package">Manage package</a></div></div>`;

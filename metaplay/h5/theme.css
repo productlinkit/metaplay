@@ -646,3 +646,22 @@ body.theme-v2 .auth-field:has(input:focus-visible) { outline: 3px solid var(--fo
 /* Guest mission buttons look muted but still work (they open the subscribe sheet), so their text keeps 4.5:1 */
 body.light .btn-mp.off { color: #5f5276; cursor: pointer; }
 .btn-mp.off { cursor: pointer; }
+
+/* Bottom nav icons: inline SVG drawn from the old icon-font glyphs (same 1em box and margins) */
+.nav-svg { display: inline-block; width: 1em; height: 1em; margin: 0 .2em; fill: currentColor; position: relative; top: 1px; }
+
+/* ===== Layout stability (CLS) ===== */
+/* Images keep their ratio from their width/height attributes */
+img { height: auto; }
+/* The splash covers the page instead of taking 100vh in the flow, so hiding it doesn't move the content */
+body.theme-v2 .loader { position: fixed; inset: 0; z-index: 999; height: auto; }
+/* Onboarding: the slider never collapses while its pictures and script load (smallest real height, at 320px wide) */
+.swiper-onboard { min-height: 492px; }
+/* Hero slides only animate their zoom; animating "all" also animated the width Swiper sets, shifting the page */
+.swiper.swiper-banner .swiper-slide { transition: transform 200ms linear; }
+/* Hero space is reserved before the CMS answers, so the sections below don't jump when the cards arrive.
+   Height = card width x 4/3 + caption; card width = row width / slides per view (2.15, 3.2 from 700px, 4.2 from 1000px). */
+.section:has(> .bg-transparent > .swiper-banner) .bg-transparent { container-type: inline-size; }
+.swiper-banner { min-height: calc(62cqi + 88px); }
+@media (min-width: 700px) { .swiper-banner { min-height: calc(41.6cqi + 88px); } }
+@media (min-width: 1000px) { .swiper-banner { min-height: calc(31.7cqi + 88px); } }
