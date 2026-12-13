@@ -29,10 +29,10 @@
 .movie-detail .items-leaderboard:nth-child(2) .number { background: var(--purple); color: #fff; }
 .movie-detail .items-leaderboard:nth-child(3) .number { background: var(--white); color: var(--ink); }
 .movie-detail .items-leaderboard .img-ava { width: 36px; height: 36px; margin-right: 10px; border-radius: 50%; object-fit: cover; }
-.movie-detail .items-leaderboard .name h6 { font-size: 14px; font-weight: 600; color: var(--text); letter-spacing: .3px; }
+.movie-detail .items-leaderboard .name .lb-msisdn { font-size: 14px; font-weight: 600; color: var(--text); letter-spacing: .3px; }
 .movie-detail .items-leaderboard .points { font-size: 13px; font-weight: 700; color: var(--orange); white-space: nowrap; }
 .movie-detail .content-empty { padding: 18px 0; color: var(--muted); }
-.movie-detail .content-empty h5 { color: var(--text); font-weight: 700; }
+.movie-detail .content-empty h3 { color: var(--text); font-weight: 700; }
 .movie-detail .content-empty .number::before { content: none; }
 
 /* Play bar */
@@ -51,6 +51,8 @@ body.light.movie-detail .modal-content { background: #fff; }
 .movie-detail .items-leaderboard:nth-child(1) .number, .movie-detail .items-leaderboard:nth-child(2) .number { color: #fff !important; }
 .movie-detail .items-leaderboard:nth-child(3) .number { color: var(--ink) !important; }
 body.light.movie-detail .items-leaderboard:nth-child(3) .number { color: #fff !important; }
-.movie-detail .items-leaderboard .name h6 { color: var(--text) !important; }
+.movie-detail .items-leaderboard .name .lb-msisdn { color: var(--text) !important; }
 .movie-detail .games-detail .coin span, .movie-detail .games-detail .category { color: var(--text) !important; }
 .movie-detail .items-leaderboard .points { color: var(--orange) !important; }
+.movie-detail .items-leaderboard .name .lb-msisdn { margin: 0; }
+.movie-detail .content-empty h3 { font-size: 16px; margin: 0 0 4px; }

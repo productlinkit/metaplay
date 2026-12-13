@@ -74,6 +74,7 @@
     </div>
 
     <!-- Content -->
+    <main id="main">
         <div class="header-title header-title--white header-detail">
         <div class="container-fluid box-wrapper bg-transparent">
             <a href="/games/movie-based" class="btn header-title__back">
@@ -84,7 +85,7 @@
     </div>
 
     <div class="game-pict">
-        <img id="gameImage" alt="Game">
+        <img id="gameImage" alt="">
     </div>
 
     <div class="content bg-mobile game-detail">
@@ -125,7 +126,7 @@
                     <div class="col-12">
                         <div class="d-flex align-items-center">
                             <h2 class="title-section">
-                                <span class="fs-16">More movie games</span>
+                                <span class="fs-16">More story games</span>
                             </h2>
                         </div>
                     </div>
@@ -142,6 +143,7 @@
             </div>
         </div>
     </div>
+    </main>
     <div class="bottom-nav">
         <div class="container-fluid box-wrapper p-4" style="border-radius: 10px 10px 0px 0px;">
             
@@ -201,9 +203,9 @@
 
                 if (data && data.data && data.data[0]) {
                     const gameData = data.data[0];
-                    document.getElementById('gameImage').src =
-                        `${baseUrl}/images/${gameData.image}`;
+                    document.getElementById('gameImage').src = `${baseUrl}/images/${gameData.image}`;
                     document.getElementById('gameTitle').textContent = gameData.name;
+                    document.title = gameData.name + ' - Metaplay';
                     document.getElementById('gameCategory').textContent = gameData.categories;
                     document.getElementById('gameCoins').textContent = gameData.coins + (gameData.coins == 1 ? ' coin' : ' coins') + ' per play';
                     // document.getElementById('gameMaxWin').textContent =
@@ -252,7 +254,7 @@
                                         </div>
                                         ${profileImage}
                                         <div class="name">
-                                            <h6 class="mb-0">${maskedMsisdn ?? '-'}</h6>
+                                            <p class="lb-msisdn">${maskedMsisdn ?? '-'}</p>
                                         </div>
                                     </div>
                                     <span class="points">${item.points_earned} points</span>
@@ -267,7 +269,7 @@
                                     <div class="content-empty text-center">
                                         <img src="/metaplay/img/empty/empty-leaderboard.svg" alt=""
                                             class="img-empty w-25 mb-3">
-                                        <h5>No winner yet</h5>
+                                        <h3>No winner yet</h3>
                                         <p class="fs-14">Play the game and be a winner</p>
                                     </div>
                                 </div>
@@ -281,7 +283,7 @@
                                 <div class="content-empty text-center">
                                     <img src="/metaplay/img/empty/empty-leaderboard.svg" alt=""
                                         class="img-empty w-25 mb-3">
-                                    <h5>No winner yet</h5>
+                                    <h3>No winner yet</h3>
                                     <p class="fs-14">Play the game and be a winner</p>
                                 </div>
                             </div>

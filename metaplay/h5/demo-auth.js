@@ -1,6 +1,6 @@
 // Clone-only: the real Laravel backend is not part of this static clone, so register/login
-// are simulated in the browser. A successful submit marks this browser as subscribed
-// (localStorage "mp_subscribed" = "1"), which unlocks the non-free HTML5 games.
+// are simulated in the browser. A valid phone number goes to the OTP screen (/otp); the right code
+// marks this browser as subscribed (localStorage "mp_subscribed" = "1"), which unlocks the non-free HTML5 games.
 (function () {
   const form = document.querySelector('form.form');
   if (!form) return;
@@ -26,30 +26,55 @@
   note.textContent = 'Demo clone: sign-up is simulated in this browser only. No data is sent anywhere.';
   form.appendChild(note);
 
-  // Inline error under the phone field (WCAG 3.3.1), announced by screen readers
+  // Error text under a field (WCAG 3.3.1 / 3.3.3): linked with aria-describedby, read out politely.
+  function errorFor(input, id, after) {
+    const err = document.createElement('p');
+    err.className = 'auth-error'; err.id = id; err.setAttribute('aria-live', 'polite');
+    after.insertAdjacentElement('afterend', err);
+    const ids = (input.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
+    input.setAttribute('aria-describedby', [id, ...ids].join(' '));
+    return msg => {
+      err.textContent = msg || '';
+      msg ? input.setAttribute('aria-invalid', 'true') : input.removeAttribute('aria-invalid');
+      after.classList.toggle('bad', !!msg);
+    };
+  }
+
   const input = form.querySelector('[name=phone_no]');
-  const err = document.createElement('p');
-  err.className = 'auth-error'; err.id = 'phoneError'; err.setAttribute('role', 'alert');
-  input.closest('.auth-field').insertAdjacentElement('afterend', err);
-  const setErr = msg => {
-    err.textContent = msg || '';
-    msg ? input.setAttribute('aria-invalid', 'true') : input.removeAttribute('aria-invalid');
-    msg ? input.setAttribute('aria-describedby', 'phoneError') : input.removeAttribute('aria-describedby');
-    input.closest('.auth-field').classList.toggle('bad', !!msg);
-  };
-  input.addEventListener('input', () => { if (err.textContent) setErr(''); });
+  const setPhoneErr = errorFor(input, 'phoneError', input.closest('.auth-field'));
+  input.addEventListener('input', () => { if (input.getAttribute('aria-invalid')) setPhoneErr(''); });
+
+  // 3.3.7 redundant entry: the number used to subscribe is filled in on Log in
+  const known = localStorage.getItem('mp_phone');
+  if (!isRegister && known && !input.value) {
+    input.value = known;
+    const hint = document.createElement('p');
+    hint.className = 'auth-hint'; hint.id = 'phoneHint';
+    hint.textContent = 'We filled in the number you subscribed with.';
+    input.closest('.auth-field').insertAdjacentElement('beforebegin', hint);
+    input.setAttribute('aria-describedby', input.getAttribute('aria-describedby') + ' phoneHint');
+  }
+
+  // Terms checkbox on Subscribe
+  const agree = form.querySelector('[name=agree]');
+  const setAgreeErr = agree ? errorFor(agree, 'agreeError', agree.closest('.auth-check')) : () => {};
+  if (agree) agree.addEventListener('change', () => { if (agree.checked) setAgreeErr(''); });
+
+  // Indonesian mobile numbers: 08 + 8 to 11 more digits (10 to 13 in total). Spaces and dashes are fine.
+  const PHONE_RE = /^08\d{8,11}$/;
+  const PHONE_MSG = 'Number must start with 08 and have 10 to 13 digits, for example 0812 3456 7890.';
 
   form.addEventListener('submit', e => {
     e.preventDefault();
-    const phone = (input.value || '').trim();
-    if (phone.replace(/\D/g, '').length < 8) {
-      setErr(phone ? 'Enter at least 8 digits, for example 0812 3456 7890.' : 'Enter your phone number.');
-      input.focus(); return;
-    }
-    setErr('');
+    const digits = (input.value || '').replace(/[\s-]/g, '');
+    let firstBad = null;
+    if (!digits) { setPhoneErr('Enter your phone number.'); firstBad = input; }
+    else if (!PHONE_RE.test(digits)) { setPhoneErr(PHONE_MSG); firstBad = input; }
+    else setPhoneErr('');
+    if (agree && !agree.checked) { setAgreeErr('Agree to the terms and conditions to subscribe.'); firstBad = firstBad || agree; }
+    if (firstBad) { firstBad.focus(); return; }
     const pk = form.querySelector('[name=package]:checked');
-    if (window.MP_ACC) MP_ACC.signIn(phone, pk && pk.value);
-    else { localStorage.setItem('mp_subscribed', '1'); localStorage.setItem('mp_phone', phone); }
-    location.href = safeNext;
+    sessionStorage.setItem('mp_pending', JSON.stringify({ phone: digits, pack: pk && pk.value, mode: isRegister ? 'register' : 'login', next: safeNext }));
+    location.href = '/otp';
   });
 })();

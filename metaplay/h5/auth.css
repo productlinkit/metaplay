@@ -104,3 +104,23 @@ body.light .auth-error { color: #b3261e; }
 body.light .auth-field.bad { border-color: #b3261e !important; }
 .pack-help { margin: 0 2px 12px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .pack-coins { white-space: nowrap; }
+
+/* Hint under/above a field (filled-in number, OTP expiry) */
+.auth-hint { margin: -4px 2px 10px; font-size: 13px; color: var(--muted); }
+.otp-form .auth-hint { margin: 0 2px 16px; }
+.auth-field + .auth-hint, .auth-error + .auth-hint { margin-top: 6px; }
+/* OTP */
+.otp-field input { letter-spacing: 10px; font-size: 22px; font-weight: 700; }
+.otp-resend { display: flex; align-items: center; justify-content: center; gap: 2px; margin-top: 8px; font-size: 14px; color: var(--muted); }
+.otp-resend .btn-link { width: auto; padding: 10px 4px; color: var(--orange); font-weight: 600; }
+.otp-resend .btn-link:disabled { color: var(--muted); }
+/* Subscribe success */
+.success-wrap { text-align: center; }
+.success-ico { width: 84px; height: 84px; margin: 36px auto 8px; display: block; }
+.success-card { margin: 0 0 16px; padding: 6px 16px; text-align: left; }
+.success-card .kv { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+.success-card .kv:first-child { border-top: 0; }
+.success-card .kv b { color: var(--text); }
+.ok-bonus { display: flex; align-items: center; gap: 12px; margin: 4px -6px 10px; padding: 12px; border-radius: 16px; background: rgba(255, 122, 26, .12); }
+.ok-bonus img { width: 36px; height: 36px; }
+.ok-bonus p { margin: 0; font-size: 14px; color: var(--text); }

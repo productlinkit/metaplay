@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Metaplay</title>
+    <title>Story games - Metaplay</title>
     <meta name="description" content="Metaplay is a platform for seamless gaming experiences.">
     <meta name="keywords" content="Metaplay, gaming, PWA, seamless gaming">
     <meta name="author" content="Metaplay Team">
@@ -73,7 +73,7 @@
     </div>
 
     <div class="container-fluid box-wrapper bg-mobile">
-        <div class="content">
+        <main class="content" id="main">
             <div class="box-wrapper bg-transparent">
                 <div class="folder-header">
                     <a href="/games" class="btn header-title__back">
@@ -81,17 +81,18 @@
                         Back
                     </a>
                     <div>
-                        <h3>Movie Based Games</h3>
-                        <p id="folderCount">Story games inspired by movies and series</p>
+                        <h1 class="folder-title">Story games</h1>
+                        <p id="folderCount">Original story games</p>
                     </div>
                 </div>
                 <div class="header-search__field mb-3">
-                    <input class="form-control" type="search" placeholder="Search movie games" id="searchInput" aria-label="Search movie games">
+                    <input class="form-control" type="search" placeholder="Search story games" id="searchInput" aria-label="Search story games">
                     <span class="field-icon" aria-hidden="true"><span class="fi fi-rr-search"></span></span>
                 </div>
+                <h2 class="visually-hidden">All story games</h2>
                 <div class="row gx-3 gy-4" id="gamesSection"></div>
             </div>
-        </div>
+        </main>
     </div>
 
             <nav class="bottom-nav menu-nav" aria-label="Main">
@@ -144,7 +145,7 @@
             const grid = document.getElementById('gamesSection');
             const search = document.getElementById('searchInput');
             const movies = await P.movies();
-            document.getElementById('folderCount').textContent = movies.length + ' story games inspired by movies and series';
+            document.getElementById('folderCount').textContent = movies.length + ' original story games';
             function render() {
                 const q = search.value.trim().toLowerCase();
                 const list = movies.filter(m => (m.name + ' ' + m.categories).toLowerCase().includes(q));

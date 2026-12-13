@@ -63,6 +63,11 @@ window.MP_ACC = (() => {
     while (d <= day()) d = addDays(d, p.days);
     return d;
   }
+  // Free trial: the day it turns into the paid Daily package (null when not on a trial)
+  function trialEnds() {
+    const a = account();
+    return loggedIn() && a && a.pack === '10' && !a.unsubscribed ? nextRenewal() : null;
+  }
 
   // Play history (written by the game player page)
   const history = () => get('mp_history', []);
@@ -128,7 +133,7 @@ window.MP_ACC = (() => {
   }
 
   return { PACKS, CHECKIN, WELCOME_TICKETS, loggedIn, phone, maskPhone, account, saveAccount, pack, tickets, addTickets, ticketLog,
-    signIn, logout, unsubscribe, nextRenewal, history, recordPlay, todayStats, recentSlugs, playStreak,
+    signIn, logout, unsubscribe, nextRenewal, trialEnds, history, recordPlay, todayStats, recentSlugs, playStreak,
     checkinState, checkin, missions, claimMission, redeemed, redeem, fmt, fmtDate, day };
 })();
 
@@ -190,7 +195,7 @@ window.MP_UI = (() => {
     w.innerHTML = `
       <div class="cur-card">
         <h4 id="curTitle">Coins and tickets</h4>
-        <div class="cur-row"><img src="/metaplay/img/icon-coin.svg" alt=""><p><b>Coins</b> come with your package and are used for movie games. HTML5 games are included in the subscription.</p></div>
+        <div class="cur-row"><img src="/metaplay/img/icon-coin.svg" alt=""><p><b>Coins</b> come with your package and are used for story games. HTML5 games are included in the subscription.</p></div>
         <div class="cur-row"><img src="/metaplay/h5/ill/cat-free.svg" alt=""><p><b>Tickets</b> are earned from daily check-ins and missions, and exchanged for prizes on Reward.</p></div>
         <button type="button" class="cur-ok">Got it</button>
       </div>`;
@@ -202,5 +207,17 @@ window.MP_UI = (() => {
     w.querySelector('.cur-ok').focus();
   }
 
-  return { esc, open, close, confirm, toast, currencyIntro };
+  // Reminder shown while on the free trial, before it turns into the paid Daily package
+  function trialNote() {
+    const ends = MP_ACC.trialEnds();
+    if (!ends) return '';
+    const when = ends === MP_ACC.day() ? 'today' : new Date(ends + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+    return `<div class="trial-note" role="note">
+        <img src="/metaplay/h5/ill/cat-free.svg" alt="">
+        <div><p class="t-title">Your free trial ends ${when === 'today' ? 'today' : 'on ' + esc(when)}</p>
+        <p class="t-text">After that, <b>${esc(MP_ACC.PACKS['50'].price.replace(' / day', ''))} is charged every day</b> until you cancel. You can cancel anytime before then.</p>
+        <a class="btn-link" href="/profile#package">Manage package</a></div></div>`;
+  }
+
+  return { esc, open, close, confirm, toast, currencyIntro, trialNote };
 })();

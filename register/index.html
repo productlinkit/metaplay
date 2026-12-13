@@ -40,7 +40,7 @@
 
             <fieldset class="pack-list">
                 <legend class="auth-label">Choose a package</legend>
-                <p class="pack-help">All HTML5 games are included. Coins are for movie-based games: each play costs 1 coin.</p>
+                <p class="pack-help">All HTML5 games are included. Coins are for story games: each play costs 1 coin.</p>
                 <label class="pack">
                     <input type="radio" name="package" value="10">
                     <span class="pack-body">
@@ -84,7 +84,7 @@
         <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
             <div class="grab"></div>
             <h3 id="termsTitle" class="auth-sheet-title">Terms and conditions</h3>
-            <div class="terms">
+            <div class="terms" tabindex="0" aria-label="Terms text">
                 <p class="acc-muted">Last updated: September 2024</p>
                 <p>Please read these Terms and Conditions carefully before using the www.metaplay.id website application (the "Service").</p>
                 <h5>Access and use</h5>
@@ -110,18 +110,23 @@
     <script src="/metaplay/h5/demo-auth.js"></script>
     <script>
         const checkbox = document.getElementById('checkbox');
-        const registerBtn = document.getElementById('registerBtn');
-        const sync = () => { registerBtn.disabled = !checkbox.checked; };
-        checkbox.addEventListener('change', sync); sync();
-
+        // The terms sheet: focus moves in, Tab stays inside, Escape or "I agree" closes it and focus returns
         const sheet = document.getElementById('termsSheet');
-        const open = () => { sheet.hidden = false; requestAnimationFrame(() => sheet.classList.add('show')); document.getElementById('termsOk').focus(); };
-        const close = () => { sheet.classList.remove('show'); setTimeout(() => { sheet.hidden = true; }, 250); };
-        document.getElementById('termsBtn').addEventListener('click', e => { e.preventDefault(); open(); });
-        document.getElementById('termsOk').addEventListener('click', () => { checkbox.checked = true; sync(); close(); });
+        const termsBtn = document.getElementById('termsBtn');
+        const open = () => { sheet.hidden = false; requestAnimationFrame(() => { sheet.classList.add('show'); document.getElementById('termsOk').focus(); }); };
+        const close = () => { sheet.classList.remove('show'); setTimeout(() => { sheet.hidden = true; }, 250); termsBtn.focus(); };
+        termsBtn.addEventListener('click', e => { e.preventDefault(); open(); });
+        document.getElementById('termsOk').addEventListener('click', () => { checkbox.checked = true; checkbox.dispatchEvent(new Event('change')); close(); });
         sheet.addEventListener('click', e => { if (e.target === sheet) close(); });
-        document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) close(); });
-
+        document.addEventListener('keydown', e => {
+            if (sheet.hidden) return;
+            if (e.key === 'Escape') { e.preventDefault(); close(); }
+            else if (e.key === 'Tab') {
+                const f = [...sheet.querySelectorAll('button, a[href], [tabindex="0"]')];
+                if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+                else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+            }
+        });
         // What the user will be charged, shown under the button for the selected package
         const RENEW = {
             '10': 'Free for 1 day. After the free day, IDR 1,000/day is charged until you cancel.',

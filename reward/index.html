@@ -35,7 +35,7 @@
             </header>
         </div>
 
-        <div class="content">
+        <main class="content" id="main">
             <h1 class="acc-title">Reward</h1>
 
             <!-- Ticket wallet -->
@@ -105,7 +105,7 @@
             </div>
 
             <p class="demo-foot">Demo clone: tickets and redemptions are saved in this browser only.</p>
-        </div>
+        </main>
     </div>
 
     <nav class="bottom-nav menu-nav" aria-label="Main">
@@ -157,8 +157,10 @@
             const bal = A.tickets(), goal = prizes.find(p => p.price_point > bal);
             if (!goal) return `<p class="w-goal">You have enough tickets for every prize.</p>`;
             const pct = Math.max(2, Math.min(100, Math.round(bal / goal.price_point * 100)));
-            return `<div class="w-goal"><p>You're <b>${fmt(goal.price_point - bal)}</b> tickets away from the <b>${esc(goal.name)}</b>.</p>
-                <div class="w-bar" role="progressbar" aria-label="Tickets toward ${esc(goal.name)}" aria-valuemin="0" aria-valuemax="${goal.price_point}" aria-valuenow="${bal}"><i style="width:${pct}%"></i></div></div>`;
+            return `<div class="w-goal"><p id="goalTxt"><b>${fmt(goal.price_point - bal)}</b> more tickets to the <b>${esc(goal.name)}</b></p>
+                <div class="w-bar" role="progressbar" aria-labelledby="goalTxt" aria-valuemin="0" aria-valuemax="${goal.price_point}" aria-valuenow="${bal}"
+                    aria-valuetext="${fmt(bal)} of ${fmt(goal.price_point)} tickets"><i style="width:${pct}%"></i></div>
+                <p class="w-goal-scale"><span>${fmt(bal)}</span><span>${fmt(goal.price_point)}</span></p></div>`;
         }
         function bump() { const n = document.getElementById('wNum'); if (n) { n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); } }
 
@@ -201,7 +203,7 @@
                    <span class="btn-mp sm${left <= 0 ? '' : ' ghost'}">${left <= 0 ? 'Redeem' : 'Details'}</span>`
                 : `<span class="acc-muted">${tk(p.price_point)}. Subscribe to redeem.</span><span class="btn-mp sm ghost">Details</span>`;
             return `<button class="prize-ban" data-prize="${i}">
-                <img class="${p.banner ? '' : 'cms'}" src="${p.img}" alt="${esc(p.name)}" loading="lazy">
+                <img class="${p.banner ? '' : 'cms'}" src="${p.img}" alt="${esc(p.name)} or equivalent, ${fmt(p.price_point)} tickets" loading="lazy">
                 <div class="p-foot">${foot}</div>
             </button>`;
         }
@@ -275,11 +277,12 @@
         refresh();
         if (h) setTimeout(() => (document.getElementById(h === 'earn' ? 'earn' : 'prizesSec') || {}).scrollIntoView?.(), 150);
 
-        // Correct product names the CMS has misspelled
-        const NAME_FIX = { 'Iphone 14 Max Pro': 'iPhone 14 Pro Max', 'Iphone XI': 'iPhone 11', 'Playstation 5': 'PlayStation 5' };
+        // Prize names match the banners: a product type "or equivalent", no brand names
+        const PRIZE_NAMES = { 67: 'Smartphone', 68: 'Game Console', 69: '42-inch Smart TV', 70: 'Handheld Game Console', 75: 'Foldable Smartphone',
+            76: 'Gaming Laptop', 77: 'Premium Smartphone', 78: 'Premium Laptop', 79: 'Next-Gen Game Console', 80: 'Flagship Smartphone' };
         fetch(CMS + '/RewardNewDetails').then(r => r.json()).then(d => {
             prizes = ((d.data && d.data.allReward) || [])
-                .map(p => ({ id: p.id, name: NAME_FIX[p.name] || p.name, price_point: Number(p.price_point), banner: BANNERS.includes(p.id), img: BANNERS.includes(p.id) ? `/metaplay/h5/rewards/${p.id}.webp` : `${CMS}/reward/${p.code}/${p.image}` }))
+                .map(p => ({ id: p.id, name: PRIZE_NAMES[p.id] || p.name, price_point: Number(p.price_point), banner: BANNERS.includes(p.id), img: BANNERS.includes(p.id) ? `/metaplay/h5/rewards/${p.id}.webp` : `${CMS}/reward/${p.code}/${p.image}` }))
                 .sort((a, b) => a.price_point - b.price_point);
             renderTab(); renderWallet(); setTimeout(() => U.currencyIntro(), 600);
         }).catch(() => { prizes = []; renderTab(); });

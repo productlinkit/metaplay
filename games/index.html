@@ -81,7 +81,8 @@
                 </div>
             </header>
         </div>
-        <div class="content">
+        <main class="content" id="main">
+            <h1 class="visually-hidden">Games</h1>
             <div class="header-search">
                 <div class="box-wrapper bg-transparent">
                     <div class="header-search__field">
@@ -96,9 +97,10 @@
                         <!-- category tabs rendered by script -->
                     </ul>
                 </div>
+                <h2 class="visually-hidden" id="gridTitle" aria-live="polite">All games</h2>
                 <div class="row gx-3 gy-4" id="gamesSection"></div>
             </div>
-        </div>
+        </main>
     </div>
 
             <nav class="bottom-nav menu-nav" aria-label="Main">
@@ -151,7 +153,8 @@
             const tabs = [
                 { key: 'all', name: 'All Games', ill: '/metaplay/h5/ill/cat-all.svg' },
                 { key: 'free', name: 'Free', ill: '/metaplay/h5/ill/cat-free.svg' },
-                { key: 'movie', name: 'Movie Based Games', ill: '/metaplay/h5/ill/cat-movie.svg' },
+                { key: 'fav', name: 'Favorites', ill: '/metaplay/h5/ill/cat-fav.svg' },
+                { key: 'movie', name: 'Story games', ill: '/metaplay/h5/ill/cat-movie.svg' },
                 ...H5.categories,
             ];
             const params = new URLSearchParams(location.search);
@@ -163,7 +166,7 @@
 
             tabsEl.innerHTML = tabs.map(t => `
                 <li class="nav-item p-1">
-                    <a data-category="${t.key}" class="nav-link button-genre media-box align-items-center${t.key === current ? ' active' : ''}" href="#">
+                    <a data-category="${t.key}" class="nav-link button-genre media-box align-items-center${t.key === current ? ' active' : ''}" href="${t.key === 'all' ? '/games' : '/games?cat=' + t.key}"${t.key === current ? ' aria-current="true"' : ''}>
                         <img class="tab-ill" src="${t.ill}" alt="">
                         <div class="media-box__end">${t.name}</div>
                     </a>
@@ -180,9 +183,30 @@
 
             const match = (txt, q) => !q || txt.toLowerCase().includes(q);
 
+            const emptyFav = `
+                <div class="empty h-100 w-100 d-flex justify-content-center align-items-center">
+                    <div class="content-empty text-center">
+                        <img src="/metaplay/h5/ill/cat-fav.svg" alt="" class="mb-3" width="64" height="64">
+                        <h3 class="fs-5">No favorites yet</h3>
+                        <p class="fs-14 acc-muted">Tap the heart on any game to keep it here.</p>
+                    </div>
+                </div>`;
             async function render() {
                 const q = search.value.trim().toLowerCase();
                 let html = '';
+                document.getElementById('gridTitle').textContent = (tabs.find(t => t.key === current) || tabs[0]).name;
+                if (current === 'fav') {
+                    // Favorites: HTML5 games and story games, most recently added first
+                    const movies = await P.movies();
+                    html = P.favs().map(k => {
+                        const [kind, id] = [k.slice(0, k.indexOf(':')), k.slice(k.indexOf(':') + 1)];
+                        if (kind === 'h5') { const g = H5.bySlug[id]; return g && match(g.name + ' ' + g.categoryName, q) ? P.card(g) : ''; }
+                        const m = movies.find(x => String(x.id) === id);
+                        return m && match(m.name + ' ' + m.categories, q) ? P.movieCard(m) : '';
+                    }).filter(Boolean).map(c => `<div class="col-4 col-md-3 col-xl-2">${c}</div>`).join('');
+                    grid.innerHTML = html || (q ? empty : emptyFav);
+                    return;
+                }
                 if (current === 'movie') {
                     const movies = (await P.movies()).filter(m => match(m.name + ' ' + m.categories, q));
                     html = movies.map(m => `<div class="col-4 col-md-3 col-xl-2">${P.movieCard(m)}</div>`).join('');
@@ -192,9 +216,9 @@
                     else if (current !== 'all') list = list.filter(g => g.category === current);
                     list = list.filter(g => match(g.name + ' ' + g.categoryName, q));
                     if (current === 'all') {
-                        // Movie based games live in their own folder
+                        // Story games live in their own folder
                         const movies = await P.movies();
-                        const showFolder = !q || movies.some(m => match(m.name + ' ' + m.categories, q)) || match('movie based games', q);
+                        const showFolder = !q || movies.some(m => match(m.name + ' ' + m.categories, q)) || match('story games', q);
                         if (showFolder) html += `<div class="col-12">${P.folderCard(movies)}</div>`;
                     }
                     html += list.map(g => `<div class="col-4 col-md-3 col-xl-2">${P.card(g)}</div>`).join('');
@@ -206,7 +230,7 @@
                 const a = e.target.closest('.button-genre');
                 if (!a) return;
                 e.preventDefault();
-                tabsEl.querySelectorAll('.button-genre').forEach(x => x.classList.toggle('active', x === a));
+                tabsEl.querySelectorAll('.button-genre').forEach(x => { x.classList.toggle('active', x === a); x === a ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'); });
                 current = a.dataset.category;
                 history.replaceState(null, '', current === 'all' ? '/games' : '/games?cat=' + current);
                 render();

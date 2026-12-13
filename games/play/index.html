@@ -72,6 +72,7 @@
         <img src="/metaplay/img/logo-2.webp" alt="Loader" loading="lazy">
     </div>
 
+    <main id="main">
     <div class="header-title header-title--white header-detail">
         <div class="container-fluid box-wrapper bg-transparent">
             <a href="/games" class="btn header-title__back" id="backBtn">
@@ -89,16 +90,16 @@
             <div class="box-wrapper bg-transparent mx-auto">
                 <div class="row mt-3">
                     <div class="col-12 games-detail">
-                        <h3 id="gameTitle" class="game-info__title"></h3>
+                        <h1 id="gameTitle" class="game-info__title"></h1>
                         <div class="d-flex align-items-center mb-1" id="gameMeta"></div>
                         <div class="best-score" id="bestScore"></div>
                         <div id="accessNote"></div>
                         <div id="descBlock" hidden>
-                            <h5 class="title-rules mt-3">Description</h5>
+                            <h2 class="title-rules mt-3">Description</h2>
                             <div class="list-rules"><p id="gameDesc" class="text-white"></p></div>
                         </div>
                         <div id="howBlock" hidden>
-                            <h5 class="title-rules">How to play</h5>
+                            <h2 class="title-rules">How to play</h2>
                             <ul class="how-to" id="howTo"></ul>
                         </div>
                         <ul class="game-facts">
@@ -117,6 +118,7 @@
             </div>
         </div>
     </div>
+    </main>
     <div class="bottom-nav">
         <div class="container-fluid box-wrapper p-4" style="border-radius: 10px 10px 0px 0px;">
             <button class="btn button-primary button-animation play w-100" id="playBtn"><i class="play-ico fi fi-rr-play"></i>

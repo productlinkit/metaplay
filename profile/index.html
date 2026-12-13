@@ -34,8 +34,9 @@
                 </div>
             </header>
         </div>
-        <div class="content pf-page">
+        <main class="content pf-page" id="main">
             <h1 class="visually-hidden">Profile</h1>
+            <div id="trialBox"></div>
             <section class="id-card" id="pfCard" aria-label="Your profile"></section>
             <div id="streakSec"></div>
             <section class="binder" aria-labelledby="recentTitle">
@@ -84,7 +85,7 @@
 
             <div id="logoutSec"></div>
             <p class="demo-foot">Demo account. Your data stays in this browser.</p>
-        </div>
+        </main>
     </div>
 
     <nav class="bottom-nav menu-nav" aria-label="Main">
@@ -111,7 +112,8 @@
         const row = (href, icon, title, sub, extra = '') => `<a class="list-row" href="${href}" ${extra}><span class="mi-ico"><i class="fi fi-rr-${icon}"></i></span>
             <span class="l-body"><p class="l-t">${title}</p>${sub ? `<p class="l-s">${sub}</p>` : ''}</span>${chev}</a>`;
 
-        let tab = 'account';
+        let tab = location.hash === '#package' ? 'package' : 'account';
+        document.getElementById('trialBox').innerHTML = MP_UI.trialNote();
         const kv = (k, v) => `<div class="kv-row"><span class="k">${k}</span><span class="v">${v}</span></div>`;
 
         function card() {

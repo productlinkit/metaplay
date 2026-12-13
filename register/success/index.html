@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>You're subscribed | Metaplay</title>
+    <meta name="description" content="Your MetaPlay package is active.">
+    <link rel="icon" type="image/png" sizes="32x32" href="/metaplay/img/favicon-package/favicon-32x32.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#12052b">
+    <link rel="stylesheet" href="/metaplay/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/metaplay/uicons/css/uicons-regular-rounded.min.css">
+    <link rel="stylesheet" href="/metaplay/css/style.min.css">
+    <link rel="stylesheet" href="/metaplay/h5/h5.css">
+    <link rel="stylesheet" href="/metaplay/h5/theme.css">
+    <link rel="stylesheet" href="/metaplay/h5/account.css">
+    <link rel="stylesheet" href="/metaplay/h5/auth.css">
+</head>
+
+<body class="theme-v2 auth-page">
+    <script src="/metaplay/h5/mode.js"></script>
+    <main class="container-fluid box-wrapper bg-mobile auth-wrap success-wrap">
+        <img src="/metaplay/img/icon-condition/success.svg" class="success-ico" alt="">
+        <h1 class="auth-title">You're subscribed</h1>
+        <p class="auth-sub" id="okSub">Your package is active and every game is unlocked.</p>
+        <div class="panel plain success-card" id="okCard"></div>
+        <div id="trialBox"></div>
+        <a class="btn-mp block auth-submit" id="startBtn" href="/home">Start playing</a>
+        <a class="btn-link d-block text-center mt-2" href="/reward?show=reward">See prizes</a>
+    </main>
+    <script src="/metaplay/h5/account.js"></script>
+    <script>
+    (function () {
+        const A = MP_ACC, U = MP_UI, esc = U.esc;
+        if (!A.loggedIn()) { location.replace('/register'); return; }
+        const nx = new URLSearchParams(location.search).get('next');
+        if (nx && nx.startsWith('/') && !nx.startsWith('//')) document.getElementById('startBtn').href = nx;
+        const pk = A.pack(), a = A.account() || {};
+        // The welcome bonus is only given to a new number (see MP_ACC.signIn)
+        const bonus = A.ticketLog().find(l => l.label === 'Welcome bonus' && Date.now() - new Date(l.at) < 10 * 60 * 1000);
+        const kv = (k, v) => `<div class="kv"><span>${k}</span>${v}</div>`;
+        document.getElementById('okCard').innerHTML =
+            kv('Package', `<b>${esc(pk.name)}</b>`) +
+            kv('Price', esc(pk.price)) +
+            kv('Phone', esc(A.maskPhone(A.phone()))) +
+            kv('Coins', `<b>+${A.fmt(pk.coins)}</b>`) +
+            (bonus ? `<div class="ok-bonus"><img src="/metaplay/h5/ill/cat-free.svg" alt=""><p><b>+${A.fmt(A.WELCOME_TICKETS)} tickets</b> welcome bonus. Swap tickets for prizes on Reward.</p></div>` : '');
+        document.getElementById('trialBox').innerHTML = U.trialNote() || '';
+        setTimeout(() => document.getElementById('startBtn').focus({ preventScroll: true }), 50);
+    })();
+    </script>
+</body>
+
+</html>

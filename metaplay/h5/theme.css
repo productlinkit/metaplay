@@ -55,7 +55,7 @@ body.theme-v2 .h5-section, body.theme-v2 .free-zone { margin-top: 30px; }
 .gc-media.tall .cover { aspect-ratio: 216 / 268; }
 .gc-body { display: flex; align-items: center; gap: 8px; padding: 9px 3px 3px 7px; }
 .gc-text { flex: 1; min-width: 0; }
-.gc-text h5 { margin: 0; font-size: 14px; font-weight: 600; color: var(--white, #fff); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gc-text h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--white, #fff); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gc-text p { margin: 1px 0 0; font-size: 12px; color: var(--muted, #b3a3d4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .swiper-h5 .swiper-slide { height: auto; }
 
@@ -74,10 +74,10 @@ body.theme-v2 .free-pill { background: var(--white); color: var(--ink); font-wei
 .bento-cap { position: absolute; left: 7px; right: 7px; bottom: 7px; display: flex; align-items: center; gap: 8px; padding: 8px 6px 8px 12px; border-radius: 20px;
   background: rgba(18, 5, 43, .5); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .bento-cap > div { flex: 1; min-width: 0; }
-.bento-cap h5 { margin: 0; font-size: 15px; font-weight: 600; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bento-cap h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bento-cap p { margin: 0; font-size: 12px; color: rgba(255, 255, 255, .75); }
 .bento-card.mini .bento-cap { padding: 6px 5px 6px 10px; }
-.bento-card.mini .bento-cap h5 { font-size: 13px; }
+.bento-card.mini .bento-cap h3 { font-size: 13px; }
 .bento-card.mini .bento-cap p { display: none; }
 .bento-card.mini .gc-go { width: 30px; height: 30px; font-size: 12px; }
 .bento-card:hover .gc-go { transform: rotate(45deg); }
@@ -94,7 +94,7 @@ body.theme-v2 .free-pill { background: var(--white); color: var(--ink); font-wei
 .fg-collage { flex: 0 0 104px; height: 104px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; border-radius: 20px; overflow: hidden; }
 .fg-collage img, .fg-collage span { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--surface-2); }
 .fg-info { flex: 1; min-width: 0; }
-.fg-info h4 { margin: 8px 0 2px; font-size: 17px; font-weight: 700; color: var(--white); }
+.fg-info h3 { margin: 8px 0 2px; font-size: 17px; font-weight: 700; color: var(--white); }
 .fg-info p { margin: 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
 .col-12 .folder-glass { margin-top: 0; }
 
@@ -123,7 +123,7 @@ body.theme-v2 .button-genre .tab-ill { width: 24px; height: 24px; }
 body.theme-v2 #gamesSection.row { --bs-gutter-x: 12px; --bs-gutter-y: 12px; }
 
 /* ---------- Folder page header ---------- */
-body.theme-v2 .folder-header h3 { font-size: 22px; font-weight: 700; color: var(--white); }
+body.theme-v2 .folder-header h1 { font-size: 22px; font-weight: 700; color: var(--white); }
 body.theme-v2 .folder-header p { color: var(--muted); font-size: 13px; }
 body.theme-v2 .header-title__back { box-shadow: none !important; border-radius: 100px; padding: 8px 14px; font-size: 14px; font-weight: 600; color: var(--white) !important;
   background: rgba(18, 5, 43, .45); border: 1px solid rgba(255, 255, 255, .16); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
@@ -150,7 +150,7 @@ body.theme-v2 .button-primary:hover { background: #ff8c3a !important; }
 body.theme-v2 .sub-modal { background: rgba(8, 2, 20, .7); }
 body.theme-v2 .sub-modal .card-in { border-radius: var(--r-lg); background: rgba(30, 13, 61, .85); border: 1px solid var(--glass-line); box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
   backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
-body.theme-v2 .sub-modal h4 { font-size: 22px; font-weight: 700; }
+body.theme-v2 .sub-modal h2 { font-size: 22px; font-weight: 700; }
 body.theme-v2 .sub-modal p { color: var(--muted); }
 body.theme-v2 .sub-modal .lock-ico { background: var(--glass-2); border: 0; }
 body.theme-v2 .sub-modal .lock-ico .fi { color: var(--orange); }
@@ -208,7 +208,7 @@ body.theme-v2 .h5-section, body.theme-v2 .free-zone { margin-top: 24px; }
 .gcard { padding: 4px; border-radius: 18px; }
 .gc-media { border-radius: 14px; }
 .gc-body { gap: 4px; padding: 6px 2px 2px 4px; }
-.gc-text h5 { font-size: 12px; }
+.gc-text h3 { font-size: 12px; }
 .gc-text p { font-size: 10.5px; }
 .gc-go { width: 24px; height: 24px; font-size: 10px; }
 .gc-pill { left: 5px; top: 5px; padding: 2px 6px; font-size: 10px; gap: 3px; }
@@ -223,11 +223,11 @@ body.theme-v2 #gamesSection.row { --bs-gutter-x: 8px; --bs-gutter-y: 8px; }
 .bento-card.hero { min-height: 0; }
 .bento-card.mini { aspect-ratio: auto; height: 96px; }
 .bento-cap { left: 5px; right: 5px; bottom: 5px; padding: 5px 4px 5px 9px; border-radius: 14px; }
-.bento-cap h5 { font-size: 12px; }
+.bento-cap h3 { font-size: 12px; }
 .bento-cap p { font-size: 10.5px; }
 .bento-card .gc-go { width: 26px; height: 26px; font-size: 10px; }
 .bento-card.mini .gc-go { width: 22px; height: 22px; font-size: 9px; }
-.bento-card.mini .bento-cap h5 { font-size: 11px; }
+.bento-card.mini .bento-cap h3 { font-size: 11px; }
 .bento-stat { padding: 10px; gap: 4px; border-radius: 20px; }
 .bento-stat b { font-size: 26px; }
 .bento-stat span { font-size: 12px; }
@@ -237,7 +237,7 @@ body.theme-v2 #gamesSection.row { --bs-gutter-x: 8px; --bs-gutter-y: 8px; }
 
 .folder-glass { gap: 10px; padding: 5px 10px 5px 5px; border-radius: 20px; }
 .fg-collage { flex-basis: 72px; height: 72px; border-radius: 15px; }
-.fg-info h4 { margin: 4px 0 1px; font-size: 14px; }
+.fg-info h3 { margin: 4px 0 1px; font-size: 14px; }
 .fg-info p { font-size: 11px; }
 .folder-glass .gc-go { width: 28px; height: 28px; }
 
@@ -278,7 +278,7 @@ body.theme-v2 .swiper.swiper-banner .overlay .button-primary { padding: 4px 9px;
 @media (max-width: 359px) {
   body.theme-v2 .header-logo .logo { width: 220px; }
   .bento-cap { padding: 4px 3px 4px 7px; }
-  .bento-cap h5, .bento-card.mini .bento-cap h5 { font-size: 10.5px; }
+  .bento-cap h3, .bento-card.mini .bento-cap h3 { font-size: 10.5px; }
   .bento-card .gc-go, .bento-card.mini .gc-go { width: 20px; height: 20px; font-size: 8px; }
   .stats { gap: 5px; }
   .stat .v { font-size: 14px; }
@@ -290,7 +290,7 @@ body.theme-v2 .swiper.swiper-banner .overlay .button-primary { padding: 4px 9px;
 @media (min-width: 768px) {
   body.theme-v2 .box-wrapper:not(.row) { max-width: 760px; }
   body.theme-v2 .container-fluid.box-wrapper { padding-left: 20px; padding-right: 20px; }
-  .gc-text h5, .bento-cap h5 { font-size: 13px; }
+  .gc-text h3, .bento-cap h3 { font-size: 13px; }
   .prizes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sub-grid { grid-template-columns: repeat(3, 1fr); }
 }
@@ -320,8 +320,8 @@ body.theme-v2 .swiper.swiper-banner .overlay .button-primary { padding: 4px 9px;
   .bento.flip { grid-template-columns: 1fr 1.7fr; }
   .bento .bento-card.mini { aspect-ratio: 16 / 9; }
   .bento-card.mini .bento-cap p { display: block; }
-  .bento-cap h5 { font-size: 15px; }
-  .bento-card.mini .bento-cap h5 { font-size: 13px; }
+  .bento-cap h3 { font-size: 15px; }
+  .bento-card.mini .bento-cap h3 { font-size: 13px; }
   .bento-card .gc-go { width: 30px; height: 30px; font-size: 12px; }
   .bento-card.mini .gc-go { width: 26px; height: 26px; font-size: 10px; }
   /* Top variant on wide screens: small card | large card in the middle | small card */
@@ -369,8 +369,8 @@ body.theme-v2.light::after { opacity: .12; }
 body.theme-v2.light .logo, body.theme-v2.light .loader img { content: url(/metaplay/img/logo-2-dark.webp); }
 
 /* Text that sits on the page background: white → ink */
-body.light .title-section, body.light .free-zone .title-section span, body.light .gc-text h5, body.light .fg-info h4,
-body.light .folder-header h3, body.light .game-info__title, body.light .games-detail .title-rules,
+body.light .title-section, body.light .free-zone .title-section span, body.light .gc-text h3, body.light .fg-info h3,
+body.light .folder-header h1, body.light .game-info__title, body.light .games-detail .title-rules,
 body.light .acc-title, body.light .tk, body.light .ci-day .v, body.light .stat .v, body.light a.list-row:hover,
 body.light .btn-link:hover, body.light .home-search-btn, body.light .home-search-btn:hover, body.light .gcard:hover { color: var(--ink); }
 body.light .section-head .see-all .n { background: rgba(27, 11, 51, .08); color: var(--ink); }
@@ -400,7 +400,7 @@ body.light .bottom-nav.menu-nav .active .nav-box { background: rgba(255, 122, 26
 body.light .bottom-nav:not(.menu-nav) .box-wrapper { background: rgba(255, 255, 255, .85) !important; }
 body.light .sub-modal { background: rgba(27, 11, 51, .35); }
 body.light .sub-modal .card-in { background: rgba(255, 255, 255, .96); color: var(--ink); box-shadow: 0 20px 60px rgba(60, 20, 120, .25); }
-body.light .sub-modal h4 { color: var(--ink); }
+body.light .sub-modal h2 { color: var(--ink); }
 body.light .sheet { background: rgba(255, 255, 255, .97) !important; color: var(--ink); }
 body.light .sheet h3, body.light .sheet h4, body.light .sheet h5 { color: var(--ink); }
 body.light .loader { background: var(--bg); }
@@ -562,3 +562,87 @@ h2.title-section { margin: 0; line-height: 1.3; font-family: inherit; }
 body.light h2.title-section { color: var(--ink); }
 /* hero titles: two lines before truncating */
 .hero-info h3 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+
+/* ===== WCAG 2.2 AA + UX update (Dec 2026) ===== */
+/* 2.4.11 focus not obscured: keep focused items clear of the fixed bottom nav */
+html { scroll-padding-bottom: 96px; scroll-padding-top: 16px; }
+
+/* 2.4.7 one clear focus ring for every control. Day mode uses a darker orange so the ring keeps 3:1 on the light page. */
+body.theme-v2 { --focus: #FFB86B; }
+body.theme-v2.light { --focus: #b04a08; }
+body.theme-v2 :focus-visible { outline: 3px solid var(--focus) !important; outline-offset: 2px !important; box-shadow: none; }
+/* Cards: the ring goes around the whole card, not just its title link */
+.gcard { position: relative; }
+.gc-link { color: inherit; text-decoration: none; }
+.gc-link:hover { color: inherit; }
+.gc-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+body.theme-v2 .gc-link:focus-visible, body.theme-v2 .bento-hit:focus-visible { outline: none !important; }
+body.theme-v2 .gcard:has(.gc-link:focus-visible), body.theme-v2 .bento-card:has(.bento-hit:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.bento-hit { position: absolute; inset: 0; display: block; color: var(--white); text-decoration: none; }
+.bento-hit:hover { color: var(--white); }
+.bento-hit > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bento-card { overflow: visible; }
+.bento-hit { overflow: hidden; border-radius: inherit; }
+
+/* Favorite (heart) button: replaces the old arrow button on cards */
+.fav-btn { position: relative; z-index: 2; flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .45); background: rgba(18, 5, 43, .55); color: #fff; cursor: pointer; transition: transform .15s; }
+.fav-btn svg { fill: none; }
+.fav-btn[aria-pressed="true"] { background: #fff; border-color: #fff; color: #e8355c; }
+.fav-btn[aria-pressed="true"] svg { fill: currentColor; }
+.fav-btn:active { transform: scale(.88); }
+.gc-body .fav-btn { width: 26px; height: 26px; }
+.gc-body .fav-btn svg { width: 14px; height: 14px; }
+.bento-card > .fav-btn { position: absolute; right: 10px; bottom: 10px; z-index: 3; }
+.bento-cap { padding-right: 44px !important; }
+.bento-card.mini > .fav-btn { width: 26px; height: 26px; right: 8px; bottom: 8px; }
+.bento-card.mini .bento-cap { padding-right: 36px !important; }
+body.light .gc-body .fav-btn { background: #fff; border-color: #8d7fa6; color: var(--ink); }
+body.light .gc-body .fav-btn[aria-pressed="true"] { background: #fde6ec; border-color: #c2183f; color: #c2183f; }
+
+/* 11. Horizontal rows: fade on the right edge says "there is more"; gone once the row is at its end */
+.swiper-h5 { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+.swiper-h5.at-end { -webkit-mask-image: none; mask-image: none; }
+
+/* 1.4.11 control contrast on Subscribe: radio ring and checkbox box at 3:1 or more on the card, both modes */
+.pack::before { border-color: #c9bde3; }
+body.light .pack::before { border-color: #6c5b8c; }
+.auth-check input { -webkit-appearance: none; appearance: none; display: grid; place-items: center; width: 22px; height: 22px; margin: 0; border-radius: 6px;
+  border: 2px solid #c9bde3; background: transparent; cursor: pointer; }
+.auth-check input:checked { background: var(--orange); border-color: var(--orange); }
+.auth-check input:checked::after { content: ""; width: 6px; height: 11px; margin-top: -2px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+body.light .auth-check input { border-color: #6c5b8c; }
+
+/* 3.3.1 errors: red text under the field */
+.auth-error { margin: 6px 2px 14px; display: flex; gap: 6px; align-items: flex-start; }
+.auth-error::before { content: "!"; flex: 0 0 auto; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 11px; font-weight: 800; background: currentColor; color: inherit; -webkit-text-fill-color: var(--bg); }
+.auth-check.bad input { border-color: #ff6b6b; }
+body.light .auth-check.bad input { border-color: #b3261e; }
+
+/* Section heading for screen readers only (hero) keeps h1 > h2 > h3 order */
+.hero-info h3 { margin: 0; }
+/* 2.5.8 target size: slideshow dots get a 24px hit area around the visible dot */
+body.theme-v2 .swiper-pagination-bullet { position: relative; }
+body.theme-v2 .swiper-pagination-bullet::after { content: ""; position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; transform: translate(-50%, -50%); }
+body.theme-v2 .swiper-pagination-bullet { margin: 0 7px !important; }
+
+/* Free trial reminder (Home, Profile, subscribe success) */
+.trial-note { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0 6px; padding: 14px; border-radius: 18px; text-align: left;
+  background: rgba(255, 184, 107, .12); border: 1px solid rgba(255, 184, 107, .45); }
+.trial-note img { width: 32px; height: 32px; flex: 0 0 auto; }
+.trial-note p { margin: 0; }
+.trial-note .t-title { font-weight: 700; font-size: 15px; color: var(--text); }
+.trial-note .t-text { font-size: 13px; color: var(--muted); margin: 2px 0 4px; }
+.trial-note .t-text b { color: var(--text); }
+.trial-note .btn-link { display: inline-block; width: auto; padding: 6px 0; color: var(--orange); font-weight: 600; text-align: left; }
+body.light .trial-note { background: #fff4e6; border-color: #e7b37a; }
+/* 2.5.8: the title link itself is at least 24px tall (its ::after already covers the card) */
+.gc-text h3 { overflow: visible; }
+.gc-link { display: block; padding: 5px 0; margin: -5px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Text fields with an icon: the ring goes around the whole field box */
+body.theme-v2 .auth-field input:focus-visible { outline: none !important; }
+body.theme-v2 .auth-field:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Guest mission buttons look muted but still work (they open the subscribe sheet), so their text keeps 4.5:1 */
+body.light .btn-mp.off { color: #5f5276; cursor: pointer; }
+.btn-mp.off { cursor: pointer; }
