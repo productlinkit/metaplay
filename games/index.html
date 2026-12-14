@@ -76,7 +76,7 @@ document.querySelectorAll('[data-mode-set]').forEach(b => b.classList.toggle('ac
 const set = m => { localStorage.setItem(KEY, m); apply(m); };
 apply(get());
 document.addEventListener('DOMContentLoaded', () => {
-apply(get());
+apply(get());
 if (!document.querySelector('main, [role="main"]')) { const c = document.querySelector('.bg-mobile'); if (c) c.setAttribute('role', 'main'); }
 });
 document.addEventListener('click', e => {
@@ -166,6 +166,7 @@ window.MP_MODE = { get, set, apply };
     <script src="/metaplay/js/bootstrap.min.js" defer></script>
     <script src="/metaplay/js/main.js" defer></script>
     <script src="/metaplay/h5/catalog.js"></script>
+    <script src="/metaplay/h5/movie-titles.js"></script>
     <script src="/metaplay/h5/portal.js"></script>
     <script>
         (function () {

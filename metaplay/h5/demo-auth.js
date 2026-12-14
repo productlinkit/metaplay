@@ -34,7 +34,14 @@
     const ids = (input.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
     input.setAttribute('aria-describedby', [id, ...ids].join(' '));
     return msg => {
-      err.textContent = msg || '';
+      err.textContent = '';
+      if (msg) {
+        // Icon is decoration only: the message text says what is wrong
+        const ic = document.createElement('span');
+        ic.className = 'err-ic'; ic.setAttribute('aria-hidden', 'true'); ic.textContent = '!';
+        const t = document.createElement('span'); t.textContent = msg;
+        err.append(ic, t);
+      }
       msg ? input.setAttribute('aria-invalid', 'true') : input.removeAttribute('aria-invalid');
       after.classList.toggle('bad', !!msg);
     };

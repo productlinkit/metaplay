@@ -32,7 +32,7 @@ document.querySelectorAll('[data-mode-set]').forEach(b => b.classList.toggle('ac
 const set = m => { localStorage.setItem(KEY, m); apply(m); };
 apply(get());
 document.addEventListener('DOMContentLoaded', () => {
-apply(get());
+apply(get());
 if (!document.querySelector('main, [role="main"]')) { const c = document.querySelector('.bg-mobile'); if (c) c.setAttribute('role', 'main'); }
 });
 document.addEventListener('click', e => {
@@ -59,6 +59,7 @@ window.MP_MODE = { get, set, apply };
 
         <main class="content" id="main">
             <h1 class="acc-title">Reward</h1>
+            <div id="trialBox"></div>
 
             <!-- Ticket wallet -->
             <div class="panel wallet" id="wallet"></div>
@@ -210,14 +211,15 @@ window.MP_MODE = { get, set, apply };
         function renderMissions() {
             const el = document.getElementById('missions');
             el.innerHTML = A.missions().map(m => {
+                const done = A.loggedIn() ? Math.min(m.p, m.goal) : 0;
                 let act;
                 if (!A.loggedIn()) act = `<button class="btn-mp sm off" data-guest>+${m.reward}</button>`;
                 else if (m.claimed) act = `<span class="claimed">Claimed</span>`;
                 else if (m.done) act = `<button class="btn-mp sm" data-claim="${m.id}">Claim +${m.reward}</button>`;
                 else act = `<a class="btn-mp sm ghost" href="/games">Play</a>`;
                 return `<div class="mission"><div class="m-ico"><img src="/metaplay/h5/ill/${M_ICON[m.id]}.svg" alt="" width="64" height="64"></div>
-                    <div class="m-body"><p class="m-t">${esc(m.title)}</p><span class="acc-muted">${A.loggedIn() ? m.p : 0} of ${m.goal} done, reward ${tk(m.reward)}</span>
-                    <div class="bar"><i style="width:${A.loggedIn() ? (m.p / m.goal) * 100 : 0}%"></i></div></div>${act}</div>`;
+                    <div class="m-body"><p class="m-t">${esc(m.title)}</p><span class="acc-muted">${done} of ${m.goal} done, reward ${tk(m.reward)}</span>
+                    <div class="bar" role="progressbar" aria-label="${esc(m.title)} progress" aria-valuemin="0" aria-valuemax="${m.goal}" aria-valuenow="${done}" aria-valuetext="${done} of ${m.goal} done"><i style="width:${(done / m.goal) * 100}%"></i></div></div>${act}</div>`;
             }).join('');
         }
 
@@ -284,6 +286,7 @@ window.MP_MODE = { get, set, apply };
             };
         }
 
+        MP_UI.mountTrial(document.getElementById('trialBox'));
         function refresh() { renderWallet(); renderCheckin(); renderMissions(); renderTab(); document.getElementById('demoTopup').hidden = !A.loggedIn(); }
         // Demo only: enough tickets to try the redeem flow right away
         document.getElementById('demoTopup').addEventListener('click', () => { A.addTickets(10000, 'Demo top-up'); U.toast('+10,000 demo tickets'); refresh(); bump(); });

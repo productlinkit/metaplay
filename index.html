@@ -78,7 +78,7 @@ document.querySelectorAll('[data-mode-set]').forEach(b => b.classList.toggle('ac
 const set = m => { localStorage.setItem(KEY, m); apply(m); };
 apply(get());
 document.addEventListener('DOMContentLoaded', () => {
-apply(get());
+apply(get());
 if (!document.querySelector('main, [role="main"]')) { const c = document.querySelector('.bg-mobile'); if (c) c.setAttribute('role', 'main'); }
 });
 document.addEventListener('click', e => {

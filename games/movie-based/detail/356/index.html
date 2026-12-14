@@ -76,7 +76,7 @@ document.querySelectorAll('[data-mode-set]').forEach(b => b.classList.toggle('ac
 const set = m => { localStorage.setItem(KEY, m); apply(m); };
 apply(get());
 document.addEventListener('DOMContentLoaded', () => {
-apply(get());
+apply(get());
 if (!document.querySelector('main, [role="main"]')) { const c = document.querySelector('.bg-mobile'); if (c) c.setAttribute('role', 'main'); }
 });
 document.addEventListener('click', e => {
@@ -194,6 +194,7 @@ window.MP_MODE = { get, set, apply };
     <script src="/metaplay/js/bootstrap.min.js?v=1796951923" defer></script>
     <script src="/metaplay/js/main.js?v=1796951923" defer></script>
     <script src="/vendor/lottie.min.js" defer></script>
+    <script src="/metaplay/h5/movie-titles.js"></script>
     <script src="/metaplay/h5/portal.js"></script>
 
     
@@ -221,8 +222,8 @@ window.MP_MODE = { get, set, apply };
                 let data = await response.json();
 
                 if (data && data.data && data.data[0]) {
-                    const gameData = data.data[0];
-                    document.getElementById('gameImage').src = `${baseUrl}/images/${gameData.image}`;
+                    const gameData = MP_PORTAL.rename(data.data[0]);
+                    document.getElementById('gameImage').src = gameData.cover || `${baseUrl}/images/${gameData.image}`;
                     document.getElementById('gameTitle').textContent = gameData.name;
                     document.title = gameData.name + ' - Metaplay';
                     document.getElementById('gameCategory').textContent = gameData.categories;

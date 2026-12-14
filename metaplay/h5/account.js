@@ -211,13 +211,26 @@ window.MP_UI = (() => {
   function trialNote() {
     const ends = MP_ACC.trialEnds();
     if (!ends) return '';
-    const when = ends === MP_ACC.day() ? 'today' : new Date(ends + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
-    return `<div class="trial-note" role="note">
+    // The trial ends at midnight (local time) at the start of the day it turns paid
+    const ms = new Date(ends + 'T00:00:00') - Date.now();
+    const h = Math.max(0, Math.floor(ms / 36e5)), m = Math.max(0, Math.floor(ms % 36e5 / 6e4));
+    const left = h ? `${h} h ${m} min` : `${m} min`;
+    const title = ms <= 864e5
+      ? `Your free trial ends tonight at midnight, ${left} left`
+      : `Your free trial ends on ${esc(new Date(ends + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' }))}`;
+    return `<div class="trial-note${ms < 3 * 36e5 ? ' urgent' : ''}" role="note">
         <img src="/metaplay/h5/ill/cat-free.svg" alt="" width="64" height="64">
-        <div><p class="t-title">Your free trial ends ${when === 'today' ? 'today' : 'on ' + esc(when)}</p>
+        <div><p class="t-title">${title}</p>
         <p class="t-text">After that, <b>${esc(MP_ACC.PACKS['50'].price.replace(' / day', ''))} is charged every day</b> until you cancel. You can cancel anytime before then.</p>
         <a class="btn-link" href="/profile#package">Manage package</a></div></div>`;
   }
 
-  return { esc, open, close, confirm, toast, currencyIntro, trialNote };
+  // Puts the reminder in el and keeps the countdown current (once a minute)
+  function mountTrial(el) {
+    if (!el) return;
+    const draw = () => { el.innerHTML = trialNote(); };
+    draw(); clearInterval(el._trialTimer); el._trialTimer = setInterval(draw, 6e4);
+  }
+
+  return { esc, open, close, confirm, toast, currencyIntro, trialNote, mountTrial };
 })();

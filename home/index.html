@@ -76,7 +76,7 @@ document.querySelectorAll('[data-mode-set]').forEach(b => b.classList.toggle('ac
 const set = m => { localStorage.setItem(KEY, m); apply(m); };
 apply(get());
 document.addEventListener('DOMContentLoaded', () => {
-apply(get());
+apply(get());
 if (!document.querySelector('main, [role="main"]')) { const c = document.querySelector('.bg-mobile'); if (c) c.setAttribute('role', 'main'); }
 });
 document.addEventListener('click', e => {
@@ -198,6 +198,7 @@ window.MP_MODE = { get, set, apply };
     <script src="/vendor/lottie.min.js"></script>
     <script src="/metaplay/h5/catalog.js"></script>
     <script src="/metaplay/h5/account.js"></script>
+    <script src="/metaplay/h5/movie-titles.js"></script>
     <script src="/metaplay/h5/portal.js"></script>
     <script>
         // HTML5 games: free spotlight + one row per category
@@ -251,7 +252,7 @@ window.MP_MODE = { get, set, apply };
                 storySection + prizeSection + tiles;
 
             // Free trial reminder (only while on the trial)
-            document.getElementById('trialBox').innerHTML = window.MP_UI ? MP_UI.trialNote() : '';
+            if (window.MP_UI) MP_UI.mountTrial(document.getElementById('trialBox'));
             // Continue playing: the player's last games, only when there are some
             const recent = (window.MP_ACC ? MP_ACC.recentSlugs(10) : []).map(s => H5.bySlug[s]).filter(Boolean);
             if (recent.length) {
@@ -308,7 +309,7 @@ window.MP_MODE = { get, set, apply };
                     if (b) return b;
                     const m = games.find(x => x.id == id);
                     return m && { game_id: m.id, name: m.name, categories: m.categories, coins: m.coins, img: `${baseUrl}/images/${m.image}` };
-                }).filter(Boolean);
+                }).filter(Boolean).map(MP_PORTAL.rename);
                 document.getElementById('bannerSection').innerHTML = items.map((item, i) => `
                     <div class="swiper-slide">
                         <a href="/games/movie-based/detail/${item.game_id}" class="hero-card">

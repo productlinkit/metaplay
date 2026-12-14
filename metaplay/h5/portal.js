@@ -10,7 +10,9 @@ window.MP_PORTAL = (function () {
 
   const COIN = '<img src="/metaplay/img/icon-coin.svg" alt="" width="43" height="43">';
 
-  const storyImg = m => `${CMS}/images/${m.image}`;
+  // Original local titles and covers replace CMS ones that copy real films (metaplay/h5/movie-titles.js)
+  const rename = g => (window.MP_MOVIE_TITLES ? window.MP_MOVIE_TITLES.rename(g) : g);
+  const storyImg = m => m.cover || `${CMS}/images/${m.image}`;
 
   // ---------- Favorites (kept in this browser) ----------
   // Keys: "h5:<slug>" for HTML5 games, "m:<id>" for story games.
@@ -63,6 +65,7 @@ window.MP_PORTAL = (function () {
 
   // Card for a story game coming from the CMS
   function movieCard(m) {
+    m = rename(m);
     return `
       <div class="gcard">
         <div class="gc-media tall">
@@ -93,7 +96,7 @@ window.MP_PORTAL = (function () {
   // Bento items: one shape for HTML5 games and CMS story games.
   const gameItem = g => ({ href: g.free ? g.url : g.detailUrl, img: g.cover, w: 320, h: 320, name: g.name, sub: g.categoryName, fav: 'h5:' + g.slug,
     pill: g.free ? fi('gift') + 'Free' : '', locked: !H5.canPlay(g) });
-  const movieItem = m => ({ href: '/games/movie-based/detail/' + m.id, img: storyImg(m), w: 532, h: 664, name: m.name, fav: 'm:' + m.id,
+  const movieItem = m => (m = rename(m), { href: '/games/movie-based/detail/' + m.id, img: storyImg(m), w: 532, h: 664, name: m.name, fav: 'm:' + m.id,
     sub: m.categories, pill: COIN + esc(m.coins), locked: false });
 
   // Bento block: one large game card and two small game cards beside it.
@@ -119,7 +122,7 @@ window.MP_PORTAL = (function () {
   function movies() {
     moviesPromise = moviesPromise || fetch(CMS + '/api/allNewCategory')
       .then(r => r.json())
-      .then(d => (d && d.data && d.data.games) || [])
+      .then(d => ((d && d.data && d.data.games) || []).map(rename))
       .catch(() => []);
     return moviesPromise;
   }
@@ -205,6 +208,6 @@ window.MP_PORTAL = (function () {
   const seeAll = (href, n, what) => `<a href="${href}" class="see-all">See all${what ? `<span class="visually-hidden"> ${esc(what)}</span>` : ''}${n ? `<span class="n">${n}<span class="visually-hidden"> games</span></span>` : ''} ${fi('angle-small-right')}</a>`;
 
   const ill = (src, cls = 'ill') => `<img class="${cls}" src="${src}" alt="" aria-hidden="true" width="64" height="64">`;
-  return { ill, card, movieCard, folderCard, bento, gameItem, movieItem, movies, favs, isFav, toggleFav,
+  return { rename, ill, card, movieCard, folderCard, bento, gameItem, movieItem, movies, favs, isFav, toggleFav,
     initSwipers, keyRow, trapTab, subscribeModal, esc, fi, seeAll, CMS };
 })();

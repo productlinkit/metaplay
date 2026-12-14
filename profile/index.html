@@ -32,7 +32,7 @@ document.querySelectorAll('[data-mode-set]').forEach(b => b.classList.toggle('ac
 const set = m => { localStorage.setItem(KEY, m); apply(m); };
 apply(get());
 document.addEventListener('DOMContentLoaded', () => {
-apply(get());
+apply(get());
 if (!document.querySelector('main, [role="main"]')) { const c = document.querySelector('.bg-mobile'); if (c) c.setAttribute('role', 'main'); }
 });
 document.addEventListener('click', e => {
@@ -123,6 +123,7 @@ window.MP_MODE = { get, set, apply };
     <script src="/metaplay/js/swiper-bundle.min.js"></script>
     <script src="/metaplay/js/main.js"></script>
     <script src="/metaplay/h5/catalog.js"></script>
+    <script src="/metaplay/h5/movie-titles.js"></script>
     <script src="/metaplay/h5/portal.js"></script>
     <script src="/metaplay/h5/account.js"></script>
     <script>
@@ -135,7 +136,7 @@ window.MP_MODE = { get, set, apply };
             <span class="l-body"><p class="l-t">${title}</p>${sub ? `<p class="l-s">${sub}</p>` : ''}</span>${chev}</a>`;
 
         let tab = location.hash === '#package' ? 'package' : 'account';
-        document.getElementById('trialBox').innerHTML = MP_UI.trialNote();
+        MP_UI.mountTrial(document.getElementById('trialBox'));
         const kv = (k, v) => `<div class="kv-row"><span class="k">${k}</span><span class="v">${v}</span></div>`;
 
         function card() {

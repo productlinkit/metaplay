@@ -609,14 +609,23 @@ body.light .gc-body .fav-btn[aria-pressed="true"] { background: #fde6ec; border-
 body.light .pack::before { border-color: #6c5b8c; }
 .auth-check input { -webkit-appearance: none; appearance: none; display: grid; place-items: center; width: 22px; height: 22px; margin: 0; border-radius: 6px;
   border: 2px solid #c9bde3; background: transparent; cursor: pointer; }
-.auth-check input:checked { background: var(--orange); border-color: var(--orange); }
+/* Checked: deep orange so the box (4.1:1 dark, 4.3:1 light) and the white tick (4.7:1) both pass */
+.auth-check input:checked { background: #c2500a; border-color: #c2500a; }
+.auth-check input:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .auth-check input:checked::after { content: ""; width: 6px; height: 11px; margin-top: -2px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
 body.light .auth-check input { border-color: #6c5b8c; }
+body.light .auth-check input:checked { border-color: #c2500a; }
+/* Light mode: #ff7a1a ring on #fff4ec is only 2.4:1, so the chosen radio uses #c2500a (4.4:1) */
+body.light .pack:has(input:checked) { border-color: #c2500a; }
+body.light .pack:has(input:checked)::before { border-color: #c2500a; }
+body.light .pack:has(input:focus-visible) { outline-color: var(--ink); }
 
 /* 3.3.1 errors: red text under the field */
 .auth-error { margin: 6px 2px 14px; display: flex; gap: 6px; align-items: flex-start; }
-.auth-error::before { content: "!"; flex: 0 0 auto; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center;
-  font-size: 11px; font-weight: 800; background: currentColor; color: inherit; -webkit-text-fill-color: var(--bg); }
+/* The "!" is a real span with aria-hidden="true" (demo-auth.js), so screen readers read only the message */
+.err-ic { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 11px; font-weight: 800; line-height: 1; background: #ff9b9b; color: var(--bg); }
+body.light .err-ic { background: #b3261e; color: #fff; }
 .auth-check.bad input { border-color: #ff6b6b; }
 body.light .auth-check.bad input { border-color: #b3261e; }
 
@@ -637,6 +646,10 @@ body.theme-v2 .swiper-pagination-bullet { margin: 0 7px !important; }
 .trial-note .t-text b { color: var(--text); }
 .trial-note .btn-link { display: inline-block; width: auto; padding: 6px 0; color: var(--orange); font-weight: 600; text-align: left; }
 body.light .trial-note { background: #fff4e6; border-color: #e7b37a; }
+body.light .trial-note .btn-link { color: #9a3d06; } /* 6.0:1 on #fff4e6; #ff7a1a was 2.3:1 */
+/* Under 3 hours left: stronger orange so it stands out */
+.trial-note.urgent { background: rgba(255, 122, 26, .18); border: 2px solid var(--orange); }
+body.light .trial-note.urgent { background: #ffe9d6; border-color: #c2500a; }
 /* 2.5.8: the title link itself is at least 24px tall (its ::after already covers the card) */
 .gc-text h3 { overflow: visible; }
 .gc-link { display: block; padding: 5px 0; margin: -5px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
