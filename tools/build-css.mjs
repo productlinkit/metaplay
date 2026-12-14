@@ -73,7 +73,10 @@ for (const [name, g] of Object.entries(GROUPS)) await bundle(name, g.css, [...g.
 const mode = read('metaplay/h5/mode.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\n\s*/g, '\n').trim();
 let inlined = 0;
 for (const p of [...ALL_PAGES]) {
-  const s = read(p), t = s.replace(/<script data-inline="mode\.js">[\s\S]*?<\/script>/, `<script data-inline="mode.js">\n${mode}\n</script>`);
-  if (t !== s) { fs.writeFileSync(p, t); inlined++; }
+  // Keep each page's own line endings (some are CRLF) so only real changes show up in git
+  const s = read(p), nl = s.includes('\r\n') ? '\r\n' : '\n';
+  const t = s.replace(/<script data-inline="mode\.js">[\s\S]*?<\/script>/, `<script data-inline="mode.js">${nl}${mode.replace(/\n/g, nl)}${nl}</script>`);
+  // Only write when the script really changed, not just its line endings
+  if (t.replace(/\r/g, '') !== s.replace(/\r/g, '')) { fs.writeFileSync(p, t); inlined++; }
 }
 console.log(`mode.js inlined into ${inlined} pages`);

@@ -76,7 +76,7 @@ document.querySelectorAll('[data-mode-set]').forEach(b => b.classList.toggle('ac
 const set = m => { localStorage.setItem(KEY, m); apply(m); };
 apply(get());
 document.addEventListener('DOMContentLoaded', () => {
-apply(get());
+apply(get());
 if (!document.querySelector('main, [role="main"]')) { const c = document.querySelector('.bg-mobile'); if (c) c.setAttribute('role', 'main'); }
 });
 document.addEventListener('click', e => {
@@ -113,19 +113,6 @@ window.MP_MODE = { get, set, apply };
                     <a href="/profile" class="see-all">History <i class="fi fi-rr-angle-small-right"></i></a>
                 </div>
                 <div class="swiper swiper-h5"><div class="swiper-wrapper" id="continueRow"></div></div>
-            </div>
-
-            <div class="section section--no-space-bottom">
-                <h2 class="visually-hidden">Featured story games</h2>
-                <div class="bg-transparent">
-                    <div class="swiper swiper-banner">
-                        <div class="swiper-wrapper section-banner" id="bannerSection">
-                            <!-- Banner content will be dynamically loaded here -->
-                        </div>
-                        <div class="swiper-pagination"></div>
-                        <button type="button" class="hero-pause" id="heroPause" aria-label="Pause slideshow" hidden><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></button>
-                    </div>
-                </div>
             </div>
 
             <!-- Free to play: open to everyone, no login or subscription -->
@@ -286,80 +273,6 @@ window.MP_MODE = { get, set, apply };
             }
         }
 
-        function hideClones() {
-            document.querySelectorAll('.swiper-banner .swiper-slide').forEach(sl => {
-                const dup = sl.classList.contains('swiper-slide-duplicate');
-                sl.toggleAttribute('aria-hidden', dup);
-                sl.querySelectorAll('a').forEach(a => dup ? a.setAttribute('tabindex', '-1') : a.removeAttribute('tabindex'));
-            });
-        }
-
-        async function fetchBanner() {
-            const response = await fetchData(`${baseUrl}/bannerNewImg`, 'bannerData');
-            if (response && response.data && response.data.data) {
-                // Hero shows exactly these story games, in this order: Leena Secret, Survivor Trial, Ravenport.
-                // A game without a CMS banner (Ravenport) uses its game poster instead.
-                const HERO = [404, 406, 425];
-                const games = await MP_PORTAL.movies();
-                const items = HERO.map(id => {
-                    const b = response.data.data.find(x => x.game_id == id);
-                    if (b) return b;
-                    const m = games.find(x => x.id == id);
-                    return m && { game_id: m.id, name: m.name, categories: m.categories, coins: m.coins, img: `${baseUrl}/images/${m.image}` };
-                }).filter(Boolean).map(MP_PORTAL.rename);
-                document.getElementById('bannerSection').innerHTML = items.map((item, i) => `
-                    <div class="swiper-slide">
-                        <a href="/games/movie-based/detail/${item.game_id}" class="hero-card">
-                            <img src="${item.img || `${baseUrl}/banner_images/${item.banner_image}`}" alt="" width="600" height="800"${i === 0 ? ' fetchpriority="high"' : ''}>
-                            <div class="hero-info">
-                                <div><h3>${item.name}</h3><p><span>${item.categories}</span><span class="hero-coin"><img src="/metaplay/img/icon-coin.svg" alt="" width="43" height="43"><span aria-hidden="true">${item.coins}/play</span><span class="visually-hidden">${item.coins} coin${item.coins == 1 ? '' : 's'} per play</span></span></p></div>
-                                <span class="hero-play" aria-hidden="true">Play</span>
-                            </div>
-                        </a>
-                    </div>
-                `).join('');
-
-                // Initialize Swiper after content is loaded
-                const heroSw = new Swiper('.swiper-banner', {
-                    loop: true,
-                    slidesPerView: 2.15,
-                    breakpoints: { 700: { slidesPerView: 3.2 }, 1000: { slidesPerView: 4.2 } },
-                    centeredSlides: true,
-                    spaceBetween: 10,
-                    speed: 700,
-                    // Slide by itself every 3.5s; stop while the user touches it, and skip if reduced motion is on
-                    autoplay: matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { delay: 3500, disableOnInteraction: false, pauseOnMouseEnter: true },
-                    // Loop mode clones slides: keep the clones out of the tab order and away from screen readers
-                    on: { init: hideClones, loopFix: hideClones, slideChange: hideClones },
-                    pagination: {
-                        el: '.swiper-pagination',
-                        type: 'bullets',
-                        clickable: true, // 'true' should be without quotes
-                    },
-                });
-                // Tab / arrow keys move through the hero cards; autoplay holds while a card has focus
-                const bannerEl = document.querySelector('.swiper-banner');
-                MP_PORTAL.keyRow(bannerEl, heroSw);
-                bannerEl.addEventListener('focusin', () => heroSw.autoplay && heroSw.autoplay.stop());
-                bannerEl.addEventListener('focusout', e => {
-                    const userPaused = document.getElementById('heroPause').getAttribute('aria-label') === 'Play slideshow';
-                    if (!bannerEl.contains(e.relatedTarget) && !userPaused && heroSw.params.autoplay) heroSw.autoplay.start();
-                });
-                // Pause / play control for the moving banner
-                const pb = document.getElementById('heroPause');
-                if (heroSw.autoplay && heroSw.params.autoplay) {
-                    pb.hidden = false;
-                    const PAUSE = pb.innerHTML, PLAY = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
-                    pb.addEventListener('click', () => {
-                        const run = heroSw.autoplay.running;
-                        run ? heroSw.autoplay.stop() : heroSw.autoplay.start();
-                        pb.innerHTML = run ? PLAY : PAUSE;
-                        pb.setAttribute('aria-label', run ? 'Play slideshow' : 'Pause slideshow');
-                    });
-                }
-            } else return false;
-        }
-
         async function fetchHotGames() {
             const response = await fetchData(`${baseUrl}/api/latestGame`, 'hotGamesData');
             if (response && response.data && response.data.latestGame) {
@@ -387,7 +300,7 @@ window.MP_MODE = { get, set, apply };
 
         // Initialize data fetching in parallel
         document.addEventListener('DOMContentLoaded', async function() {
-            await Promise.all([guarded(fetchHotGames, 'hotGamesSection'), guarded(fetchBanner, 'bannerSection')]);
+            await guarded(fetchHotGames, 'hotGamesSection');
 
             if ("") {
                 const myModal = new bootstrap.Modal(document.getElementById('coinModal'), {
