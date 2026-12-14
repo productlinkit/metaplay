@@ -270,3 +270,41 @@ body.light .kv-row .ok, body.light .ok { color: #0b7a4f; }
 .demo-foot .demo-topup { display: inline; width: auto; padding: 4px 6px; color: var(--orange); font-weight: 600; font-size: inherit; }
 /* Space for the prize progress while prizes load (one line of text + bar + scale) */
 .wallet .w-goal-wait { min-height: 61px; }
+
+/* ---------- Redeem: confirm + success ---------- */
+.rd-item { display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; }
+.rd-thumb { flex: 0 0 auto; width: 84px; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; display: grid; place-items: center; background: var(--glass-2); }
+.rd-thumb img { width: 80%; height: 80%; object-fit: contain; }
+.rd-thumb.ban img { width: 100%; height: 100%; object-fit: cover; }
+.rd-name { margin: 0; font-size: 16px; font-weight: 700; color: var(--text); }
+.rd-item .acc-muted { margin: 2px 0 0; }
+.rd-contact { margin: 10px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--glass-2); text-align: left; }
+.rd-contact .acc-muted { margin: 4px 0 0; }
+.rd-k { margin: 0; font-size: 12px; color: var(--muted); }
+.rd-v { margin: 2px 0 0; font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: .5px; }
+.sheet .rd-back { margin-top: 8px; }
+
+.rd-done .rd-sub { margin: 0 0 14px; }
+.rd-code { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--glass-2); text-align: left; }
+.rd-steps { margin: 14px 0 16px; padding-left: 20px; text-align: left; font-size: 14px; line-height: 1.5; color: var(--text); }
+.rd-steps li + li { margin-top: 4px; }
+.rd-steps li::marker { color: var(--muted); font-weight: 600; }
+
+/* The badge: green disc pops in, the check draws itself, eight sparks fly out once */
+.rd-badge { position: relative; width: 72px; height: 72px; margin: 4px auto 6px; }
+.rd-badge svg { position: relative; display: block; }
+.rd-badge circle { fill: #0b7a4f; transform-origin: 36px 36px; animation: rd-pop .45s cubic-bezier(.3, 1.5, .5, 1) both; }
+.rd-badge path { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 44; stroke-dashoffset: 44; animation: rd-draw .35s ease-out .3s forwards; }
+.rd-sparks i { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 2px; background: var(--orange); opacity: 0;
+  transform: rotate(var(--a)) translateY(0); animation: rd-spark .6s ease-out .25s forwards; }
+.rd-sparks i:nth-child(even) { background: var(--purple); width: 6px; height: 6px; margin: -3px; }
+@keyframes rd-pop { from { transform: scale(.4); } to { transform: scale(1); } }
+@keyframes rd-draw { to { stroke-dashoffset: 0; } }
+@keyframes rd-spark { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-30px) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-54px) scale(.4); } }
+@media (prefers-reduced-motion: reduce) {
+  .rd-badge circle { animation: none; }
+  .rd-badge path { animation: none; stroke-dashoffset: 0; }
+  .rd-sparks { display: none; }
+}
+body.light .rd-contact, body.light .rd-code, body.light .rd-thumb { background: #f3eee5; }
+body.light .rd-badge circle { fill: #0b7a4f; }

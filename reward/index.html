@@ -273,16 +273,67 @@ window.MP_MODE = { get, set, apply };
                 <p class="note">Customer service contacts your registered number within 1x24 hours after you redeem. A redemption is final once confirmed.</p>
                 ${cta}`);
             const b = el.querySelector('#redeemBtn');
-            if (b) b.onclick = async () => {
-                U.close();
-                const ok = await U.confirm({ icon: TICKET, title: 'Redeem this prize?', text: `${fmt(p.price_point)} tickets will be taken for <b>${esc(p.name)}</b>. This can't be undone.`, ok: 'Yes, redeem' });
-                if (!ok) return;
+            if (b) b.onclick = () => confirmSheet(p);
+        }
+
+        // Step 2: review before the tickets are taken
+        function confirmSheet(p) {
+            const have = A.tickets(), after = have - p.price_point;
+            const el = U.open(`
+                <h3>Confirm your prize</h3>
+                <div class="rd-item">
+                    <div class="rd-thumb${p.banner ? ' ban' : ''}"><img src="${p.img}" alt="" width="960" height="540"></div>
+                    <div><p class="rd-name">${esc(p.name)}</p><p class="acc-muted">1 item</p></div>
+                </div>
+                <div class="kv"><span>Price</span>${tk(p.price_point)}</div>
+                <div class="kv"><span>Your balance</span><b>${fmt(have)}</b></div>
+                <div class="kv"><span>Balance after</span><b>${fmt(after)}</b></div>
+                <div class="rd-contact">
+                    <p class="rd-k">We'll call this number</p>
+                    <p class="rd-v">${esc(A.maskPhone(A.phone()))}</p>
+                    <p class="acc-muted">Customer service calls within 24 hours to arrange delivery.</p>
+                </div>
+                <p class="note">A redemption is final once you confirm.</p>
+                <button class="btn-mp block" id="rdOk">Confirm and redeem</button>
+                <button type="button" class="btn-link" id="rdBack">Back</button>`);
+            el.querySelector('#rdBack').onclick = () => prizeSheet(p);
+            el.querySelector('#rdOk').onclick = () => {
                 const r = A.redeem(p);
-                if (!r) { U.toast('Not enough tickets'); return; }
-                U.open(`<img class="big-ico" src="/metaplay/img/icon-condition/success.svg" alt="" width="512" height="512"><h3>Redeem successful</h3>
-                    <p class="note">Your code is <b style="color:#fb9110">${esc(r.code)}</b>. Customer service will contact ${esc(A.maskPhone(A.phone()))} within 1x24 hours.</p>
-                    <button class="btn-mp block" data-close data-go="my">See my rewards</button>`, { center: true });
+                if (!r) { U.close(); U.toast('Not enough tickets'); return; }
+                successSheet(p, r);
                 refresh(); bump();
+            };
+        }
+
+        // Step 3: done. One small animation (badge pops, check draws, a few ticket sparks); none with reduced motion.
+        function successSheet(p, r) {
+            const sparks = Array.from({ length: 8 }, (_, i) => `<i style="--a:${i * 45 + 22}deg"></i>`).join('');
+            const el = U.open(`
+                <div class="rd-badge" aria-hidden="true">
+                    <span class="rd-sparks">${sparks}</span>
+                    <svg viewBox="0 0 72 72" width="72" height="72"><circle cx="36" cy="36" r="34"/><path d="M22 37.5l9.5 9.5L51 27.5"/></svg>
+                </div>
+                <h3>Prize redeemed</h3>
+                <p class="acc-muted rd-sub">Your ${esc(p.name)} is reserved.</p>
+                <div class="rd-code">
+                    <div><p class="rd-k">Your code</p><p class="rd-v" id="rdCode">${esc(r.code)}</p></div>
+                    <button type="button" class="btn-mp sm ghost" id="rdCopy">Copy</button>
+                </div>
+                <p class="visually-hidden" role="status" id="rdCopied"></p>
+                <ol class="rd-steps">
+                    <li>Customer service calls ${esc(A.maskPhone(A.phone()))} within 24 hours.</li>
+                    <li>They confirm your address and send the prize.</li>
+                    <li>Track it any time in My rewards.</li>
+                </ol>
+                <button class="btn-mp block" data-close data-go="my">See my rewards</button>
+                <button type="button" class="btn-link" data-close>Back to prizes</button>`, { center: true });
+            el.classList.add('rd-done');
+            el.querySelector('#rdCopy').onclick = async e => {
+                const btn = e.currentTarget;
+                try { await navigator.clipboard.writeText(r.code); }
+                catch { const rg = document.createRange(); rg.selectNodeContents(el.querySelector('#rdCode')); getSelection().removeAllRanges(); getSelection().addRange(rg); }
+                btn.textContent = 'Copied';
+                el.querySelector('#rdCopied').textContent = 'Code copied';
             };
         }
 

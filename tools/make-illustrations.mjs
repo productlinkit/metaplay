@@ -154,12 +154,9 @@ write('cat-strategy', [
 ].join(''));
 
 write('cat-casual', [
-  shadow(),
-  `<g transform="rotate(-10 32 32)">`,
-  chunk('<rect x="11" y="10" width="42" height="42" rx="11"/>', 'magenta'),
-  `<g fill="#fff"><circle cx="22" cy="21" r="4"/><circle cx="42" cy="21" r="4"/><circle cx="32" cy="31" r="4"/><circle cx="22" cy="41" r="4"/><circle cx="42" cy="41" r="4"/></g>`,
-  shine('M16 13h16c1 0 1 1.5 0 1.5H17c-1 0-1.5.8-1.5 1.6v7c0 1-1.5 1-1.5 0v-7.3c0-1.7 1-2.8 2-2.8Z'),
-  `</g>`,
+  // Upright die, same 44px footprint as the other category icons, five-spot face with even margins
+  chunk('<rect x="10" y="10" width="44" height="44" rx="11"/>', 'magenta'),
+  `<g fill="#fff"><circle cx="22" cy="22" r="4.2"/><circle cx="42" cy="22" r="4.2"/><circle cx="32" cy="32" r="4.2"/><circle cx="22" cy="42" r="4.2"/><circle cx="42" cy="42" r="4.2"/></g>`,
 ].join(''));
 
 const pawn = (x, fam) => [
