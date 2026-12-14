@@ -14,7 +14,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace
 const OUT = path.join(ROOT, 'metaplay/h5/story-covers');
 const BANNERS = [401, 404];
 // Covers replaced with painted posters (WebP q75, 640px wide plus a 240px -sm copy; not cropped, so the title stays whole)
-const PAINTED = [352, 354, 355, 360, 373, 375, 376, 377, 378, 400];
+const PAINTED = [352, 354, 355, 360, 373, 375, 376, 377, 378, 379, 380, 382, 383, 384, 385, 386, 387, 390, 392, 400, 401, 404, 410, 421];
 const W = 400, H = 500;
 
 // ---------- helpers ----------
