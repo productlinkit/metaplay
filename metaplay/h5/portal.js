@@ -13,6 +13,8 @@ window.MP_PORTAL = (function () {
   // Original local titles and covers replace CMS ones that copy real films (metaplay/h5/movie-titles.js)
   const rename = g => (window.MP_MOVIE_TITLES ? window.MP_MOVIE_TITLES.rename(g) : g);
   const storyImg = m => m.cover || `${CMS}/images/${m.image}`;
+  // Cards show the cover at ~110px: use the 240px copy (mb-<id>-sm.webp) instead of the 640px one
+  const storyThumb = m => m.cover ? m.cover.replace(/\.webp$/, '-sm.webp') : `${CMS}/images/${m.image}`;
 
   // ---------- Favorites (kept in this browser) ----------
   // Keys: "h5:<slug>" for HTML5 games, "m:<id>" for story games.
@@ -69,7 +71,7 @@ window.MP_PORTAL = (function () {
     return `
       <div class="gcard">
         <div class="gc-media tall">
-          <img class="cover" src="${storyImg(m)}" alt="" width="532" height="664" loading="lazy">
+          <img class="cover" src="${storyThumb(m)}" alt="" width="532" height="664" loading="lazy">
           <span class="gc-pill" title="Coins per play">${COIN}<span aria-hidden="true">${esc(m.coins)}/play</span><span class="visually-hidden">${esc(m.coins)} coin${m.coins == 1 ? '' : 's'} per play</span></span>
         </div>
         <div class="gc-body">
@@ -80,7 +82,7 @@ window.MP_PORTAL = (function () {
   }
 
   function folderCard(movies) {
-    const thumbs = movies.slice(0, 4).map(m => `<img src="${storyImg(m)}" alt="" width="532" height="664" loading="lazy">`);
+    const thumbs = movies.slice(0, 4).map(m => `<img src="${storyThumb(m)}" alt="" width="532" height="664" loading="lazy">`);
     while (thumbs.length < 4) thumbs.push('<span></span>');
     return `
       <a href="/games/movie-based" class="folder-glass">

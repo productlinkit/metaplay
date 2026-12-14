@@ -13,6 +13,8 @@ import sharp from 'sharp';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '..');
 const OUT = path.join(ROOT, 'metaplay/h5/story-covers');
 const BANNERS = [401, 404];
+// Covers replaced with painted posters (WebP q75, 640px wide plus a 240px -sm copy; not cropped, so the title stays whole)
+const PAINTED = [352, 354, 355, 360, 373, 375, 376, 377, 378, 400];
 const W = 400, H = 500;
 
 // ---------- helpers ----------
@@ -506,13 +508,16 @@ function svgFor(id, vb = `0 0 ${W} ${H}`, w = W, h = H) {
 
 const args = process.argv.slice(2);
 const keepSvg = args.includes('--svg');
-const ids = args.filter(a => /^d+$/.test(a)).map(Number);
+const ids = args.filter(a => /^\d+$/.test(a)).map(Number);
 const todo = ids.length ? ids : Object.keys(S).map(Number);
 await fs.mkdir(OUT, { recursive: true });
 for (const id of todo) {
   if (!S[id]) { console.log('no scene for', id); continue; }
+  // Painted posters supplied by hand: never overwrite them (pass --force to redraw anyway)
+  if (PAINTED.includes(id) && !args.includes('--force')) { console.log('painted, kept', id); continue; }
   const poster = Buffer.from(svgFor(id, `0 0 ${W} ${H}`, 640, 800));
   await sharp(poster, { density: 144 }).resize({ width: 640 }).webp({ quality: 78, effort: 6 }).toFile(path.join(OUT, `mb-${id}.webp`));
   if (keepSvg) await fs.writeFile(path.join(ROOT, 'tools', `cover-${id}.svg`), svgFor(id));
+  await sharp(path.join(OUT, `mb-${id}.webp`)).resize(240, 300).webp({ quality: 75, effort: 6 }).toFile(path.join(OUT, `mb-${id}-sm.webp`));
   console.log('cover', id);
 }
