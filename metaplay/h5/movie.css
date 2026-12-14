@@ -58,3 +58,12 @@ body.light.movie-detail .items-leaderboard:nth-child(3) .number { color: #fff !i
 .movie-detail .content-empty h3 { font-size: 16px; margin: 0 0 4px; }
 /* Description space while the CMS answers (shortest description is two lines) */
 .movie-detail .list-rules { min-height: 48px; }
+
+/* Desktop: show the whole poster (fit, not fill), centred under the back button */
+@media (min-width: 768px) {
+  .movie-detail .game-pict { aspect-ratio: auto; margin-top: 0; padding: 76px 16px 8px; display: flex; justify-content: center; }
+  .movie-detail .game-pict img { width: auto; height: min(62vh, 600px); max-width: 100%; max-height: none; aspect-ratio: auto; object-fit: contain;
+    border-radius: 24px; -webkit-mask-image: none; mask-image: none; box-shadow: 0 20px 50px rgba(0, 0, 0, .45); }
+  body.light.movie-detail .game-pict img { box-shadow: 0 20px 50px rgba(60, 20, 120, .25); }
+  .movie-detail .content.game-detail { margin-top: 8px; }
+}
