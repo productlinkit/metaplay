@@ -212,14 +212,23 @@ window.MP_MODE = { get, set, apply };
                         <p class="fs-14 acc-muted">Tap the heart on any game to keep it here.</p>
                     </div>
                 </div>`;
+            // Shown when the story games catalog can't be fetched; Retry runs render() again
+            const failBox = `<div class="col-12"><div class="load-fail" role="alert"><p class="lf-t">Couldn't load games</p><p class="lf-s">Check your connection and try again.</p><button type="button" data-retry>Retry</button></div></div>`;
+            const skeleton = n => Array.from({ length: n }, () => `<div class="col-4 col-md-3 col-xl-2" aria-hidden="true"><div class="gcard gc-skel"><div class="gc-media tall"></div><div class="gc-body"><i></i><i></i></div></div></div>`).join('')
+                + '<p class="visually-hidden" role="status">Loading story games</p>';
+            grid.addEventListener('click', e => { if (e.target.closest('[data-retry]')) render(); });
+            let seq = 0; // ignore a slow render that a newer one has replaced
+
             async function render() {
-                const q = search.value.trim().toLowerCase();
+                const q = search.value.trim().toLowerCase(), my = ++seq;
                 let html = '';
                 document.getElementById('gridTitle').textContent = (tabs.find(t => t.key === current) || tabs[0]).name;
                 if (current === 'fav') {
                     // Favorites: HTML5 games and story games, most recently added first
                     const movies = await P.movies();
-                    html = P.favs().map(k => {
+                    if (my !== seq) return;
+                    const fail = P.movies.failed && P.favs().some(k => k.startsWith('m:')) ? failBox : '';
+                    html = fail + P.favs().map(k => {
                         const [kind, id] = [k.slice(0, k.indexOf(':')), k.slice(k.indexOf(':') + 1)];
                         if (kind === 'h5') { const g = H5.bySlug[id]; return g && match(g.name + ' ' + g.categoryName, q) ? P.card(g) : ''; }
                         const m = movies.find(x => String(x.id) === id);
@@ -229,20 +238,31 @@ window.MP_MODE = { get, set, apply };
                     return;
                 }
                 if (current === 'movie') {
-                    const movies = (await P.movies()).filter(m => match(m.name + ' ' + m.categories, q));
+                    grid.setAttribute('aria-busy', 'true');
+                    grid.innerHTML = skeleton(12);
+                    const all = await P.movies();
+                    if (my !== seq) return;
+                    grid.removeAttribute('aria-busy');
+                    if (P.movies.failed) { grid.innerHTML = failBox; return; }
+                    const movies = all.filter(m => match(m.name + ' ' + m.categories, q));
                     html = movies.map(m => `<div class="col-4 col-md-3 col-xl-2">${P.movieCard(m)}</div>`).join('');
                 } else {
                     let list = H5.games;
                     if (current === 'free') list = H5.free;
                     else if (current !== 'all') list = list.filter(g => g.category === current);
                     list = list.filter(g => match(g.name + ' ' + g.categoryName, q));
+                    html = list.map((g, i) => `<div class="col-4 col-md-3 col-xl-2">${P.card(g, { eager: i < 6 })}</div>`).join(''); // first two rows are on screen at load
                     if (current === 'all') {
-                        // Story games live in their own folder
+                        // HTML5 games are local: show them now, then put the story games folder (or the failure box) on top
+                        grid.innerHTML = html || empty;
                         const movies = await P.movies();
-                        const showFolder = !q || movies.some(m => match(m.name + ' ' + m.categories, q)) || match('story games', q);
-                        if (showFolder) html += `<div class="col-12">${P.folderCard(movies)}</div>`;
+                        if (my !== seq) return;
+                        let top = '';
+                        if (P.movies.failed) top = failBox;
+                        else if (!q || movies.some(m => match(m.name + ' ' + m.categories, q)) || match('story games', q)) top = `<div class="col-12">${P.folderCard(movies)}</div>`;
+                        if (top) grid.innerHTML = top + html;
+                        return;
                     }
-                    html += list.map((g, i) => `<div class="col-4 col-md-3 col-xl-2">${P.card(g, { eager: i < 6 })}</div>`).join(''); // first two rows are on screen at load
                 }
                 grid.innerHTML = html || empty;
             }

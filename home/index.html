@@ -357,7 +357,7 @@ window.MP_MODE = { get, set, apply };
                         pb.setAttribute('aria-label', run ? 'Play slideshow' : 'Pause slideshow');
                     });
                 }
-            }
+            } else return false;
         }
 
         async function fetchHotGames() {
@@ -366,12 +366,28 @@ window.MP_MODE = { get, set, apply };
                 const P = MP_PORTAL;
                 document.getElementById('hotGamesSection').innerHTML = response.data.latestGame.map(item => `<div class="swiper-slide">${P.movieCard(item)}</div>`).join('');
                 P.initSwipers();
-            }
+            } else return false;
+        }
+
+        // When CMS data can't be fetched, swap the empty slider for a message with Retry
+        function loadFail(anchor, retry) {
+            const sw = anchor.closest('.swiper');
+            sw.style.display = 'none';
+            const box = document.createElement('div');
+            box.className = 'load-fail';
+            box.setAttribute('role', 'alert');
+            box.innerHTML = `<p class="lf-t">Couldn't load games</p><p class="lf-s">Check your connection and try again.</p><button type="button">Retry</button>`;
+            sw.after(box);
+            box.querySelector('button').addEventListener('click', () => { box.remove(); sw.style.display = ''; retry(); });
+        }
+        async function guarded(fn, id) {
+            try { if (await fn() === false) throw new Error('no data'); }
+            catch (e) { loadFail(document.getElementById(id), () => guarded(fn, id)); }
         }
 
         // Initialize data fetching in parallel
         document.addEventListener('DOMContentLoaded', async function() {
-            await Promise.all([fetchHotGames(), fetchBanner()]);
+            await Promise.all([guarded(fetchHotGames, 'hotGamesSection'), guarded(fetchBanner, 'bannerSection')]);
 
             if ("") {
                 const myModal = new bootstrap.Modal(document.getElementById('coinModal'), {
