@@ -32,7 +32,7 @@ document.querySelectorAll('[data-mode-set]').forEach(b => b.classList.toggle('ac
 const set = m => { localStorage.setItem(KEY, m); apply(m); };
 apply(get());
 document.addEventListener('DOMContentLoaded', () => {
-apply(get());
+apply(get());
 if (!document.querySelector('main, [role="main"]')) { const c = document.querySelector('.bg-mobile'); if (c) c.setAttribute('role', 'main'); }
 });
 document.addEventListener('click', e => {
@@ -229,6 +229,10 @@ window.MP_MODE = { get, set, apply };
                 ? `<div class="p-prog"><div class="bar"><i style="width:${pct}%"></i></div><span class="p-left${left <= 0 ? ' ok' : ''}">${left <= 0 ? 'You can redeem this' : fmt(left) + ' more tickets needed'}</span></div>
                    <span class="btn-mp sm${left <= 0 ? '' : ' ghost'}">${left <= 0 ? 'Redeem' : 'Details'}</span>`
                 : `<span class="acc-muted">${tk(p.price_point)}. Subscribe to redeem.</span><span class="btn-mp sm ghost">Details</span>`;
+            if (p.demo) return `<button class="prize-ban prize-demo" data-prize="${i}">
+                <div class="pd-art"><img src="${p.img}" alt="" width="64" height="64"><div><span class="pd-tag">Demo</span><p class="pd-name">Sticker pack</p><p class="pd-sub">Costs ${p.price_point} tickets, so you can try redeeming</p></div></div>
+                <div class="p-foot">${foot}</div>
+            </button>`;
             return `<button class="prize-ban" data-prize="${i}">
                 <img class="${p.banner ? '' : 'cms'}" src="${p.img}" alt="${esc(p.name)} or equivalent, ${fmt(p.price_point)} tickets" width="960" height="540" loading="lazy">
                 <div class="p-foot">${foot}</div>
@@ -288,11 +292,11 @@ window.MP_MODE = { get, set, apply };
                 <div class="kv"><span>Price</span>${tk(p.price_point)}</div>
                 <div class="kv"><span>Your balance</span><b>${fmt(have)}</b></div>
                 <div class="kv"><span>Balance after</span><b>${fmt(after)}</b></div>
-                <div class="rd-contact">
+                ${p.demo ? `<div class="rd-contact"><p class="rd-k">Demo prize</p><p class="acc-muted">This lets you try redeeming. Nothing is shipped and no one will call.</p></div>` : `<div class="rd-contact">
                     <p class="rd-k">We'll call this number</p>
                     <p class="rd-v">${esc(A.maskPhone(A.phone()))}</p>
                     <p class="acc-muted">Customer service calls within 24 hours to arrange delivery.</p>
-                </div>
+                </div>`}
                 <p class="note">A redemption is final once you confirm.</p>
                 <button class="btn-mp block" id="rdOk">Confirm and redeem</button>
                 <button type="button" class="btn-link" id="rdBack">Back</button>`);
@@ -314,17 +318,17 @@ window.MP_MODE = { get, set, apply };
                     <svg viewBox="0 0 72 72" width="72" height="72"><circle cx="36" cy="36" r="34"/><path d="M22 37.5l9.5 9.5L51 27.5"/></svg>
                 </div>
                 <h3>Prize redeemed</h3>
-                <p class="acc-muted rd-sub">Your ${esc(p.name)} is reserved.</p>
+                <p class="acc-muted rd-sub">${p.demo ? 'You redeemed the demo prize.' : `Your ${esc(p.name)} is reserved.`}</p>
                 <div class="rd-code">
                     <div><p class="rd-k">Your code</p><p class="rd-v" id="rdCode">${esc(r.code)}</p></div>
                     <button type="button" class="btn-mp sm ghost" id="rdCopy">Copy</button>
                 </div>
                 <p class="visually-hidden" role="status" id="rdCopied"></p>
-                <ol class="rd-steps">
+                ${p.demo ? `<p class="note">This was a demo prize, so nothing is shipped. Real prizes follow the same steps, then customer service calls you within 24 hours.</p>` : `<ol class="rd-steps">
                     <li>Customer service calls ${esc(A.maskPhone(A.phone()))} within 24 hours.</li>
                     <li>They confirm your address and send the prize.</li>
                     <li>Track it any time in My rewards.</li>
-                </ol>
+                </ol>`}
                 <button class="btn-mp block" data-close data-go="my">See my rewards</button>
                 <button type="button" class="btn-link" data-close>Back to prizes</button>`, { center: true });
             el.classList.add('rd-done');
@@ -361,12 +365,15 @@ window.MP_MODE = { get, set, apply };
         // Prize names match the banners: a product type "or equivalent", no brand names
         const PRIZE_NAMES = { 67: 'Smartphone', 68: 'Game Console', 69: '42-inch Smart TV', 70: 'Handheld Game Console', 75: 'Foldable Smartphone',
             76: 'Gaming Laptop', 77: 'Premium Smartphone', 78: 'Premium Laptop', 79: 'Next-Gen Game Console', 80: 'Flagship Smartphone' };
+        const DEMO_PRIZE = { id: 'demo', demo: true, name: 'Demo prize: sticker pack', price_point: 100, banner: false, img: '/metaplay/h5/ill/nav-reward.svg' };
         fetch(CMS + '/RewardNewDetails').then(r => r.json()).then(d => {
             prizes = ((d.data && d.data.allReward) || [])
                 .map(p => ({ id: p.id, name: PRIZE_NAMES[p.id] || p.name, price_point: Number(p.price_point), banner: BANNERS.includes(p.id), img: BANNERS.includes(p.id) ? `/metaplay/h5/rewards/${p.id}.webp` : `${CMS}/reward/${p.code}/${p.image}` }))
                 .sort((a, b) => a.price_point - b.price_point);
+            // Demo-only cheap prize so the confirm and success screens can be tried with the welcome tickets
+            prizes.unshift(DEMO_PRIZE);
             renderTab(); renderWallet(); setTimeout(() => U.currencyIntro(), 600);
-        }).catch(() => { prizes = []; renderTab(); });
+        }).catch(() => { prizes = [DEMO_PRIZE]; renderTab(); });
     })();
     </script>
 </body>

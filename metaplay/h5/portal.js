@@ -120,12 +120,33 @@ window.MP_PORTAL = (function () {
     return `<div class="bento${opts.flip ? ' flip' : ''}${opts.top ? ' top' : ''}">${tile(hero, 'hero')}${minis.slice(0, 2).map(m => tile(m, 'mini')).join('')}</div>`;
   }
 
+  // CMS answers are kept in localStorage: a repeat visit renders at once from the saved copy
+  // while a fresh copy is fetched in the background for the next visit. First visit waits for the network.
+  const DAY = 864e5;
+  function cached(key, load, maxAge = DAY) {
+    const k = 'mp_cache_' + key;
+    let hit = null;
+    try { hit = JSON.parse(localStorage.getItem(k)); } catch (e) { hit = null; }
+    const fresh = load().then(d => { try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), d })); } catch (e) { /* storage full */ } return d; });
+    if (hit && Date.now() - hit.t < maxAge) { fresh.catch(() => {}); return Promise.resolve(hit.d); }
+    return fresh.catch(err => { if (hit) return hit.d; throw err; });
+  }
+  // Give up after 12 s so the page can show "Couldn't load" + Retry instead of an empty screen
+  const fetchJson = (url, opts) => {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000);
+    return fetch(url, Object.assign({}, opts, { signal: ctl.signal }))
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .finally(() => clearTimeout(timer));
+  };
+  const cmsJson = (path, opts) => cached(path + (opts && opts.body ? '#' + opts.body : ''), () => fetchJson(CMS + path, opts));
+
+  // Resolves to the story games, or [] when the CMS can't be reached; movies.failed tells the two apart.
+  // A failed load is not kept, so calling movies() again retries.
   let moviesPromise = null;
   function movies() {
-    moviesPromise = moviesPromise || fetch(CMS + '/api/allNewCategory')
-      .then(r => r.json())
-      .then(d => ((d && d.data && d.data.games) || []).map(rename))
-      .catch(() => []);
+    moviesPromise = moviesPromise || cmsJson('/api/allNewCategory')
+      .then(d => { movies.failed = false; return ((d && d.data && d.data.games) || []).map(rename); })
+      .catch(() => { movies.failed = true; moviesPromise = null; return []; });
     return moviesPromise;
   }
 
@@ -211,5 +232,5 @@ window.MP_PORTAL = (function () {
 
   const ill = (src, cls = 'ill') => `<img class="${cls}" src="${src}" alt="" aria-hidden="true" width="64" height="64">`;
   return { rename, ill, card, movieCard, folderCard, bento, gameItem, movieItem, movies, favs, isFav, toggleFav,
-    initSwipers, keyRow, trapTab, subscribeModal, esc, fi, seeAll, CMS };
+    initSwipers, keyRow, trapTab, subscribeModal, esc, fi, seeAll, CMS, cached, cmsJson };
 })();

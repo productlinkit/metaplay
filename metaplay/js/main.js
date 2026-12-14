@@ -78,6 +78,6 @@ $('#search').click(function () {
     $('.header-search').slideToggle();
 })
 
-$(window).on('load', function () {
-    $('.loader').fadeOut('slow');
-});
+// Hide the logo splash as soon as the page can be used. It used to wait for window "load"
+// (every image on the page, including CMS posters) plus a 600 ms fade, which felt like a long loading screen.
+$(function () { $('.loader').fadeOut(150); });

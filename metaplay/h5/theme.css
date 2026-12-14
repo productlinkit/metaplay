@@ -678,3 +678,26 @@ body.theme-v2 .loader { position: fixed; inset: 0; z-index: 999; height: auto; }
 .swiper-banner { min-height: calc(62cqi + 88px); }
 @media (min-width: 700px) { .swiper-banner { min-height: calc(41.6cqi + 88px); } }
 @media (min-width: 1000px) { .swiper-banner { min-height: calc(31.7cqi + 88px); } }
+
+/* Card titles: up to two lines, then an ellipsis ("Smoke & Mirrors Heist" fits whole) */
+.gc-link { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; overflow: hidden; line-height: 1.25; overflow-wrap: anywhere; padding: 0; margin: 0; text-overflow: clip; }
+.gcard .gc-body:has(.gc-link) { align-items: flex-start; }
+@media (max-width: 575.98px) { .gc-link { -webkit-line-clamp: 3; } }
+
+/* Story games: placeholder cards while loading */
+.gc-skel { pointer-events: none; }
+.gc-skel .gc-media { aspect-ratio: 216 / 268; background: var(--glass-2); border-radius: var(--r-md, 18px); animation: pulse 1.2s ease-in-out infinite; }
+.gc-skel .gc-body { display: block; padding: 9px 4px 2px; }
+.gc-skel .gc-body i { display: block; height: 10px; border-radius: 6px; background: var(--glass-2); animation: pulse 1.2s ease-in-out infinite; }
+.gc-skel .gc-body i + i { width: 55%; margin-top: 6px; height: 8px; }
+@keyframes pulse { 50% { opacity: .55; } }
+body.light .gc-skel .gc-media, body.light .gc-skel .gc-body i { background: #e9e2d6; }
+@media (prefers-reduced-motion: reduce) { .gc-skel .gc-media, .gc-skel .gc-body i { animation: none; } }
+
+/* Load failed + Retry */
+.load-fail { margin: 24px auto; max-width: 340px; padding: 22px 18px; border-radius: 20px; background: var(--glass); text-align: center; }
+.load-fail .lf-t { margin: 0; font-size: 17px; font-weight: 700; color: var(--text); }
+.load-fail .lf-s { margin: 4px 0 14px; font-size: 14px; color: var(--muted); }
+.load-fail button { border: 0; border-radius: 999px; min-height: 44px; padding: 0 22px; font: inherit; font-size: 15px; font-weight: 700; color: #fff; background: var(--orange-btn, #c2500a); cursor: pointer; }
+.load-fail button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+body.light .load-fail { background: #fff; }

@@ -190,12 +190,9 @@ window.MP_MODE = { get, set, apply };
     <script src="/metaplay/js/swiper-bundle.min.js?v=1796951922" defer></script>
     <script src="/metaplay/js/bootstrap.min.js?v=1796951922" defer></script>
     <script src="/metaplay/js/main.js?v=1796951922" defer></script>
-    <script src="/vendor/lottie.min.js" defer></script>
 
     
 
-        <!-- lottie animation js -->
-    <script src="/vendor/lottie.min.js"></script>
     <script src="/metaplay/h5/catalog.js"></script>
     <script src="/metaplay/h5/account.js"></script>
     <script src="/metaplay/h5/movie-titles.js"></script>
@@ -219,7 +216,7 @@ window.MP_MODE = { get, set, apply };
                         ${P.seeAll('/reward?show=reward')}
                     </div>
                     <div class="swiper swiper-prizes"><div class="swiper-wrapper">
-                        ${PRIZES.map(([id, name, price]) => `<div class="swiper-slide"><a href="/reward?show=reward" class="prize-ban home-prize"><img src="/metaplay/h5/rewards/${id}.webp" alt="${name} or equivalent, ${price.toLocaleString('en-US')} tickets" width="960" height="540" loading="lazy"></a></div>`).join('')}
+                        ${PRIZES.map(([id, name, price]) => `<div class="swiper-slide"><a href="/reward?show=reward" class="prize-ban home-prize"><img src="/metaplay/h5/rewards/${id}-640.webp" srcset="/metaplay/h5/rewards/${id}-640.webp 640w, /metaplay/h5/rewards/${id}.webp 960w" sizes="(min-width: 768px) 45vw, 88vw" alt="${name} or equivalent, ${price.toLocaleString('en-US')} tickets" width="960" height="540" loading="lazy"></a></div>`).join('')}
                     </div></div>
                 </div>`;
             // Home stays short: two full categories, prizes, then one tile grid for the rest
@@ -279,8 +276,8 @@ window.MP_MODE = { get, set, apply };
             if (cache[cacheKey] && currentTime - cache[cacheKey].timestamp < cacheExpirationTime) {
                 return cache[cacheKey].data;
             } else {
-                const response = await fetch(url);
-                const data = await response.json();
+                // Saved copy across visits (MP_PORTAL.cached): instant on repeat visits
+                const data = await MP_PORTAL.cmsJson(url.replace(baseUrl, ''));
                 cache[cacheKey] = {
                     data: data,
                     timestamp: currentTime

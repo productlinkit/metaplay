@@ -308,3 +308,11 @@ body.light .kv-row .ok, body.light .ok { color: #0b7a4f; }
 }
 body.light .rd-contact, body.light .rd-code, body.light .rd-thumb { background: #f3eee5; }
 body.light .rd-badge circle { fill: #0b7a4f; }
+
+/* Demo prize card (no banner art): icon, label and name */
+.prize-demo .pd-art { display: flex; align-items: center; gap: 14px; padding: 18px 16px; text-align: left; }
+.prize-demo .pd-art img { width: 56px; height: 56px; flex: 0 0 auto; }
+.pd-tag { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; background: var(--glass-2); color: var(--text); }
+.pd-name { margin: 4px 0 0; font-size: 17px; font-weight: 700; color: var(--text); }
+.pd-sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+body.light .pd-tag { background: #efe9df; color: var(--ink); }

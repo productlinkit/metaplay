@@ -31,13 +31,17 @@
     421: ['Carnival of Shadows', 'An abandoned carnival switches itself on every full moon. Explore the rides, solve the fortune teller\'s riddles and break the spell before the music stops at dawn.'],
   };
 
+  // Games that keep their CMS title but have a small local copy of the CMS poster
+  // (tools/cache-cms-covers.mjs rewrites this line). The CMS originals are 170-870 KB PNGs.
+  const LOCAL = [350, 353, 356, 358, 359, 361, 398, 406, 409, 413, 417, 418, 425, 426, 427, 428];
+
   function rename(g) {
     if (!g) return g;
     const key = g.game_id != null ? g.game_id : g.id;
     const t = T[key];
-    if (!t) return g;
+    if (!t && !LOCAL.includes(Number(key))) return g;
     const cover = '/metaplay/h5/story-covers/mb-' + key + '.webp';
-    const out = Object.assign({}, g, { name: t[0], descirp: t[1], rule: t[1], cover });
+    const out = Object.assign({}, g, t ? { name: t[0], descirp: t[1], rule: t[1], cover } : { cover });
     if (g.banner_image || g.img) out.img = cover; // Home hero item
     return out;
   }

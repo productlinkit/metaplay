@@ -112,7 +112,7 @@ window.MP_MODE = { get, set, apply };
             <div class="box-wrapper bg-transparent mx-auto">
                 <div class="row mt-3">
                     <div class="col-12 games-detail">
-                        <h1 id="gameTitle" class="game-info__title">title</h1>
+                        <h1 id="gameTitle" class="game-info__title">&nbsp;</h1>
                         <div class="d-flex align-items-center mb-1">
                             <span id="gameCategory" class="category"></span>
                             <div class="coin d-flex align-items-center">
@@ -193,7 +193,6 @@ window.MP_MODE = { get, set, apply };
     <script src="/metaplay/js/swiper-bundle.min.js?v=1796951923" defer></script>
     <script src="/metaplay/js/bootstrap.min.js?v=1796951923" defer></script>
     <script src="/metaplay/js/main.js?v=1796951923" defer></script>
-    <script src="/vendor/lottie.min.js" defer></script>
     <script src="/metaplay/h5/movie-titles.js"></script>
     <script src="/metaplay/h5/portal.js"></script>
 
@@ -218,8 +217,8 @@ window.MP_MODE = { get, set, apply };
                     }),
                 };
 
-                let response = await fetch(url, options);
-                let data = await response.json();
+                // Saved copy across visits (MP_PORTAL.cached): instant on repeat visits
+                let data = await MP_PORTAL.cmsJson(url.replace(baseUrl, ''), options);
 
                 if (data && data.data && data.data[0]) {
                     const gameData = MP_PORTAL.rename(data.data[0]);
