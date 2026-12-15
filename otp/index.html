@@ -41,6 +41,7 @@ e.preventDefault();
 set(t.dataset.modeSet || (get() === 'light' ? 'dark' : 'light'));
 });
 window.MP_MODE = { get, set, apply };
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 })();
 </script>
     <main class="container-fluid box-wrapper bg-mobile auth-wrap">

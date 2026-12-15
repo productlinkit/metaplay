@@ -42,6 +42,7 @@ window.MP_PORTAL = (function () {
     e.preventDefault();
     const on = toggleFav(b.dataset.fav);
     document.querySelectorAll(`.fav-btn[data-fav="${CSS.escape(b.dataset.fav)}"]`).forEach(x => x.setAttribute('aria-pressed', on));
+    if (on) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); clearTimeout(b._pop); b._pop = setTimeout(() => b.classList.remove('pop'), 500); }
     announce((b.getAttribute('aria-label') || '').replace(/^Favorite /, '') + (on ? ' added to favorites' : ' removed from favorites'));
     document.dispatchEvent(new CustomEvent('mp:favs', { detail: { key: b.dataset.fav, on } }));
   });

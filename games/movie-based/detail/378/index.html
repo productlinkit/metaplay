@@ -86,6 +86,7 @@ e.preventDefault();
 set(t.dataset.modeSet || (get() === 'light' ? 'dark' : 'light'));
 });
 window.MP_MODE = { get, set, apply };
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 })();
 </script>
     <div class="loader">
@@ -276,7 +277,7 @@ window.MP_MODE = { get, set, apply };
                                             <p class="lb-msisdn">${maskedMsisdn ?? '-'}</p>
                                         </div>
                                     </div>
-                                    <span class="points">${item.points_earned} points</span>
+                                    <span class="points"><img src="/metaplay/h5/ill/point.svg" alt="" width="16" height="16">${item.points_earned} points</span>
                                 </li>`;
                         }).join('');
 

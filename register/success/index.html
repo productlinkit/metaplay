@@ -41,6 +41,7 @@ e.preventDefault();
 set(t.dataset.modeSet || (get() === 'light' ? 'dark' : 'light'));
 });
 window.MP_MODE = { get, set, apply };
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 })();
 </script>
     <main class="container-fluid box-wrapper bg-mobile auth-wrap success-wrap">
@@ -68,7 +69,7 @@ window.MP_MODE = { get, set, apply };
             kv('Price', esc(pk.price)) +
             kv('Phone', esc(A.maskPhone(A.phone()))) +
             kv('Coins', `<b>+${A.fmt(pk.coins)}</b>`) +
-            (bonus ? `<div class="ok-bonus"><img src="/metaplay/h5/ill/cat-free.svg" alt="" width="64" height="64"><p><b>+${A.fmt(A.WELCOME_TICKETS)} tickets</b> welcome bonus. Swap tickets for prizes on Reward.</p></div>` : '');
+            (bonus ? `<div class="ok-bonus"><img src="/metaplay/h5/ill/ticket.svg" alt="" width="64" height="64"><p><b>+${A.fmt(A.WELCOME_TICKETS)} tickets</b> welcome bonus. Swap tickets for prizes on Reward.</p></div>` : '');
         document.getElementById('trialBox').innerHTML = U.trialNote() || '';
         setTimeout(() => document.getElementById('startBtn').focus({ preventScroll: true }), 50);
     })();

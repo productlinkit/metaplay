@@ -26,4 +26,6 @@
     set(t.dataset.modeSet || (get() === 'light' ? 'dark' : 'light'));
   });
   window.MP_MODE = { get, set, apply };
+  // Service worker: saved pages open offline, unseen pages show /offline.html instead of the browser error
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 })();

@@ -67,3 +67,6 @@ body.light.movie-detail .items-leaderboard:nth-child(3) .number { color: #fff !i
   body.light.movie-detail .game-pict img { box-shadow: 0 20px 50px rgba(60, 20, 120, .25); }
   .movie-detail .content.game-detail { margin-top: 8px; }
 }
+/* Leaderboard points get their own star icon, so they don't read as tickets */
+.movie-detail .items-leaderboard .points { display: inline-flex; align-items: center; gap: 5px; }
+.movie-detail .items-leaderboard .points img { width: 16px; height: 16px; flex: 0 0 auto; }

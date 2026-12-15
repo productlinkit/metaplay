@@ -701,3 +701,10 @@ body.light .gc-skel .gc-media, body.light .gc-skel .gc-body i { background: #e9e
 .load-fail button { border: 0; border-radius: 999px; min-height: 44px; padding: 0 22px; font: inherit; font-size: 15px; font-weight: 700; color: #fff; background: var(--orange-btn, #c2500a); cursor: pointer; }
 .load-fail button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 body.light .load-fail { background: #fff; }
+
+/* Heart "pop" when a game is added to favorites */
+.fav-btn.pop svg { animation: fav-pop .42s cubic-bezier(.3, 1.6, .5, 1); }
+.fav-btn.pop::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 2px solid #e8355c; pointer-events: none; animation: fav-ring .45s ease-out forwards; }
+@keyframes fav-pop { 30% { transform: scale(.6); } 70% { transform: scale(1.3); } }
+@keyframes fav-ring { from { transform: scale(.8); opacity: .9; } to { transform: scale(1.75); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fav-btn.pop svg, .fav-btn.pop::after { animation: none; } }

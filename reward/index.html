@@ -32,7 +32,7 @@ document.querySelectorAll('[data-mode-set]').forEach(b => b.classList.toggle('ac
 const set = m => { localStorage.setItem(KEY, m); apply(m); };
 apply(get());
 document.addEventListener('DOMContentLoaded', () => {
-apply(get());
+apply(get());
 if (!document.querySelector('main, [role="main"]')) { const c = document.querySelector('.bg-mobile'); if (c) c.setAttribute('role', 'main'); }
 });
 document.addEventListener('click', e => {
@@ -42,6 +42,7 @@ e.preventDefault();
 set(t.dataset.modeSet || (get() === 'light' ? 'dark' : 'light'));
 });
 window.MP_MODE = { get, set, apply };
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 })();
 </script>
     <div class="loader"><img src="/metaplay/img/logo-2.webp" alt="Loader" width="689" height="113"></div>
@@ -149,7 +150,7 @@ window.MP_MODE = { get, set, apply };
     (function () {
         const A = MP_ACC, U = MP_UI, esc = U.esc, fmt = A.fmt;
         const CMS = 'https://demo-cms.metaplay.id';
-        const TICKET = '/metaplay/h5/ill/cat-free.svg';
+        const TICKET = '/metaplay/h5/ill/ticket.svg';
         const BANNERS = [67, 68, 69, 70, 75, 76, 77, 78, 79, 80]; // prize ids with a banner in /metaplay/h5/rewards/
         const tk = n => `<span class="tk"><img src="${TICKET}" alt="" width="64" height="64">${fmt(n)}</span>`;
         let prizes = null, tab = 'prizes';

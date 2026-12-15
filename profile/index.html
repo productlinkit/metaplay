@@ -42,6 +42,7 @@ e.preventDefault();
 set(t.dataset.modeSet || (get() === 'light' ? 'dark' : 'light'));
 });
 window.MP_MODE = { get, set, apply };
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 })();
 </script>
     <div class="loader"><img src="/metaplay/img/logo-2.webp" alt="Loader" width="689" height="113"></div>
@@ -150,7 +151,7 @@ window.MP_MODE = { get, set, apply };
                     </div>
                     <ul class="benefits">
                         <li><img src="${ill('cat-all')}" alt="" width="64" height="64">Unlock all ${H5.games.length} HTML5 games</li>
-                        <li><img src="${ill('cat-free')}" alt="" width="64" height="64">1,000 ticket welcome bonus</li>
+                        <li><img src="${ill('ticket')}" alt="" width="64" height="64">1,000 ticket welcome bonus</li>
                         <li><img src="${ill('nav-reward')}" alt="" width="64" height="64">Daily check-ins, missions and prizes</li>
                     </ul>
                     <div class="id-foot guest">
@@ -177,7 +178,7 @@ window.MP_MODE = { get, set, apply };
                 <div class="id-body" id="idBody">${body}</div>
                 <div class="id-stats">
                     <span><img src="/metaplay/img/icon-coin.svg" alt="" width="43" height="43">${fmt(a.coins)} coins</span>
-                    <a href="/reward?show=reward"><img src="${ill('cat-free')}" alt="" width="64" height="64">${fmt(A.tickets())} tickets</a>
+                    <a href="/reward?show=reward"><img src="${ill('ticket')}" alt="" width="64" height="64">${fmt(A.tickets())} tickets</a>
                 </div>
                 <div class="id-tabs" role="group" aria-label="Card view">
                     <button type="button" data-tab="account" aria-pressed="${tab === 'account'}">Account</button>
