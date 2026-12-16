@@ -61,7 +61,6 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEven
             <h1 class="visually-hidden">Profile</h1>
             <div id="trialBox"></div>
             <section class="id-card" id="pfCard" aria-label="Your profile"></section>
-            <div id="streakSec"></div>
             <section class="binder" aria-labelledby="recentTitle">
                 <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
                 <div class="binder-head">
@@ -172,15 +171,6 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEven
                 </div>`;
         }
 
-        function streak() {
-            const el = document.getElementById('streakSec');
-            if (!A.loggedIn()) { el.innerHTML = ''; return; }
-            const n = A.playStreak();
-            el.innerHTML = `<a class="streak-card" href="/games">
-                <span class="streak-badge" aria-hidden="true"><i class="fi fi-rr-flame"></i></span>
-                <span class="streak-txt"><b>${n}</b> day streak<small>${n ? 'Play today to keep it going' : 'Play a game today to start one'}</small></span>
-                <i class="fi fi-rr-angle-small-right chev"></i></a>`;
-        }
 
         function recent() {
             const games = A.recentSlugs(9).map(s => H5.bySlug[s]).filter(Boolean);
@@ -221,7 +211,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEven
             };
         }
 
-        function render() { card(); streak(); recent(); logoutSec(); }
+        function render() { card(); recent(); logoutSec(); }
 
         document.addEventListener('click', async e => {
             const tb = e.target.closest('[data-tab]');

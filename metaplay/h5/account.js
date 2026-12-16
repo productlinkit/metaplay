@@ -61,16 +61,9 @@ window.MP_ACC = (() => {
     return { plays: t.length, free: t.filter(x => x.free).length, cats: new Set(t.map(x => x.cat)).size };
   }
   const recentSlugs = (n = 10) => [...new Set(history().map(x => x.slug))].slice(0, n);
-  function playStreak() {
-    const days = new Set(history().map(x => day(new Date(x.at))));
-    let d = day(), n = 0;
-    if (!days.has(d)) d = addDays(d, -1);
-    while (days.has(d)) { n++; d = addDays(d, -1); }
-    return n;
-  }
 
   return { PACKS, loggedIn, phone, maskPhone, account, saveAccount, pack,
-    signIn, logout, unsubscribe, nextRenewal, trialEnds, history, recordPlay, todayStats, recentSlugs, playStreak,
+    signIn, logout, unsubscribe, nextRenewal, trialEnds, history, recordPlay, todayStats, recentSlugs,
     fmt, fmtDate, day };
 })();
 
