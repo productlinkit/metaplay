@@ -51,7 +51,6 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEven
         <div class="panel plain success-card" id="okCard"></div>
         <div id="trialBox"></div>
         <a class="btn-mp block auth-submit" id="startBtn" href="/home">Start playing</a>
-        <a class="btn-link d-block text-center mt-2" href="/reward?show=reward">See prizes</a>
     </main>
     <script src="/metaplay/h5/account.js"></script>
     <script>
@@ -61,15 +60,12 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEven
         const nx = new URLSearchParams(location.search).get('next');
         if (nx && nx.startsWith('/') && !nx.startsWith('//')) document.getElementById('startBtn').href = nx;
         const pk = A.pack(), a = A.account() || {};
-        // The welcome bonus is only given to a new number (see MP_ACC.signIn)
-        const bonus = A.ticketLog().find(l => l.label === 'Welcome bonus' && Date.now() - new Date(l.at) < 10 * 60 * 1000);
         const kv = (k, v) => `<div class="kv"><span>${k}</span>${v}</div>`;
         document.getElementById('okCard').innerHTML =
             kv('Package', `<b>${esc(pk.name)}</b>`) +
             kv('Price', esc(pk.price)) +
             kv('Phone', esc(A.maskPhone(A.phone()))) +
-            kv('Coins', `<b>+${A.fmt(pk.coins)}</b>`) +
-            (bonus ? `<div class="ok-bonus"><img src="/metaplay/h5/ill/ticket.svg" alt="" width="64" height="64"><p><b>+${A.fmt(A.WELCOME_TICKETS)} tickets</b> welcome bonus. Swap tickets for prizes on Reward.</p></div>` : '');
+            kv('Coins', `<b>+${A.fmt(pk.coins)}</b>`);
         document.getElementById('trialBox').innerHTML = U.trialNote() || '';
         setTimeout(() => document.getElementById('startBtn').focus({ preventScroll: true }), 50);
     })();

@@ -32,7 +32,7 @@ const JS = ['metaplay/h5/portal.js', 'metaplay/h5/account.js', 'metaplay/h5/cata
 const GROUPS = {
   onboard: { css: ['onboard', 'h5', 'theme', 'account', 'auth'], pages: ['index.html'] },
   portal: { css: ['h5', 'theme', 'movie'], pages: ['home/index.html', 'games/index.html', 'games/movie-based/index.html', 'games/play/index.html', ...detail] },
-  account: { css: ['h5', 'theme', 'account'], pages: ['reward/index.html', 'profile/index.html'] },
+  account: { css: ['h5', 'theme', 'account'], pages: ['profile/index.html'] },
   auth: { css: ['h5', 'theme', 'account', 'auth'], pages: ['login/index.html', 'register/index.html', 'otp/index.html', 'register/success/index.html'] },
 };
 const ALL_PAGES = [...new Set(Object.values(GROUPS).flatMap(g => g.pages))];

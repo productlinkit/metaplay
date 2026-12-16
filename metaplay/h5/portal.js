@@ -155,7 +155,7 @@ window.MP_PORTAL = (function () {
   // whichever card gets focus is slid into view.
   function keyRow(el, sw) {
     if (el._keyRow) return; el._keyRow = true;
-    const links = () => [...el.querySelectorAll('.swiper-slide:not([aria-hidden]) .gc-link, .swiper-slide:not([aria-hidden]) .hero-card, .swiper-slide:not([aria-hidden]) .home-prize')];
+    const links = () => [...el.querySelectorAll('.swiper-slide:not([aria-hidden]) .gc-link, .swiper-slide:not([aria-hidden]) .hero-card')];
     el.addEventListener('keydown', e => {
       if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
       const list = links(), i = list.indexOf(document.activeElement);

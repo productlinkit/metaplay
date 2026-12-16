@@ -49,7 +49,6 @@ window.MP_ACC = (() => {
       a = { phone: digits, name: 'Player ' + digits.slice(-4), avatar: 'cat-arcade', joined: day(), pack: packKey || '50', since: day(), coins: (PACKS[packKey] || PACKS['50']).coins };
       saveAccount(a);
       ['mp_tickets', 'mp_ticket_log', 'mp_checkin', 'mp_missions', 'mp_redeemed'].forEach(k => LS.removeItem(k));
-      addTickets(WELCOME_TICKETS, 'Welcome bonus');
     } else if (packKey && packKey !== a.pack) {
       a.pack = packKey; a.since = day(); a.coins += PACKS[packKey].coins; saveAccount(a);
     }
@@ -137,7 +136,7 @@ window.MP_ACC = (() => {
     checkinState, checkin, missions, claimMission, redeemed, redeem, fmt, fmtDate, day };
 })();
 
-// Small UI helpers shared by the Reward and Profile pages.
+// Small UI helpers shared by the Profile, register and home pages.
 window.MP_UI = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let wrap, opener = null;
@@ -185,7 +184,7 @@ window.MP_UI = (() => {
     const t = document.createElement('div'); t.className = 'toast-mp'; t.setAttribute('role', 'status'); t.textContent = msg;
     document.body.appendChild(t); setTimeout(() => t.remove(), 2400);
   }
-  // One-time explainer: what coins and tickets are. Shown the first time either appears, then never again.
+  // One-time explainer: what coins are. Shown the first time either appears, then never again.
   function currencyIntro() {
     if (localStorage.getItem('mp_seen_currency')) return;
     localStorage.setItem('mp_seen_currency', '1');
@@ -194,9 +193,8 @@ window.MP_UI = (() => {
     w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'curTitle');
     w.innerHTML = `
       <div class="cur-card">
-        <h4 id="curTitle">Coins and tickets</h4>
+        <h4 id="curTitle">Coins</h4>
         <div class="cur-row"><img src="/metaplay/img/icon-coin.svg" alt="" width="43" height="43"><p><b>Coins</b> come with your package and are used for story games. HTML5 games are included in the subscription.</p></div>
-        <div class="cur-row"><img src="/metaplay/h5/ill/ticket.svg" alt="" width="64" height="64"><p><b>Tickets</b> are earned from daily check-ins and missions, and exchanged for prizes on Reward.</p></div>
         <button type="button" class="cur-ok">Got it</button>
       </div>`;
     const opener = document.activeElement;
@@ -219,7 +217,7 @@ window.MP_UI = (() => {
       ? `Your free trial ends tonight at midnight, ${left} left`
       : `Your free trial ends on ${esc(new Date(ends + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' }))}`;
     return `<div class="trial-note${ms < 3 * 36e5 ? ' urgent' : ''}" role="note">
-        <img src="/metaplay/h5/ill/ticket.svg" alt="" width="64" height="64">
+        <img src="/metaplay/img/icon-coin.svg" alt="" width="43" height="43">
         <div><p class="t-title">${title}</p>
         <p class="t-text">After that, <b>${esc(MP_ACC.PACKS['50'].price.replace(' / day', ''))} is charged every day</b> until you cancel. You can cancel anytime before then.</p>
         <a class="btn-link" href="/profile#package">Manage package</a></div></div>`;

@@ -2,7 +2,7 @@
   "id": "/home",
   "name": "MetaPlay",
   "short_name": "MetaPlay",
-  "description": "Play HTML5 and movie-based games, collect tickets and redeem them for prizes.",
+  "description": "Play HTML5 and story games on MetaPlay.",
   "start_url": "/home?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -24,13 +24,6 @@
       "description": "Browse HTML5 and movie-based games",
       "url": "/games?source=pwa-shortcut",
       "icons": [{ "src": "/metaplay/img/pwa/shortcut-games.png", "type": "image/png", "sizes": "96x96" }]
-    },
-    {
-      "name": "Daily rewards",
-      "short_name": "Reward",
-      "description": "Check in, finish missions and redeem prizes",
-      "url": "/reward?source=pwa-shortcut",
-      "icons": [{ "src": "/metaplay/img/pwa/shortcut-reward.png", "type": "image/png", "sizes": "96x96" }]
     },
     {
       "name": "My profile",

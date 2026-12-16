@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profile | Metaplay</title>
-    <meta name="description" content="Your MetaPlay profile, subscription, tickets and recently played games.">
+    <meta name="description" content="Your MetaPlay profile, subscription and recently played games.">
     <link rel="icon" type="image/png" sizes="32x32" href="/metaplay/img/favicon-package/favicon-32x32.png">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#0b0015">
@@ -71,7 +71,6 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEven
                 <div id="recent"></div>
             </section>
 
-            <div id="accountSec"></div>
 
             <div class="acc-sec">
                 <div class="section-head">
@@ -80,7 +79,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEven
                 <div class="panel plain faq">
                     <details>
                         <summary>What do I get with a subscription?</summary>
-                        <div class="a">All HTML5 games unlocked, daily check-ins and missions to collect tickets, and prizes you can redeem with those tickets. The free games on the home page stay free for everyone.</div>
+                        <div class="a">All HTML5 games unlocked, plus coins for story games. The free games on the home page stay free for everyone.</div>
                     </details>
                     <details>
                         <summary>Why is a game locked?</summary>
@@ -88,19 +87,18 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEven
                     </details>
                     <details>
                         <summary>How do I change or stop my package?</summary>
-                        <div class="a">Open <b>My subscription</b> on this page. Use <b>Change package</b> to switch between Daily and Weekly, or <b>Unsubscribe</b> to stop it. Unsubscribing locks subscriber games again; your tickets stay saved for the same number.</div>
+                        <div class="a">Open <b>My subscription</b> on this page. Use <b>Change package</b> to switch between Daily and Weekly, or <b>Unsubscribe</b> to stop it. Unsubscribing locks subscriber games again.</div>
                     </details>
                     <details>
-                        <summary>What's the difference between coins and tickets?</summary>
-                        <div class="a"><b>Coins</b> come with your package and are used to play games. <b>Tickets</b> are collected from check-ins and missions and are exchanged for prizes on the Reward page.</div>
+                        <summary>What are coins for?</summary>
+                        <div class="a"><b>Coins</b> come with your package and are used to play story games. HTML5 games are included in the subscription.</div>
                     </details>
                     <details>
                         <summary>Terms of use</summary>
                         <div class="a"><ul>
                             <li>One account per phone number. Keep your number active to keep your account.</li>
                             <li>Packages renew automatically until you unsubscribe.</li>
-                            <li>Coins and tickets have no cash value and can't be transferred.</li>
-                            <li>Prize redemptions are final once confirmed.</li>
+                            <li>Coins have no cash value and can't be transferred.</li>
                         </ul></div>
                     </details>
                 </div>
@@ -150,8 +148,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEven
                     </div>
                     <ul class="benefits">
                         <li><img src="${ill('cat-all')}" alt="" width="64" height="64">Unlock all ${H5.games.length} HTML5 games</li>
-                        <li><img src="${ill('ticket')}" alt="" width="64" height="64">1,000 ticket welcome bonus</li>
-                        <li><img src="${ill('nav-reward')}" alt="" width="64" height="64">Daily check-ins, missions and prizes</li>
+                        <li><img src="/metaplay/img/icon-coin.svg" alt="" width="43" height="43">Coins with every package for story games</li>
                     </ul>
                     <div class="id-foot guest">
                         <a class="btn-mp block" href="/register?next=/profile">Subscribe now</a>
@@ -177,7 +174,6 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEven
                 <div class="id-body" id="idBody">${body}</div>
                 <div class="id-stats">
                     <span><img src="/metaplay/img/icon-coin.svg" alt="" width="43" height="43">${fmt(a.coins)} coins</span>
-                    <a href="/reward?show=reward"><img src="${ill('ticket')}" alt="" width="64" height="64">${fmt(A.tickets())} tickets</a>
                 </div>
                 <div class="id-tabs" role="group" aria-label="Card view">
                     <button type="button" data-tab="account" aria-pressed="${tab === 'account'}">Account</button>
@@ -203,18 +199,6 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEven
                 : `<div class="empty-box"><img src="/metaplay/img/empty/empty-game.svg" alt="" width="500" height="500"><p>Games you play will show up here.</p><a class="btn-mp sm" href="/games">Find a game</a></div>`;
         }
 
-        function accountMenu() {
-            const el = document.getElementById('accountSec');
-            if (!A.loggedIn()) { el.innerHTML = ''; return; }
-            const n = A.redeemed().length, ci = A.checkinState();
-            el.innerHTML = `<div class="acc-sec">
-                <div class="section-head"><h2 class="title-section"><span class="fs-16">Account</span></h2></div>
-                <div class="panel plain">
-                    ${row('/reward?show=reward', 'calendar-check', 'Daily check-in', ci.claimedToday ? 'Done for today' : 'Ready to claim today')}
-                    ${row('/reward?show=reward#my', 'gift', 'My rewards', n ? `${n} prize${n > 1 ? 's' : ''} redeemed` : 'No prizes yet')}
-                    ${row('/reward?show=reward#history', 'time-past', 'Ticket history', 'Every ticket you earned or spent')}
-                </div></div>`;
-        }
 
         function logoutSec() {
             document.getElementById('logoutSec').innerHTML = A.loggedIn()
@@ -246,7 +230,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEven
             };
         }
 
-        function render() { card(); streak(); recent(); accountMenu(); logoutSec(); }
+        function render() { card(); streak(); recent(); logoutSec(); }
 
         document.addEventListener('click', async e => {
             const tb = e.target.closest('[data-tab]');
@@ -261,7 +245,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEven
                 }
             }
             if (t.id === 'unsubBtn') {
-                if (await U.confirm({ title: 'Unsubscribe?', text: `Your <b>${esc(A.pack().name)}</b> package stops and subscriber games lock again. You can't collect or redeem tickets until you subscribe again. Your tickets stay saved for this number.`, ok: 'Yes, unsubscribe', danger: true })) {
+                if (await U.confirm({ title: 'Unsubscribe?', text: `Your <b>${esc(A.pack().name)}</b> package stops and subscriber games lock again.`, ok: 'Yes, unsubscribe', danger: true })) {
                     A.unsubscribe(); render(); U.toast('Subscription stopped');
                 }
             }
