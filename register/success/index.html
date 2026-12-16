@@ -64,8 +64,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEven
         document.getElementById('okCard').innerHTML =
             kv('Package', `<b>${esc(pk.name)}</b>`) +
             kv('Price', esc(pk.price)) +
-            kv('Phone', esc(A.maskPhone(A.phone()))) +
-            kv('Coins', `<b>+${A.fmt(pk.coins)}</b>`);
+            kv('Phone', esc(A.maskPhone(A.phone())));
         document.getElementById('trialBox').innerHTML = U.trialNote() || '';
         setTimeout(() => document.getElementById('startBtn').focus({ preventScroll: true }), 50);
     })();

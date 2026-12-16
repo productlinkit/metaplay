@@ -8,7 +8,6 @@ window.MP_PORTAL = (function () {
   const LOCK = fi('lock');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  const COIN = '<img src="/metaplay/img/icon-coin.svg" alt="" width="43" height="43">';
 
   // Original local titles and covers replace CMS ones that copy real films (metaplay/h5/movie-titles.js)
   const rename = g => (window.MP_MOVIE_TITLES ? window.MP_MOVIE_TITLES.rename(g) : g);
@@ -73,7 +72,6 @@ window.MP_PORTAL = (function () {
       <div class="gcard">
         <div class="gc-media tall">
           <img class="cover" src="${storyThumb(m)}" alt="" width="532" height="664" loading="lazy">
-          <span class="gc-pill" title="Coins per play">${COIN}<span aria-hidden="true">${esc(m.coins)}/play</span><span class="visually-hidden">${esc(m.coins)} coin${m.coins == 1 ? '' : 's'} per play</span></span>
         </div>
         <div class="gc-body">
           <div class="gc-text"><h3><a class="gc-link" href="/games/movie-based/detail/${m.id}">${esc(m.name)}</a></h3><p>${esc(m.categories)}</p></div>
@@ -100,7 +98,7 @@ window.MP_PORTAL = (function () {
   const gameItem = g => ({ href: g.free ? g.url : g.detailUrl, img: g.cover, w: 320, h: 320, name: g.name, sub: g.categoryName, fav: 'h5:' + g.slug,
     pill: g.free ? fi('gift') + 'Free' : '', locked: !H5.canPlay(g) });
   const movieItem = m => (m = rename(m), { href: '/games/movie-based/detail/' + m.id, img: storyImg(m), w: 532, h: 664, name: m.name, fav: 'm:' + m.id,
-    sub: m.categories, pill: COIN + esc(m.coins), locked: false });
+    sub: m.categories, pill: '', locked: false });
 
   // Bento block: one large game card and two small game cards beside it.
   // opts: { flip } puts the large card on the right; { eager } for a block that is on screen at load.

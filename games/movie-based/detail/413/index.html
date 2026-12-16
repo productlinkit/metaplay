@@ -116,10 +116,6 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEven
                         <h1 id="gameTitle" class="game-info__title">&nbsp;</h1>
                         <div class="d-flex align-items-center mb-1">
                             <span id="gameCategory" class="category"></span>
-                            <div class="coin d-flex align-items-center">
-                                <img src="/metaplay/img/icon-coin.svg" alt="" width="43" height="43">
-                                <span id="gameCoins"></span>
-                            </div>
                         </div>
                         
                         <h2 class="title-rules">Description</h2>
@@ -227,7 +223,6 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEven
                     document.getElementById('gameTitle').textContent = gameData.name;
                     document.title = gameData.name + ' - Metaplay';
                     document.getElementById('gameCategory').textContent = gameData.categories;
-                    document.getElementById('gameCoins').textContent = gameData.coins + (gameData.coins == 1 ? ' coin' : ' coins') + ' per play';
                     // document.getElementById('gameMaxWin').textContent =
                     //     `Win Up to ${data.data.ticket[0].max_price}`;
                     document.getElementById('list-rules').innerHTML =

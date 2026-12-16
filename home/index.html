@@ -225,7 +225,6 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEven
             }
             document.addEventListener('DOMContentLoaded', () => {
                 P.initSwipers();
-                setTimeout(() => window.MP_UI && MP_UI.currencyIntro(), 1200);
             });
         })();
     </script>
@@ -279,25 +278,6 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEven
         document.addEventListener('DOMContentLoaded', async function() {
             await guarded(fetchHotGames, 'hotGamesSection');
 
-            if ("") {
-                const myModal = new bootstrap.Modal(document.getElementById('coinModal'), {
-                    keyboard: false
-                });
-                myModal.show();
-
-                // Lazy load animation
-                const animation = bodymovin.loadAnimation({
-                    container: document.getElementById('gift'),
-                    path: '/metaplay/img/gift.json',
-                    renderer: 'svg',
-                    loop: true,
-                    autoplay: true,
-                    name: "gift Animation",
-                    rendererSettings: {
-                        preserveAspectRatio: 'none'
-                    },
-                });
-            }
         });
     </script>
 </body>
